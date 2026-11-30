@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=311;
+window.KO_V=312;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -32107,6 +32107,18 @@ h5.rn-ftt{padding:0;background:none}
 .rn-fl.em input,.rn-fl.em .rn-mb,.rn-fl.em .rn-sel{background-color:#FFF8F1;border-color:#FDBA74}
 .rn-fl.er input,.rn-fl.er .rn-mb,.rn-fl.er .rn-sel{border-color:#e5383b!important;background-color:#FFF5F5!important}
 .rn-sel{width:100%;box-sizing:border-box;border:1.5px solid #EDE2CB;border-radius:12px;padding:11px 10px;font:600 14px Poppins,'Noto Sans Devanagari',system-ui;background:#fff;color:#1d1408;outline:0;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9a8a6a 50%),linear-gradient(135deg,#9a8a6a 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+
+/* ===== v312: KYC photo + aur jaankari ===== */
+.rn-kp2{display:flex;gap:6px;margin:-3px 0 9px}
+.rn-kp2 .kq{flex:1;height:44px;border:1.5px dashed #A5B4FC;background:#fff;border-radius:11px;font:800 11px Poppins,'Noto Sans Devanagari';color:#3730A3;position:relative;background-size:cover;background-position:center;padding:0}
+.rn-kp2 .kq.on{border:1.5px solid #16A34A;height:58px}.rn-kp2 .kq em{position:absolute;left:4px;top:4px;font-style:normal;width:18px;height:18px;border-radius:50%;background:#16A34A;color:#fff;font:900 10px/18px Poppins;text-align:center}
+.rn-kp2 .kq button{position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:9px;padding:0}
+.rn-ky .rn-ck{margin:0 0 7px}
+.rn-xf{border:1.5px dashed #E3D3B0;border-radius:14px;padding:9px 10px 9px;margin:0 0 10px;background:#FFFCF7}
+.rn-xf .h{font:800 12px Poppins,'Noto Sans Devanagari';color:#5a4a2a;margin-bottom:6px}.rn-xf .h small{font-weight:600;color:#a89878}
+.rn-xf .r{display:flex;gap:5px;align-items:center;margin-bottom:6px}.rn-xf .r b{flex:0 0 92px;font:700 11px Poppins,'Noto Sans Devanagari';color:#7a6a4a}
+.rn-xf .r input{flex:1;min-width:0;border:1.5px solid #EDE2CB;border-radius:10px;padding:9px;font:600 13px Poppins,'Noto Sans Devanagari';background:#fff;outline:0}.rn-xf .r input.l{flex:0 0 100px;font-size:11.5px}
+.rn-xf .r button{border:0;background:none;color:#a89878;font-size:13px;padding:4px}
 </style>
 <script id="v303">
 (function(){
@@ -32305,16 +32317,16 @@ h5.rn-ftt{padding:0;background:none}
   window.raniRoom=function(k){ const L=ST.last; if(!L) return; raniClose(); setTimeout(()=>{ try{ qmFromRani(L.svc,L.ic,L.V.map(v=>v.n),k); }catch(e){ try{ toast('Chat (demo)'); }catch(_){} } },300); };
   /* ---------- v306: Rani se dukaan banana (seller onboarding) ---------- */
   const SEL_RX=/dukaan bana|dukan bana|dukaan khol|dukan khol|seller|join kar|vendor ban|apni dukaan|apni dukan|दुकान बना|दुकान खोल|sell karna|bechna hai/i;
-  const OB={st:'',ty:null,cat:null,subs:[],extra:[],add:[],it:{},pics:[],n:'',ow:'',ph:'',ar:'',role:'',tpl:'classic',how:[],km:'5',exp:'',dl:'',em:'',bn:'',bsame:true,ad:'',pan:''}; ST.ob=OB; window.OB=OB;
+  const OB={st:'',ty:null,cat:null,subs:[],extra:[],add:[],it:{},pics:[],n:'',ow:'',ph:'',ar:'',role:'',tpl:'classic',how:[],km:'5',exp:'',dl:'',em:'',bn:'',bsame:true,ad:'',pan:'',kyc:{},kycM:{},xf:[]}; ST.ob=OB; window.OB=OB;
   const OBP={ty:'Service ya Product? bolkar bhi bata sakte hain',cat:'Category ka naam likhein, jaise "Legal"',sub:'List me nahi hai? apni service likhein',it:'Apna item + daam, jaise "Lehenga 2500"',shop:'Dukaan ka naam / area likhein…',own:'Malik ka naam / mobile…',ok:'Kuch badalna ho to likhein…',done:'Naye items ke naam likhein…'};
-  const STP=['ty','cat','sub','it','shop','own','ok'];
+  const STP=['shop','own','cat','sub','it','ok'];
   const SAY={};
-  const PCT={mode:2,ai:8,aiw:15,air:30,ty:5,cat:15,sub:25,it:40,shop:60,own:80,ok:95,done:100};
+  const PCT={mode:2,ai:5,aiw:10,air:15,shop:20,own:40,ty:50,cat:55,sub:65,it:80,ok:95,done:100};
   const obPct=()=>PCT[OB.st]||0;
   /* ---- adhoora form bachao (phone me + server par, KYC number kabhi nahi) ---- */
   const DEV=()=>{ try{ return window.devId?devId():(localStorage.getItem('ko_dev')||'web'); }catch(e){ return 'web'; } };
   let svT=0, lastSrv='';
-  function obSnap(){ const it={}; Object.keys(OB.it||{}).forEach(k=>it[k]=(OB.it[k]||[]).map(x=>({e:x.e,n:x.n,p:x.p,on:x.on}))); return {st:OB.st,ty:OB.ty,cat:OB.cat,subs:OB.subs,extra:OB.extra,it,n:OB.n,ar:OB.ar,role:OB.role,how:OB.how,km:OB.km,exp:OB.exp,dl:OB.dl,ow:OB.ow,ph:OB.ph,em:OB.em,bn:OB.bn,bsame:OB.bsame,tpl:OB.tpl,t:Date.now()}; }
+  function obSnap(){ const it={}; Object.keys(OB.it||{}).forEach(k=>it[k]=(OB.it[k]||[]).map(x=>({e:x.e,n:x.n,p:x.p,on:x.on}))); return {st:OB.st,ty:OB.ty,cat:OB.cat,subs:OB.subs,extra:OB.extra,it,n:OB.n,ar:OB.ar,role:OB.role,how:OB.how,km:OB.km,exp:OB.exp,dl:OB.dl,ow:OB.ow,ph:OB.ph,em:OB.em,bn:OB.bn,bsame:OB.bsame,tpl:OB.tpl,xf:(OB.xf||[]).filter(x=>!/aadhaar|aadhar|pan\b/i.test(x.l)),t:Date.now()}; }
   window.obSaveSoon=function(){ clearTimeout(svT); svT=setTimeout(obSave,600); };
   function obSave(){ if(!OB.st||OB.st==='ty'&&OB.cat==null&&!OB.ty) return; const S=obSnap(); try{ localStorage.setItem('ko_onb',JSON.stringify(S)); }catch(e){}
     const key=OB.st+'|'+OB.n+'|'+OB.ph; if(key===lastSrv) return; lastSrv=key;
@@ -32330,10 +32342,10 @@ h5.rn-ftt{padding:0;background:none}
   const ask=(html,sp,st)=>{ OB.st=st; SAY[st]=sp; rani('s',stp()+html,sp); setTimeout(draw,700); };
   const CAT=()=>SJT[OB.ty].c[OB.cat];
   function obAskTy(){ ask(`आप क्या देते हैं? 👇<div class="rn-cg">${Object.keys(SJT).map(k=>`<button onclick="obTy('${k}')"><i>${SJT[k].e}</i>${E(SJT[k].l)}<small>${({svc:'लॉयर, रिपेयर, सैलून',prd:'सामान बेचते हैं',oth:'रेंट, ट्रांसपोर्ट…'})[k]||''}</small></button>`).join('')}</div>`,'आप क्या देते हैं? सर्विस, प्रोडक्ट या कुछ और?','ty'); }
-  function obReset(){ try{ localStorage.removeItem('ko_onb'); }catch(e){} Object.assign(OB,{st:'',ty:null,cat:null,subs:[],extra:[],add:[],it:{},pics:[],n:'',ow:'',ph:'',ar:'',role:'',tpl:'classic',how:[],km:'5',exp:'',dl:'',em:'',bn:'',bsame:true,ad:'',pan:'',ai:{card:null,board:null,shop:[],bill:null},aiP:[]}); ST.M.s=ST.M.s.filter(m=>!m.sv&&!m.obk); }
+  function obReset(){ try{ localStorage.removeItem('ko_onb'); }catch(e){} Object.assign(OB,{st:'',ty:null,cat:null,subs:[],extra:[],add:[],it:{},pics:[],n:'',ow:'',ph:'',ar:'',role:'',tpl:'classic',how:[],km:'5',exp:'',dl:'',em:'',bn:'',bsame:true,ad:'',pan:'',ai:{card:null,board:null,shop:[],bill:null},aiP:[],kyc:{},kycM:{},xf:[]}); ST.M.s=ST.M.s.filter(m=>!m.sv&&!m.obk); }
   function obRestart(){ obReset(); obMode(); }
   window.obRestart=obRestart;
-  window.obManual=function(){ obReset(); push('s','✍️ खुद भरूँगा',true); draw(); OB.st=''; obAskTy(); };
+  window.obManual=function(){ obReset(); push('s','✍️ खुद भरूँगा',true); draw(); if(!OB.ar) OB.ar='Bara Hindu Rao, Delhi'; card('shop','पहले अपने business की details भरिए'); };
   function obMode(){ OB.st='mode'; SAY.mode='दुकान कैसे बनाएँ? फ़ोटो डालकर AI से, या खुद भरकर'; rani('s',`दुकान कैसे बनाना चाहेंगे? 👇<div class="rn-md"><button class="ai" onclick="obAiStart()"><i>✨</i><b>AI से बनाएँ</b><small>बस 3 फ़ोटो — विज़िटिंग कार्ड, बोर्ड, दुकान। फ़ॉर्म AI खुद भरेगा</small><em>सबसे आसान · 1 मिनट</em></button><button onclick="obManual()"><i>✍️</i><b>खुद भरें</b><small>आसान स्टेप — एक-एक करके चुनिए</small><em>2 मिनट</em></button></div>`,SAY.mode); }
   /* ---------- AI se: card + board + photos → form khud bhare ---------- */
   const AIS=[['card','🪪','विज़िटिंग कार्ड','नाम · मोबाइल · पता'],['board','🪧','दुकान का बोर्ड','नाम · logo'],['shop','🏬','दुकान की 2-3 फ़ोटो','क्या बेचते हैं'],['bill','🧾','रेट-लिस्ट / बिल','items + दाम · ज़रूरी नहीं']];
@@ -32373,7 +32385,7 @@ h5.rn-ftt{padding:0;background:none}
     if(Rz.cat) for(const t of (ty?[ty]:Object.keys(SJT))){ const x=SJT[t].c.findIndex(c=>c[1].toLowerCase()===String(Rz.cat).toLowerCase()); if(x>=0){ ty=t; ci=x; break; } }
     OB.n=(Rz.n||OB.n||'').trim(); OB.ow=(Rz.ow||OB.ow||'').trim(); OB.ph=String(Rz.ph||OB.ph||'').replace(/\D/g,'').slice(-10); OB.em=Rz.em||OB.em||''; OB.ar=(Rz.ad||OB.ar||'').trim();
     OB.role={manufacturer:'maker',wholesaler:'wholesaler',retailer:'retailer',distributor:'wholesaler'}[Rz.role]||''; OB.pics=[...(S.board?[S.board]:[]),...S.shop].slice(0,3);
-    OB.aiItems=(Rz.items||[]).filter(x=>x&&x.n).map(x=>({n:String(x.n),p:x.p?String(x.p):''})); OB.aiPut=0; OB.it={};
+    if(Rz.gst&&!OB.xf.some(x=>x.l==='GST नंबर')) OB.xf.push({l:'GST नंबर',v:String(Rz.gst),c:0}); OB.aiItems=(Rz.items||[]).filter(x=>x&&x.n).map(x=>({n:String(x.n),p:x.p?String(x.p):''})); OB.aiPut=0; OB.it={};
     OB.aiF={n:!!OB.n,ow:!!OB.ow,ph:!!OB.ph,ar:!!OB.ar,cat:ci>=0};
     if(ci>=0){ OB.ty=ty; OB.cat=ci; const c=CAT(); OB.subs=(Rz.subs||[]).filter(x=>c[2].includes(x)); if(!OB.subs.length&&c[2].length) OB.subs=[c[2][0]]; } else { OB.ty=null; OB.cat=null; OB.subs=[]; }
     aiIt(); OB.aiF.got=['n','ow','ph','ar','cat'].filter(k=>OB.aiF[k]).length;
@@ -32401,7 +32413,7 @@ h5.rn-ftt{padding:0;background:none}
     if(OB.ph&&!/^[6-9]\d{9}$/.test(OB.ph)) return bad(2,'मोबाइल 10 अंक का सही नहीं');
     if(OB.ty==null||OB.cat==null) return bad(4,'category चुनिए');
     if(CAT()[2].length&&!OB.subs.length) return bad(4,'कम से कम एक sub-category चुनिए');
-    OB.st='it'; reC('air'); push('s','✓ सब सही है',true); draw(); card('it','अब अपने items, दाम और फ़ोटो देख लीजिए'); };
+    OB.st='shop'; reC('air'); push('s','✓ सब सही है',true); draw(); if(!OB.ar) OB.ar='Bara Hindu Rao, Delhi'; card('shop','अब business की बाकी details देख लीजिए'); };
   window.obTy=function(k,quiet){ if(OB.st!=='ty') return; OB.ty=k; if(!quiet){ push('s',`${SJT[k].e} ${E(SJT[k].l)}`,true); draw(); } const C=SJT[k].c;
     ask(`बढ़िया! अब <b>एक category</b> चुनिए 👇<br><small style="color:#9a8a6a">एक दुकान = एक category</small><div class="rn-cg">${C.map((c,i)=>`<button onclick="obCat(${i})"><i>${c[0]}</i>${E(c[1])}<small>${c[2].length?c[2].length+' options':'खुद लिखें'}</small></button>`).join('')}</div>`,'अब एक कैटेगरी चुनिए','cat'); };
   window.obCat=function(i,quiet){ if(OB.st!=='cat') return; OB.cat=i; OB.subs=[]; OB.extra=[]; const c=CAT(); if(!quiet){ push('s',`${c[0]} ${E(c[1])}`,true); draw(); }
@@ -32429,6 +32441,13 @@ h5.rn-ftt{padding:0;background:none}
   window.obHint=function(k){ try{ navigator.vibrate&&navigator.vibrate(5); }catch(e){} };
   window.obPick=async function(k){ try{ const r=await navigator.contacts.select([k],{multiple:false}); const v=r&&r[0]&&r[0][k]&&r[0][k][0]; if(!v) return; if(k==='tel'){ OB.ph=String(v).replace(/\D/g,'').slice(-10); } else OB.em=String(v).trim(); reC('own'); try{ toast('✓ भर दिया'); }catch(e){} }catch(e){ try{ toast('इस फ़ोन में चुनने की सुविधा नहीं — लिख दीजिए'); }catch(_){} } };
   /* ---- design ka preview popup ---- */
+  const XF=['GST नंबर','FSSAI लाइसेंस','Udyam / MSME','Website / Instagram'];
+  window.obXf=function(l,c){ OB.xf.push({l,v:'',c:c?1:0}); reC('own'); setTimeout(()=>{ const r=document.querySelectorAll('#OB_own .rn-xf .r'); const el=r[r.length-1]; if(el){ const i=el.querySelector(c?'input.l':'input'); if(i) try{ i.focus(); }catch(e){} } },60); };
+  window.obXfX=function(i){ OB.xf.splice(i,1); reC('own'); };
+  const kph=(k,l)=>{ const u=OB.kyc[k]; return u?`<div class="kq on" style="background-image:url('${u}')" onclick="kcapOpen('${k}')"><em>✓</em><button onclick="event.stopPropagation();obKycX('${k}')">✕</button></div>`:`<button class="kq" onclick="kcapOpen('${k}')">${l}</button>`; };
+  window.obKycSet=function(k,u){ OB.kyc[k]=u; OB.kycM[k]='🔎 पढ़ रही हूँ…'; if(OB.st==='own') reC('own'); };
+  window.obKycChk=function(k,r){ if(r.ad&&!OB.ad) OB.ad=r.ad; if(r.pan&&!OB.pan) OB.pan=r.pan; OB.kycM[k]=r.m; if(OB.st==='own') reC('own'); };
+  window.obKycX=function(k){ delete OB.kyc[k]; delete OB.kycM[k]; reC('own'); };
   window.obTplPrev=function(i){ i=(i+TPL.length)%TPL.length; const t=TPL[i], dk=t[0]==='dark'; const c=OB.cat!=null?CAT():['🏪','Dukaan']; const I=onItems().slice(0,4);
     const fg=dk?'#F5E9C9':'#1d1408', sub=dk?'#bfae86':'#8a7a5a', cd=dk?'#2a2012':'#fff';
     let o=$('rnTp'); if(!o){ o=document.createElement('div'); o.id='rnTp'; o.className='rn-vd'; o.onclick=e=>{ if(e.target===o) o.remove(); }; ($('rnS')||document.body).appendChild(o); }
@@ -32440,7 +32459,7 @@ h5.rn-ftt{padding:0;background:none}
       <div class="tn"><button onclick="obTplPrev(${i-1})">‹</button><div><b>${t[1]}</b><span>${TPL.map((x,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</span></div><button onclick="obTplPrev(${i+1})">›</button></div>
       <div class="b"><button onclick="this.closest('.rn-vd').remove()">✕ बंद</button><button class="g" onclick="OB.tpl='${t[0]}';this.closest('.rn-vd').remove();reCo()">✓ यही design चुनें</button></div></div>`; };
   window.reCo=()=>reC('own');
-  const ORD=['air','it','shop','own','ok','done'];
+  const ORD=['air','shop','own','ty','cat','sub','it','ok','done'];
   const past=k=>ORD.indexOf(OB.st)>ORD.indexOf(k);
   const onItems=()=>{ const out=[]; OB.subs.forEach(s=>(OB.it[s]||[]).forEach(x=>{ if(x.on) out.push(x); })); return out; };
   const card=(k,sp)=>{ OB.st=k; SAY[k]=sp; ST.busy='s'; draw(); setTimeout(()=>{ ST.busy=0; ST.M.s.push({obk:k}); draw(); say(sp); setTimeout(()=>{ const el=$('OB_'+k); if(el) try{ el.scrollIntoView({block:'start',behavior:'smooth'}); }catch(e){} },120); },550); };
@@ -32458,6 +32477,7 @@ h5.rn-ftt{padding:0;background:none}
     if(k==='shop'){ const P=OB.ty==='prd', S=OB.ty==='svc';
       if(lk) return stpAt(k)+`<h5 class="rn-ftt">✓ ${E(OB.n)}</h5><div class="rn-il"><span>📍 ${E(OB.ar)}</span>${P&&OB.role?`<span>${E((ROLES.find(r=>r[0]===OB.role)||['',''])[1])}</span>`:''}${S&&OB.how.length?`<span>${OB.how.map(h=>(HOW.find(x=>x[0]===h)||['',''])[1]).join(' · ')}</span>`:''}${S&&OB.exp?`<span>⏳ ${E(OB.exp)} साल</span>`:''}<span>📷 ${OB.pics.length} फ़ोटो</span></div>`+edit(k);
       return stpAt(k)+`<h5 class="rn-ftt">${S?'🛠️ आपकी सर्विस की details':'🏪 आपके business की details'}</h5>
+        <div class="rn-fl"><span>आप क्या देते हैं? *</span><div class="rn-qc r">${Object.keys(SJT).map(t=>`<button class="${OB.ty===t?'on':''}" onclick="obShTy('${t}')">${SJT[t].e} ${E(SJT[t].l)}</button>`).join('')}</div></div>
         <label class="rn-fl"><span>${S?'आप अपनी सर्विस / business का क्या नाम रखना चाहते हैं? *':'आपका business नाम क्या रखना चाहते हैं? *'}</span><input id="obSn" value="${E(OB.n)}" placeholder="${S?'जैसे: Sharma Legal Associates':'जैसे: Filtara Fashion'}" autocomplete="organization" oninput="OB.n=this.value"></label>
         ${OB.n.length<2?`<div class="rn-qc">${nameIdeas().map(x=>`<button onclick="obNm(this.textContent)">${E(x)}</button>`).join('')}</div>`:''}
         <label class="rn-fl"><span>📍 ${S?'आप कहाँ से काम करते हैं? *':'दुकान / गोदाम कहाँ है? *'}</span><input id="obSa" value="${E(OB.ar)}" placeholder="मार्केट / एरिया" autocomplete="address-level3" oninput="OB.ar=this.value"></label>
@@ -32470,18 +32490,22 @@ h5.rn-ftt{padding:0;background:none}
         <div class="rn-fl"><span>📷 ${S?'अपने काम / ऑफ़िस की कुछ फ़ोटो':P?'दुकान और products की कुछ फ़ोटो':'अपने business की कुछ फ़ोटो'} <small>(3 तक)</small></span><div class="rn-phs">${OB.pics.map((u,i)=>`<div class="p" style="background-image:url('${u}')"><button onclick="obPicX(${i})">✕</button></div>`).join('')}${OB.pics.length<3?`<label class="add">＋<small>फ़ोटो</small><input type="file" accept="image/*" multiple hidden onchange="obPic(this)"></label>`:''}</div></div>
         <div class="rn-ac"><button class="g" onclick="obShopOk()">आगे — मालिक की details ›</button></div>`; }
     if(k==='own'){ const T=TPL.find(t=>t[0]===OB.tpl)||TPL[0]; const pk='contacts' in navigator&&'ContactsManager' in window;
-      if(lk) return stpAt(k)+`<h5 class="rn-ftt">✓ मालिक · ${E(OB.ow)}</h5><div class="rn-il"><span>📱 ${E(OB.ph.slice(0,2))}••••${E(OB.ph.slice(-2))}</span>${OB.em?`<span>✉️ ${E(OB.em.replace(/^(.).*(@.*)$/,'$1•••$2'))}</span>`:''}<span>🪪 KYC ${OB.ad&&OB.pan?'✓':'बाद में'}</span><span>🎨 ${T[1]}</span></div>`+edit(k);
+      if(lk) return stpAt(k)+`<h5 class="rn-ftt">✓ मालिक · ${E(OB.ow)}</h5><div class="rn-il"><span>📱 ${E(OB.ph.slice(0,2))}••••${E(OB.ph.slice(-2))}</span>${OB.em?`<span>✉️ ${E(OB.em.replace(/^(.).*(@.*)$/,'$1•••$2'))}</span>`:''}<span>🪪 KYC ${OB.ad&&OB.pan?'✓':'बाद में'}${Object.keys(OB.kyc).length?' · 📷 '+Object.keys(OB.kyc).length:''}</span>${OB.xf.filter(x=>x.v).map(x=>`<span>📎 ${E(x.l)}</span>`).join('')}<span>🎨 ${T[1]}</span></div>`+edit(k);
       return stpAt(k)+`<h5 class="rn-ftt">👤 मालिक की details</h5>
         <label class="rn-fl"><span>मालिक का पूरा नाम * <small>(Aadhaar जैसा)</small></span><input id="obOn" value="${E(OB.ow)}" placeholder="पूरा नाम" autocomplete="name" oninput="OB.ow=this.value"></label>
-        <div class="rn-fl"><span>📱 मोबाइल नंबर * <small>(इसी पर OTP और orders)</small></span><div class="rn-mb"><b>+91</b><input id="obOp" type="tel" value="${E(OB.ph)}" inputmode="numeric" maxlength="14" placeholder="10 अंक" autocomplete="tel-national" onfocus="obHint('ph')" oninput="obPh(this)">${pk?`<button class="pk" onclick="obPick('tel')">📇 चुनें</button>`:''}</div></div>
-        <div class="rn-fl"><span>✉️ ईमेल आईडी <small>(बिल और रिपोर्ट के लिए)</small></span><div class="rn-mb"><input id="obOe" type="email" value="${E(OB.em)}" placeholder="aapka@gmail.com" autocomplete="email" inputmode="email" onfocus="obHint('em')" oninput="OB.em=this.value.trim()">${pk?`<button class="pk" onclick="obPick('email')">📇 चुनें</button>`:''}</div>
-          <div class="rn-qc" id="obEmS" style="margin-top:5px">${emIdeas().map(x=>`<button onclick="obEm('${E(x)}')">${E(x)}</button>`).join('')}</div></div>
+        <div class="rn-fl"><span>📱 मोबाइल नंबर * <small>(इसी पर OTP और orders)</small></span><div class="rn-mb"><b>+91</b><input id="obOp" type="tel" value="${E(OB.ph)}" inputmode="numeric" maxlength="14" placeholder="10 अंक" autocomplete="tel-national" onfocus="obHint('ph')" oninput="obPh(this)"></div></div>
+        <div class="rn-fl"><span>✉️ ईमेल आईडी <small>(बिल और रिपोर्ट के लिए)</small></span><div class="rn-mb"><input id="obOe" type="email" value="${E(OB.em)}" placeholder="aapka@gmail.com" autocomplete="email" inputmode="email" oninput="OB.em=this.value.trim()"></div></div>
         <div class="rn-fl"><span>📞 ग्राहक आपसे किस नंबर पर बात करें?</span><div class="rn-qc r"><button class="${OB.bsame?'on':''}" onclick="obSet('bsame',true)">✓ यही मोबाइल</button><button class="${OB.bsame?'':'on'}" onclick="obSet('bsame',false)">दूसरा business नंबर</button></div>
           ${OB.bsame?'':`<div class="rn-mb" style="margin-top:6px"><b>+91</b><input id="obOb" type="tel" value="${E(OB.bn)}" inputmode="numeric" maxlength="10" placeholder="business नंबर" oninput="this.value=this.value.replace(/\\D/g,'');OB.bn=this.value"></div>`}</div>
         <div class="rn-ky"><div class="h">🪪 KYC — पहचान <small>🔒 सिर्फ़ जाँच के लिए, ग्राहक को कभी नहीं दिखेगा</small></div>
           <label class="rn-fl"><span>Aadhaar नंबर</span><input id="obOa" value="${E(fmtAd(OB.ad))}" inputmode="numeric" maxlength="14" placeholder="XXXX XXXX XXXX" autocomplete="off" oninput="obAd(this)"></label>
+          <div class="rn-kp2">${kph('adf','📷 Aadhaar आगे')}${kph('adb','📷 Aadhaar पीछे')}</div>
           <label class="rn-fl"><span>PAN नंबर</span><input id="obOk" value="${E(OB.pan)}" maxlength="10" placeholder="ABCDE1234F" autocomplete="off" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');OB.pan=this.value"></label>
+          <div class="rn-kp2">${kph('pan','📷 PAN कार्ड की फ़ोटो')}</div>${['adf','adb','pan'].filter(x=>OB.kycM[x]).map(x=>`<div class="rn-ck ${/^⚠/.test(OB.kycM[x])?'w':/^🔎/.test(OB.kycM[x])?'r':'y'}">${OB.kycM[x]}</div>`).join('')}
           <p class="rn-fs" style="margin:0">अभी नहीं है? खाली छोड़ दीजिए — दुकान बन जाएगी, KYC बाद में कर सकते हैं</p></div>
+        <div class="rn-xf"><div class="h">📎 और जानकारी <small>(ज़रूरी नहीं)</small></div>
+          ${OB.xf.map((x,i)=>`<div class="r">${x.c?`<input class="l" value="${E(x.l)}" placeholder="क्या? जैसे Trade licence" oninput="OB.xf[${i}].l=this.value">`:`<b>${E(x.l)}</b>`}<input value="${E(x.v)}" placeholder="लिखिए…" oninput="OB.xf[${i}].v=this.value"><button onclick="obXfX(${i})">✕</button></div>`).join('')}
+          <div class="rn-qc" style="margin:4px 0 0">${XF.filter(l=>!OB.xf.some(x=>x.l===l)).map(l=>`<button onclick="obXf('${l}')">＋ ${l}</button>`).join('')}<button onclick="obXf('',1)">✏️ कुछ और</button></div></div>
         <div class="rn-fl"><span>🎨 दुकान का design चुनें <small>(दबाकर preview देखें)</small></span><div class="rn-tp">${TPL.map((t,i)=>`<button class="${OB.tpl===t[0]?'on':''}" onclick="obTplPrev(${i})"><i style="background:${t[2]}"><s style="background:${t[3]}"></s><s></s><s></s><u style="background:${t[3]}"></u></i>${t[1]}${OB.tpl===t[0]?' ✓':''}</button>`).join('')}</div></div>
         <div class="rn-ac"><button class="g" onclick="obOwnOk()">आगे — एक बार देख लें ›</button></div>`; }
     return ''; };
@@ -32494,13 +32518,15 @@ h5.rn-ftt{padding:0;background:none}
   window.obImg=function(si,j,inp){ const f=inp.files&&inp.files[0]; if(!f) return; const x=OB.it[OB.subs[si]][j]; x.img=URL.createObjectURL(f); x.on=true; reC('it'); };
   window.obItAdd=function(si,nm,pr){ const a=$('obN'+si), b=$('obNP'+si); const n=String(nm!=null?nm:(a&&a.value)||'').trim(); if(n.length<2){ try{ toast('नाम लिखिए'); }catch(e){} return; } const p=String(pr!=null?pr:(b&&b.value)||'').replace(/[^\d]/g,'');
     OB.it[OB.subs[si]].push({e:'✨',n,p,on:true,img:null}); reC('it'); try{ toast('✓ '+n+' जोड़ा'); }catch(e){} };
-  window.obItOk=function(){ const I=onItems(); if(!I.length){ try{ toast('कम से कम एक item चुनिए'); }catch(e){} return; } OB.st='shop'; reC('it'); push('s',`✓ ${I.length} items तैयार`,true); draw();
+  window.obItOk=function(){ const I=onItems(); if(!I.length){ try{ toast('कम से कम एक item चुनिए'); }catch(e){} return; } OB.st='ok'; reC('it'); push('s',`✓ ${I.length} items तैयार`,true); draw(); return obSum();
     if(!OB.ar) OB.ar='Bara Hindu Rao, Delhi'; card('shop','अब दुकान की डिटेल्स भरिए, नाम, जगह और फ़ोटो'); };
   window.obAr=function(a){ OB.ar=a; const i=$('obSa'); if(i) i.value=a; };
   window.obRole=function(r){ OB.role=r; reC('shop'); };
   window.obPic=function(inp){ [...(inp.files||[])].slice(0,3-OB.pics.length).forEach(f=>OB.pics.push(URL.createObjectURL(f))); reC('shop'); };
   window.obPicX=function(i){ OB.pics.splice(i,1); reC('shop'); };
+  window.obShTy=function(t){ if(OB.ty!==t){ OB.ty=t; OB.cat=null; OB.subs=[]; OB.it={}; } reC('shop'); };
   window.obShopOk=function(){ const n=$('obSn'), a=$('obSa'); if(n) OB.n=n.value.trim(); if(a) OB.ar=a.value.trim();
+    if(!OB.ty){ try{ toast('⚠️ पहले चुनिए — Service, Product या Other'); }catch(e){} return; }
     if(OB.n.length<2){ try{ toast('⚠️ business का नाम लिखिए'); }catch(e){} if(n){ n.focus(); n.parentNode.classList.add('er'); } return; } if(OB.ar.length<3){ try{ toast('⚠️ एरिया लिखिए'); }catch(e){} return; }
     if(OB.ty==='svc'&&!OB.how.length){ try{ toast('⚠️ सर्विस कैसे देते हैं — चुनिए'); }catch(e){} return; }
     OB.st='own'; reC('shop'); push('s',`✓ ${E(OB.n)}`,true); draw(); card('own','अब मालिक का नाम, मोबाइल, ईमेल और पहचान भरिए, फिर दुकान का डिज़ाइन चुनिए'); };
@@ -32513,11 +32539,14 @@ h5.rn-ftt{padding:0;background:none}
     if(!OB.bsame&&!/^[6-9]\d{9}$/.test(OB.bn)) return bad($('obOb'),'business नंबर 10 अंक का');
     if(OB.ad&&OB.ad.length!==12) return bad($('obOa'),'Aadhaar 12 अंक का होता है');
     if(OB.pan&&!/^[A-Z]{5}\d{4}[A-Z]$/.test(OB.pan)) return bad($('obOk'),'PAN ऐसा होता है: ABCDE1234F');
-    OB.st='ok'; reC('own'); push('s',`✓ ${E(OB.ow)}`,true); draw(); obSum(); };
-  window.obResume=function(){ const D=obDraft(); if(!D) return obRestart(); Object.assign(OB,D,{pics:[],ad:'',pan:''}); Object.keys(OB.it).forEach(k=>OB.it[k].forEach(x=>x.img=null)); const st=D.st;
+    OB.st='ty'; reC('own'); push('s',`✓ ${E(OB.ow)}`,true); draw(); obNextCat(); };
+  function obNextCat(){ if(!OB.ty){ OB.st=''; return obAskTy(); } if(OB.cat==null){ OB.st='ty'; return obTy(OB.ty,1); }
+    if(!OB.subs.length){ OB.st='cat'; return obCat(OB.cat,1); } OB.st='it'; OB.subs.forEach(x=>{ if(!OB.it[x]){ let L=[]; try{ L=sjiFor(x); }catch(e){} OB.it[x]=L.map(y=>({e:y[0],n:y[1],p:y[2]?String(y[2]):'',on:true,img:null})); } }); card('it','अब अपने items, दाम और फ़ोटो देख लीजिए'); }
+  window.obResume=function(){ const D=obDraft(); if(!D) return obRestart(); Object.assign(OB,D,{pics:[],ad:'',pan:'',kyc:{},kycM:{},xf:D.xf||[]}); Object.keys(OB.it).forEach(k=>OB.it[k].forEach(x=>x.img=null)); const st=D.st;
     push('s','▶ वहीं से शुरू करें',true);
     if(/^(mode|ai|aiw)$/.test(st)&&!OB.ty){ OB.st=''; return obMode(); }
     if(st==='air'){ OB.aiF=OB.aiF||{n:!!OB.n,ow:!!OB.ow,ph:!!OB.ph,ar:!!OB.ar,cat:OB.cat!=null}; return card('air','चलिए, वहीं से आगे बढ़ते हैं'); }
+    if(st==='shop'||st==='own'){ ST.M.s=ST.M.s.filter(m=>m.obk!==st); return card(st,'चलिए, वहीं से आगे बढ़ते हैं'); }
     if(st==='ty'||!OB.ty){ OB.st=''; return obAskTy(); }
     if(st==='cat'){ OB.st='ty'; return obTy(OB.ty,1); }
     if(st==='sub'){ ST.M.s=ST.M.s.filter(m=>!m.sv); ST.M.s.push({sv:1}); draw(); return; }
@@ -32527,8 +32556,8 @@ h5.rn-ftt{padding:0;background:none}
   function obSum(){ const c=CAT(), I=onItems(), T=TPL.find(t=>t[0]===OB.tpl)||TPL[0];
     ask(`सब तैयार है! एक बार देख लीजिए 👇<div class="rn-oc" style="margin-top:8px"><div class="r1"><span class="ic"${OB.pics[0]?` style="background:url('${OB.pics[0]}') center/cover"`:''}>${OB.pics[0]?'':c[0]}</span><div><b>${E(OB.n)}</b><small>${E(c[1])} · ${E(SJT[OB.ty].l)} · 📍 ${E(OB.ar)}</small></div></div>
       <div class="rn-sm"><div><span>👤 मालिक</span><b>${E(OB.ow)}</b></div><div><span>📱 मोबाइल</span><b>${E(OB.ph)}</b></div><div class="w"><span>${OB.ty==='prd'?'📦 क्या बेचते हैं':'🛠️ सर्विस'}</span><b>${OB.subs.map(E).join(' · ')}</b></div><div><span>🏷️ Items</span><b>${I.length} · ${I.filter(x=>x.img).length} फ़ोटो</b></div><div><span>✉️ ईमेल</span><b>${E(OB.em||'—')}</b></div><div><span>🪪 KYC</span><b>${OB.ad&&OB.pan?'✓ भरा':'बाद में'}</b></div><div><span>🎨 Design</span><b>${T[1]}</b></div><div><span>📷 दुकान फ़ोटो</span><b>${OB.pics.length}</b></div><div><span>💸 Commission</span><b>0%</b></div></div>
-      <div class="rn-ac"><button onclick="obBack('own')">✏️ बदलें</button><button class="g" onclick="obDone()">✓ दुकान बनाएँ</button></div></div>`,'सब तैयार है, एक बार देख लीजिए और दुकान बनाइए','ok'); }
-  window.obDone=function(){ if(OB.st!=='ok') return; push('s','✓ दुकान बनाएँ',true); draw(); OB.st='done';
+      <div class="rn-ac"><button onclick="obBack('own')">✏️ बदलें</button><button class="g" onclick="obDone()">🚀 दुकान LIVE करें</button></div></div>`,'सब तैयार है, एक बार देख लीजिए और दुकान बनाइए','ok'); }
+  window.obDone=function(){ if(OB.st!=='ok') return; push('s','🚀 दुकान LIVE करें',true); draw(); OB.st='done';
     const ky=!!(OB.ad&&OB.pan); OB.ad=''; OB.pan=''; try{ localStorage.removeItem('ko_onb'); }catch(e){}
     rani('s',`<div class="rn-ok"><div class="t">✓</div><b>🎉 ${E(OB.n)} — फ़ॉर्म जमा हो गया!</b></div>
       <div class="rn-tl"><div class="d"><i>✓</i><div><b>फ़ॉर्म जमा</b><small>100% भरा · अभी</small></div></div><div class="${ky?'d':'w'}"><i>${ky?'✓':'!'}</i><div><b>KYC — Aadhaar + PAN</b><small>${ky?'मिल गया, जाँच में':'बाकी है — दुकान खुलने से पहले ज़रूरी'}</small></div></div><div class="n"><i>⏳</i><div><b>टीम की जाँच</b><small>24 घंटे में · फ़ोन आ सकता है</small></div></div><div><i>🟢</i><div><b>दुकान LIVE</b><small>आस-पास के ग्राहकों को दिखेगी</small></div></div></div>
@@ -32652,9 +32681,13 @@ h5.rn-ftt{padding:0;background:none}
   const CF={card:{t:'विज़िटिंग कार्ड',r:1.75,tips:['कार्ड समतल रखें','पूरा कार्ड फ्रेम में','नाम और नंबर साफ़ पढ़ें'],h:'कार्ड को पीले फ्रेम में रखिए'},
     board:{t:'दुकान का बोर्ड',r:2.4,tips:['सामने से खींचें','पूरा बोर्ड दिखे','धूप की चमक न हो'],h:'बोर्ड पूरा फ्रेम में आए'},
     shop:{t:'दुकान की फ़ोटो',r:4/3,tips:['सामान साफ़ दिखे','रोशनी में खींचें','1 बाहर से, 2 अंदर से'],h:'दुकान / सामान फ्रेम में'},
+    adf:{t:'Aadhaar — आगे का हिस्सा',r:1.58,tips:['चारों कोने दिखें','नंबर साफ़ पढ़े','चमक न हो'],h:'Aadhaar कार्ड फ्रेम में'},
+    adb:{t:'Aadhaar — पीछे का हिस्सा',r:1.58,tips:['चारों कोने दिखें','पता साफ़ पढ़े','चमक न हो'],h:'Aadhaar (पीछे) फ्रेम में'},
+    pan:{t:'PAN कार्ड',r:1.58,tips:['चारों कोने दिखें','PAN नंबर साफ़ पढ़े','चमक न हो'],h:'PAN कार्ड फ्रेम में'},
     bill:{t:'रेट-लिस्ट / बिल',r:.75,tips:['ऊपर से सीधा खींचें','पूरी लिस्ट फ्रेम में','दाम साफ़ दिखें'],h:'पूरी लिस्ट फ्रेम में'}};
   const EXC={};
-  window.kcapEx=function(k){ if(EXC[k]) return EXC[k]; try{ const D=AF_D.riya; EXC[k]=k==='card'?afCardSvg(D.card,'#FFF5FA','#9D174D','#F472B6'):k==='board'?afBoardSvg(D.board[0],D.board[1],D.board[2],'#FCE7F3','#831843','👗'):k==='shop'?afFrontSvg('riya'):afBillSvg(D.card[0],D.bill); }catch(e){ EXC[k]=''; } return EXC[k]; };
+  const IDC=(t,sub,num,bg,ac,back)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="253"><rect width="400" height="253" fill="#d9d2c4"/><g transform="rotate(-2 200 126)"><rect x="18" y="16" width="364" height="222" rx="14" fill="${bg}" stroke="#0002"/><rect x="18" y="16" width="364" height="40" rx="14" fill="${ac}"/><rect x="18" y="44" width="364" height="12" fill="${ac}"/><text x="200" y="43" font-family="Arial" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">${t}</text>${back?`<rect x="40" y="78" width="320" height="10" rx="5" fill="#0002"/><rect x="40" y="98" width="280" height="10" rx="5" fill="#0002"/><rect x="40" y="118" width="300" height="10" rx="5" fill="#0002"/><rect x="40" y="138" width="200" height="10" rx="5" fill="#0002"/>`:`<rect x="38" y="74" width="84" height="100" rx="8" fill="#0001" stroke="#0002"/><circle cx="80" cy="108" r="18" fill="#0002"/><rect x="56" y="132" width="48" height="30" rx="14" fill="#0002"/><rect x="140" y="82" width="190" height="11" rx="5" fill="#0003"/><rect x="140" y="104" width="140" height="9" rx="4" fill="#0002"/><rect x="140" y="122" width="110" height="9" rx="4" fill="#0002"/>`}<text x="200" y="208" font-family="Arial" font-size="26" font-weight="700" fill="#1d1408" text-anchor="middle" letter-spacing="3">${num}</text><text x="370" y="230" font-family="Arial" font-size="11" fill="#0006" text-anchor="end">${sub}</text></g></svg>`);
+  window.kcapEx=function(k){ if(EXC[k]) return EXC[k]; if(k==='adf') return EXC[k]=IDC('आधार — नमूना','sample','XXXX XXXX 1234','#FFFDF7','#E07A1F'); if(k==='adb') return EXC[k]=IDC('आधार (पीछे) — नमूना','sample','पता यहाँ','#FFFDF7','#E07A1F',1); if(k==='pan') return EXC[k]=IDC('PAN — नमूना','sample','ABCDE1234F','#EEF5FF','#1E40AF'); try{ const D=AF_D.riya; EXC[k]=k==='card'?afCardSvg(D.card,'#FFF5FA','#9D174D','#F472B6'):k==='board'?afBoardSvg(D.board[0],D.board[1],D.board[2],'#FCE7F3','#831843','👗'):k==='shop'?afFrontSvg('riya'):afBillSvg(D.card[0],D.bill); }catch(e){ EXC[k]=''; } return EXC[k]; };
   const close=id=>{ const o=$(id); if(o) o.remove(); };
   /* ---------- 1) popup: example + live camera / phone camera / gallery ---------- */
   window.kcapOpen=function(k){ const C=CF[k]; close('kcOv'); const o=document.createElement('div'); o.id='kcOv'; o.className='kq-ov'; o.onclick=e=>{ if(e.target===o) o.remove(); };
@@ -32705,7 +32738,14 @@ h5.rn-ftt{padding:0;background:none}
   window.kcapCancel=function(){ close('kcFs'); CP=null; };
   window.kcapOk=function(){ const im=$('kcI'), b=CP.b, sc=CP.sc; const x=b.x/sc, y=b.y/sc, w=b.w/sc, h=b.h/sc; const mx=1600, f=Math.min(1,mx/Math.max(w,h));
     const c=document.createElement('canvas'); c.width=Math.round(w*f); c.height=Math.round(h*f); c.getContext('2d').drawImage(im,x,y,w,h,0,0,c.width,c.height); const u=c.toDataURL('image/jpeg',.88), k=CP.k;
-    kcapCancel(); try{ obAiSet(k,u); }catch(e){} check(k,u,c); };
+    kcapCancel(); if(/^(adf|adb|pan)$/.test(k)){ try{ obKycSet(k,u); }catch(e){} return kycCheck(k,u,c); } try{ obAiSet(k,u); }catch(e){} check(k,u,c); };
+  async function kycCheck(k,u,c){ const Q=qual(c); const W=[]; if(Q.br<55) W.push('फ़ोटो अंधेरी है'); if(Q.sh<35) W.push('फ़ोटो धुंधली है');
+    let t=''; try{ if(typeof afOcr==='function') t=await Promise.race([afOcr(u,'eng','https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int'),new Promise((_,r)=>setTimeout(()=>r('t'),25000))]); }catch(e){ t=null; }
+    const nm={adf:'Aadhaar (आगे)',adb:'Aadhaar (पीछे)',pan:'PAN'}[k]; let r={m:`✓ ${nm} की फ़ोटो लग गई`};
+    if(t!=null){ const fl=t.toUpperCase().replace(/[^A-Z0-9\n ]/g,' ');
+      if(k==='adf'){ const m=fl.replace(/(\d)\s+(?=\d)/g,'$1').match(/\b\d{12}\b/); r=m?{m:`✓ Aadhaar नंबर पढ़कर भर दिया: XXXX XXXX ${m[0].slice(-4)} — एक बार जाँच लें`,ad:m[0]}:{w:1,m:'⚠️ Aadhaar नंबर नहीं पढ़ा गया — नंबर हाथ से भर दीजिए या साफ़ फ़ोटो लें'}; }
+      else if(k==='pan'){ const m=fl.replace(/\s+/g,' ').match(/\b[A-Z]{5}\d{4}[A-Z]\b/); r=m?{m:`✓ PAN पढ़कर भर दिया: ${m[0].slice(0,2)}•••${m[0].slice(-3)} — एक बार जाँच लें`,pan:m[0]}:{w:1,m:'⚠️ PAN नंबर नहीं पढ़ा गया — हाथ से भर दीजिए'}; } }
+    if(W.length){ r.w=1; r.m='⚠️ '+W.join(' · ')+' — '+r.m.replace(/^[✓⚠️ ]+/,''); } try{ obKycChk(k,r); }catch(e){} }
   /* ---------- 4) jaanch: andhera / dhundhla / zaroori cheez dikhi ya nahi ---------- */
   function qual(c){ const s=200/Math.max(c.width,c.height), w=Math.max(8,Math.round(c.width*s)), h=Math.max(8,Math.round(c.height*s)); const t=document.createElement('canvas'); t.width=w; t.height=h; const x=t.getContext('2d'); x.drawImage(c,0,0,w,h);
     const d=x.getImageData(0,0,w,h).data, g=new Float32Array(w*h); let sum=0; for(let i=0;i<w*h;i++){ g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2]; sum+=g[i]; }
