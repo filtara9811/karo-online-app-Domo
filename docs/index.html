@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=302;
+window.KO_V=303;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -31097,6 +31097,27 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
 .qx-pa button{flex:1;border:0;border-radius:14px;padding:12px 6px;font:800 13px Poppins,system-ui;background:#F3EBDD;color:#3b2f1c}
 .qx-pa .call{background:linear-gradient(135deg,#16A34A,#0B7A4B);color:#fff}.qx-pa .call:disabled{background:#E5E7EB;color:#9CA3AF}
 .qx-pa .gr{background:#1d1408;color:#F5C451}
+
+/* ===== v303: vendor grid (👁) ===== */
+.qm-hd .gv.on{background:#1d1408!important;color:#F5C451!important}
+.qg-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px 6px;font:800 12px Poppins,system-ui;color:#6b5a3c}
+.qg-bar span{flex:1}.qg-bar button{border:1.5px solid #EDE2CB;background:#fff;border-radius:10px;padding:5px 10px;font:800 11px Poppins,system-ui;color:#5a4a2f}.qg-bar button.on{background:#1d1408;border-color:#1d1408;color:#F5C451}
+.qg{flex:1;overflow:auto;padding:4px 12px 16px;display:grid;gap:10px;align-content:start}
+.qg.c2{grid-template-columns:1fr 1fr}.qg.c3{grid-template-columns:1fr 1fr 1fr}
+.qg-c{position:relative;background:#fff;border:1.5px solid #EFE3CB;border-radius:20px;padding:14px 10px 10px;text-align:center;cursor:pointer;animation:qmNew .35s ease both;box-shadow:0 4px 14px rgba(80,50,10,.05)}
+.qg-c.ap{border-color:#9FD8B5;background:linear-gradient(180deg,#F4FBF6,#fff)}.qg-c.won{border-color:#16A34A;box-shadow:0 6px 18px rgba(22,163,74,.18)}.qg-c.lost{opacity:.5}
+.qg-c .av{width:64px;height:64px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 30% 30%,#FFF8EC,#FFE2BD);display:grid;place-items:center;font-size:32px;box-shadow:0 0 0 3px #fff,0 0 0 5px #F5C77E;position:relative}
+.qg-c.ap .av{box-shadow:0 0 0 3px #fff,0 0 0 5px #16A34A}
+.qg-c .av i{position:absolute;right:0;bottom:2px;width:13px;height:13px;border-radius:50%;background:#16A34A;border:2.5px solid #fff}
+.qg-c b{display:block;font:800 13.5px Poppins,system-ui;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qg-c small{display:block;font:600 10.5px Poppins,system-ui;color:#8a7a5a;margin-top:2px}
+.qg-c strong{display:block;font:900 18px Poppins,system-ui;margin:6px 0 2px}
+.qg-c .tg{position:absolute;top:8px;left:8px;font:900 8.5px Poppins,system-ui;border-radius:99px;padding:2px 7px;background:#EE6A0D;color:#fff}.qg-c .tg.g{background:#16A34A}.qg-c .tg.d{background:#9CA3AF}
+.qg-c .bt{display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:9px 4px;font:800 12px Poppins,system-ui;background:linear-gradient(135deg,#16A34A,#0B7A4B);color:#fff}
+.qg-c .bt.ch{background:#E8F7EF;color:#0B7A4B}
+.qg.c3 .qg-c{padding:12px 6px 8px}.qg.c3 .qg-c .av{width:50px;height:50px;font-size:25px}.qg.c3 .qg-c strong{font-size:15px}.qg.c3 .qg-c .bt{font-size:10.5px;padding:7px 2px}.qg.c3 .qg-c small{font-size:9.5px}
+.qg-w{border:1.5px dashed #E2D4B8;border-radius:20px;padding:24px 8px;text-align:center;font:700 11px Poppins,system-ui;color:#b3a68c}
+.qg-w i{display:block;width:44px;height:44px;margin:0 auto 8px;border-radius:50%;background:#F3EBDD;animation:qmPulse 1.4s infinite}
 </style>
 <script id="v295">
 (function(){
@@ -31145,8 +31166,8 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
     const call=w?'<button class="qx-call" onclick="qmCall()" title="Call — number khula">📞</button>':'';
     const x=r.radar&&r.radarOn?'<button class="x-sm" onclick="qmRadarX()" title="Cancel">✕</button>':r.inline?'<button onclick="qmInlineClose()" title="Chhota karein">⌃</button>':'<button onclick="qrmClose()">✕</button>';
     const ar=`<button class="ar${r.ar?' on':''}" onclick="qmAR()" title="Aaye message apne aap padhein">${r.ar?'🔊':'🔇'}</button>`;
-    if(r.inline) return `<div class="qm-hd sl"><div class="tt"><small>${sub}</small></div>${call}${ar}<button onclick="qmVendorView()" title="Vendor ko kaisa dikhta hai">👁</button>${x}</div>`;
-    return `<div class="qm-hd"><span class="ic">${E(r.o[1])}</span><div class="tt"><b>${E(r.o[0])}</b><small>${sub}</small></div>${call}${ar}<button onclick="qmVendorView()" title="Vendor ko kaisa dikhta hai">👁</button>${x}</div>`; }
+    if(r.inline) return `<div class="qm-hd sl"><div class="tt"><small>${sub}</small></div>${call}${ar}<button class="gv${r.grid?' on':''}" onclick="qmGrid()" title="Sab vendor ek saath (grid)">👁</button>${x}</div>`;
+    return `<div class="qm-hd"><span class="ic">${E(r.o[1])}</span><div class="tt"><b>${E(r.o[0])}</b><small>${sub}</small></div>${call}${ar}<button class="gv${r.grid?' on':''}" onclick="qmGrid()" title="Sab vendor ek saath (grid)">👁</button>${x}</div>`; }
   function tabs(r){ const J=joined(r); if(!J.length) return '';
     return `<div class="qm-tb">${J.map(v=>{ const q=quoteOf(r,v.k); const cls=v.st==='lost'?'lost':v.st==='won'?'won':v.ap?'':'na'; const isOn=r.tab===v.k;
       const sub=v.st==='lost'?'band':v.st==='won'?'✓ order':(q?R(q.price):'…');
@@ -31237,6 +31258,7 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
   function rowPaint(i){ document.querySelectorAll(`.od-vw[data-oi="${i}"]`).forEach(w=>{ try{ w.outerHTML=vendorsHTML(i); }catch(e){} }); }
   function paint(){ const r=CUR, b=$('qmB'); if(!r||!b) return; const sc=(b.querySelector('.qm-bd')||{}).scrollTop; const iv=($('qmI')||{}).value||''; const foc=document.activeElement&&document.activeElement.id==='qmI';
     if(r.tab==='all'||!r.V[r.tab]||r.V[r.tab].st==='wait'){ const f=r.V.find(v=>v.ap&&v.st!=='wait')||joined(r)[0]; r.tab=f?f.k:'all'; }
+    if(r.grid&&joined(r).length){ b.innerHTML=head(r)+radarHTML(r)+gridView(r); autoRead(r); lp(b); return; }
     const sc0=($('qmBd0')||{}).scrollTop||0;
     b.innerHTML=head(r)+radarHTML(r)+tabs(r)+(r.tab==='all'?'':`<div class="qx-dots"><button onclick="qmGo(0)">① Chat</button><button onclick="qmGo(1)">② Progress</button></div><div class="qx-pg" id="qxPg"><section class="qx-p qm-bd" id="qmBd">${vView(r,r.tab)}</section><section class="qx-p qm-bd" id="qmBd0">${progView(r,r.tab)}</section></div>`+foot(r));
     const pg=$('qxPg'); if(pg){ pg.scrollLeft=(r.pane||0)*pg.clientWidth; const b0=$('qmBd0'); if(b0) b0.scrollTop=sc0; dots(); let tt=null; pg.addEventListener('scroll',()=>{ clearTimeout(tt); tt=setTimeout(()=>{ const n=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth)); if(CUR&&n!==CUR.pane){ CUR.pane=n; dots(); } },90); },{passive:true}); }
@@ -31401,6 +31423,25 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
   window.qmAR=function(){ const r=CUR; r.ar=!r.ar; try{ localStorage.setItem('ko_qm_ar',r.ar?'1':'0'); }catch(e){} paint(); T(r.ar?'🔊 Naye message apne aap padhe jayenge':'🔇 Apne aap padhna band'); if(r.ar) koSay('ठीक है, अब नए मैसेज मैं पढ़कर सुनाऊँगी'); };
   function autoRead(r){ if(r.ar==null) r.ar=window.qmAR0; if(r.seenN==null){ r.seenN=r.M.length; return; } if(r.M.length<=r.seenN) return; const nw=r.M.slice(r.seenN).filter(m=>m.f==='v'&&m.v===r.tab&&(m.t||m.q)&&!m.del); r.seenN=r.M.length; if(!r.ar||!nw.length) return; const m=nw[nw.length-1]; const v=r.V[m.v]; koSay((v?v.n.split(' ')[0]+': ':'')+(m.q?`कोटेशन ${m.price} रुपये, ${m.eta}`:m.t)); }
   window.qmDict=btn=>{ const r=CUR; if(btn&&btn.classList.contains('on')) return; if(btn) btn.classList.add('on'); T('🎙️ Boliye… bolte hi message chala jayega'); koListen(t=>{ if(btn) btn.classList.remove('on'); t=String(t||'').trim(); if(!t){ T('🎤 Kuch suna nahi — dobara boliye'); return; } r._sp=1; qmSend(t); }); };
+  /* ---------- v303: vendor grid + Rani se room ---------- */
+  function gridView(r){ const c=r.gcol||2; const J=joined(r); const wait=r.radar&&r.radarOn?Math.max(0,5-J.length):r.V.filter(v=>v.st==='wait').length;
+    const minP=Math.min(...J.filter(v=>v.st!=='lost').map(v=>(quoteOf(r,v.k)||v).price));
+    return `<div class="qg-bar"><span>👥 ${J.length}/5 vendor · ${r.V.filter(v=>v.ap).length} approved</span><button class="${c===2?'on':''}" onclick="qmGcol(2)">▦ 2</button><button class="${c===3?'on':''}" onclick="qmGcol(3)">▦ 3</button></div>
+      <div class="qg c${c}">${J.map((v,j)=>{ const q=quoteOf(r,v.k), P=PROF(v), pr=(q||v).price; const cls=v.st==='won'?'won':v.st==='lost'?'lost':v.ap?'ap':'';
+        const tg=v.st==='won'?'<span class="tg g">✓ ORDER</span>':v.st==='lost'?'<span class="tg d">BAND</span>':!v.ap?'<span class="tg">NAYA</span>':pr===minP?'<span class="tg g">💰 SASTA</span>':'';
+        const bt=v.st==='lost'?'':v.ap||v.st==='won'?`<button class="bt ch" onclick="event.stopPropagation();qmGPick(${v.k})">💬 Chat</button>`:`<button class="bt" onclick="event.stopPropagation();r_ap(${v.k})">✓ Approve</button>`;
+        return `<div class="qg-c ${cls}" style="animation-delay:${j*60}ms" onclick="qmGPick(${v.k})">${tg}<div class="av">${v.e}${v.st!=='lost'?'<i></i>':''}</div><b>${E(c===3?v.n.split(' ')[0]:v.n)}</b><small>⭐ ${v.r} · ${P.km.toFixed(1)} km</small><strong>${R(pr)}</strong><small>${E((q||v).eta||'')}</small>${bt}</div>`; }).join('')}${Array.from({length:wait}).map(()=>'<div class="qg-w"><i></i>aa raha…</div>').join('')}</div>`; }
+  window.qmGrid=function(){ CUR.grid=!CUR.grid; paint(); try{ koChime&&koChime('tick'); }catch(e){} };
+  window.qmGcol=function(c){ CUR.gcol=c; paint(); };
+  window.qmGPick=function(k){ const r=CUR; r.grid=0; r.tab=k; r.pane=0; r.V[k].un=0; paint(); };
+  window.r_ap=function(k){ CUR.grid=0; qmApprove(k); };
+  window.qmMkPrice=(title,n)=>{ const base=200+(hh(title)%8)*50; return Math.round((base+((hh(n+title)%7)-3)*30)/10)*10; };
+  window.qmFromRani=function(title,icon,names,pick){ const P=(typeof FV_POOL!=='undefined'?FV_POOL:[]); const idx=ORDERS.length;
+    ORDERS.push([title,icon,names[pick]||'Vendor','Aaj','—',1,[['📡','रिक्वेस्ट','Request sent','रिक्वेस्ट भेज दी'],['💬','बात','Talking','वेंडर से बात'],['✅','ऑर्डर','Order','ऑर्डर पक्का']]]);
+    const r=RM[idx]={i:idx,o:ORDERS[idx],V:[],M:[{f:'c',to:'all',t:'Namaste, '+title+' chahiye — rate aur time batayein',at:now()}],tab:'all',sort:'price',won:null,tmr:[]};
+    names.forEach((n,k)=>{ const p=P.find(x=>x.n===n)||{n,e:'🧑',r:4.6}; const v=mkV(r,p,k); v.isNew=0; v.un=0; r.V.push(v); r.M.push({f:'v',v:k,t:['Ji, main kar sakta hoon 🙏','Namaste! Aaj hi aa sakta hoon','Haan ji, ho jayega','Ji bilkul'][k%4],at:now()},{f:'v',v:k,q:1,price:v.price,eta:v.eta,inc:v.inc,at:now()+1}); });
+    r.o[4]='₹'+Math.min(...r.V.map(x=>x.price))+' se'; if(r.V[pick]){ r.V[pick].ap=1; r.M.push({f:'s',v:pick,t:'✓ Rani se approve — ab seedhe baat karein',at:now()+2}); }
+    qrmOpen(idx,pick); return idx; };
   /* ---------- vendor ko kaisa dikhta hai (discussion ke liye) ---------- */
   window.qmVendorView=function(){ const r=CUR; const J=joined(r); const a=J[0], b2=J[1]||J[0]; const cm=r.M.filter(m=>m.f==='c'&&m.to==='all').slice(-2);
     const N=Math.max(1,J.length), sh=+(5/N).toFixed(2); const ph=(v,lost)=>`<div class="qm-ph"><div class="t">${v.e} ${E(v.n.split(' ')[0])} ka phone</div><div class="c"><div class="hint">👤 Naya grahak · ${E(r.o[0])}<br>Aap akele nahi — achha quote dein<br>🪙 Is lead ka kharcha: ${sh} coin</div>${cm.map(m=>`<div class="m">${E(m.t)}</div>`).join('')}<div class="m me">Mera rate ${R((quoteOf(r,v.k)||{}).price||v.price)}</div>${lost?'<div class="lost">Grahak ne is baar kisi aur ko chuna 🙏<br><span style="font-weight:600">(kaun, kitne me — nahi dikhta)</span><br>🔒 Chat band · [🙋 Dobara baat ki request — 1 coin]</div>':''}</div></div>`;
@@ -31716,6 +31757,147 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
   document.addEventListener('click',e=>{ const bb=e.target.closest&&e.target.closest('#sdChat .bb, #sdChat .vc-b, #sdChat [class*="vc-m"]'); if(!bb||e.target.closest('button,a,img')) return; const t=(bb.childNodes[0]&&bb.childNodes[0].textContent)||bb.textContent; koSay(t); },false);
 })();
 </script>
+<style id="v303-css">
+/* ===== Rani — glass bottom sheet ===== */
+#raniOv{position:fixed;inset:0;z-index:2147482600;pointer-events:none}
+#raniOv .bg{position:absolute;inset:0;background:rgba(30,20,8,.22);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;transition:opacity .35s ease}
+#raniOv.on{pointer-events:auto}#raniOv.on .bg{opacity:1}
+.rn{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;height:86vh;border-radius:30px 30px 0 0;overflow:hidden;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(255,252,245,.66),rgba(255,247,234,.80));-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.75);border-bottom:0;box-shadow:0 -12px 44px rgba(60,35,5,.20),inset 0 1px 0 rgba(255,255,255,.9);
+  transform:translateY(105%);transition:transform .5s cubic-bezier(.16,.9,.22,1);font-family:Poppins,'Noto Sans Devanagari',system-ui,sans-serif;color:#1d1408}
+#raniOv.on .rn{transform:translateY(0)}
+.rn:before{content:'';position:absolute;inset:-40% -30% auto;height:70%;background:radial-gradient(closest-side,rgba(247,165,49,.28),transparent 70%),radial-gradient(closest-side at 80% 40%,rgba(236,72,153,.16),transparent 70%);pointer-events:none;z-index:0}
+.rn>*{position:relative;z-index:1}
+.rn-gr{width:44px;height:5px;border-radius:9px;background:rgba(107,90,60,.25);margin:9px auto 2px;flex:none}
+.rn-hd{flex:none;display:flex;align-items:center;gap:11px;padding:6px 14px 10px}
+.rn-orb{width:46px;height:46px;border-radius:50%;flex:none;position:relative;background:conic-gradient(from 0deg,#F7A531,#EE6A0D,#EC4899,#8B5CF6,#F7A531);animation:rnSpin 6s linear infinite;box-shadow:0 6px 18px rgba(238,106,13,.35)}
+.rn-orb:after{content:'✦';position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#FFF1DE);display:grid;place-items:center;font-size:18px;color:#EE6A0D;animation:rnSpin 6s linear infinite reverse}
+.rn.talk .rn-orb{animation-duration:1.4s}.rn.talk .rn-orb:after{animation-duration:1.4s}
+@keyframes rnSpin{to{transform:rotate(360deg)}}
+.rn-hd .tt{flex:1;min-width:0}.rn-hd b{display:block;font:900 17px Poppins,system-ui}.rn-hd small{font:600 11.5px Poppins,system-ui;color:#7d6d50}
+.rn-hd button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.55);font-size:15px;flex:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.rn-hd button.on{background:#E8F7EF;color:#0B7A4B}
+.rn-tb{flex:none;display:flex;align-items:flex-end;padding:0 12px;gap:2px;background:linear-gradient(180deg,rgba(234,221,198,0),rgba(234,221,198,.55))}
+.rn-t{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:46px;border:0;background:none;border-radius:16px 16px 0 0;font:800 13px Poppins,system-ui;color:#7d6d50;cursor:pointer;transition:background .25s,color .25s}
+.rn-t.on{background:rgba(255,252,246,.92);color:#1d1408;box-shadow:0 -2px 10px rgba(80,50,10,.06)}
+.rn-t.on:before{content:'';position:absolute;bottom:0;left:-14px;width:14px;height:14px;border-bottom-right-radius:14px;box-shadow:5px 5px 0 4px rgba(255,252,246,.92)}
+.rn-t.on:after{content:'';position:absolute;bottom:0;right:-14px;width:14px;height:14px;border-bottom-left-radius:14px;box-shadow:-5px 5px 0 4px rgba(255,252,246,.92)}
+.rn-t u{text-decoration:none;min-width:17px;height:17px;border-radius:99px;background:#EE6A0D;color:#fff;font:900 10px/17px Poppins;padding:0 4px}
+.rn-bd{flex:1;min-height:0;overflow:auto;padding:14px 14px 8px;background:rgba(255,252,246,.92);-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.rn-m{max-width:86%;margin:0 0 9px;padding:10px 12px;border-radius:18px 18px 18px 5px;background:rgba(255,255,255,.88);border:1px solid rgba(240,230,210,.9);box-shadow:0 2px 10px rgba(80,50,10,.05);font:500 14px Poppins,'Noto Sans Devanagari',system-ui;line-height:1.5;animation:rnIn .38s cubic-bezier(.2,.9,.3,1) both}
+.rn-m.me{margin-left:auto;border-radius:18px 18px 5px 18px;background:#E5F4EA;border-color:#CFE6D7;color:#163524}
+.rn-m.w{max-width:100%;padding:10px}
+@keyframes rnIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.rn-ty{display:inline-flex;gap:4px;padding:12px 14px}.rn-ty i{width:7px;height:7px;border-radius:50%;background:#C9B89A;animation:rnDot 1s infinite}.rn-ty i:nth-child(2){animation-delay:.15s}.rn-ty i:nth-child(3){animation-delay:.3s}
+@keyframes rnDot{50%{transform:translateY(-4px);background:#EE6A0D}}
+.rn-rd{display:flex;align-items:center;gap:10px}.rn-rd .d{width:38px;height:38px;border-radius:50%;flex:none;position:relative;background:radial-gradient(circle,#FFF4E2 40%,#FBE3C0);box-shadow:inset 0 0 0 1.5px #F0D7AE;overflow:hidden}
+.rn-rd .d:before{content:'';position:absolute;inset:0;background:conic-gradient(rgba(238,106,13,0) 270deg,rgba(238,106,13,.55));animation:rnSpin 1.6s linear infinite}
+.rn-rd b{font:800 13px Poppins,system-ui}.rn-rd small{display:block;font:600 11px Poppins,system-ui;color:#8a7a5a}
+.rn-vs{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.rn-v{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #F0E6D2;border-radius:16px;padding:9px 10px;animation:rnIn .4s ease both}
+.rn-v.best{border-color:#16A34A}.rn-v.pk{border-color:#EE6A0D;box-shadow:0 0 0 3px rgba(238,106,13,.15)}
+.rn-v .av{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#FFF8EC,#FFE2BD);display:grid;place-items:center;font-size:21px;flex:none}
+.rn-v div{flex:1;min-width:0}.rn-v b{display:block;font:800 13.5px Poppins,system-ui}.rn-v small{font:600 10.5px Poppins,system-ui;color:#8a7a5a}
+.rn-v strong{font:900 15px Poppins,system-ui;margin-right:4px}
+.rn-v button{border:0;border-radius:11px;padding:8px 11px;font:800 12px Poppins,system-ui;background:linear-gradient(135deg,#16A34A,#0B7A4B);color:#fff}
+.rn-tag{display:inline-block;font:900 9px Poppins,system-ui;border-radius:99px;padding:2px 6px;margin-left:4px;vertical-align:middle;background:#E8F7EF;color:#0B7A4B}.rn-tag.o{background:#FFF1E4;color:#C2410C}
+.rn-oc{background:#fff;border:1.5px solid #F0E6D2;border-radius:16px;padding:10px 12px;margin-top:8px}
+.rn-oc .r1{display:flex;align-items:center;gap:10px}.rn-oc .ic{width:40px;height:40px;border-radius:12px;background:#FFF3E2;display:grid;place-items:center;font-size:20px;flex:none}
+.rn-oc b{display:block;font:800 13.5px Poppins,system-ui}.rn-oc small{font:600 10.5px Poppins,system-ui;color:#8a7a5a}
+.rn-st{display:flex;gap:3px;margin:10px 0 4px}.rn-st i{flex:1;height:4px;border-radius:3px;background:#EFE6D3}.rn-st i.on{background:#16A34A}.rn-st i.cur{background:linear-gradient(90deg,#16A34A,#F7A531)}
+.rn-oc p{margin:4px 0 0;font:700 12px Poppins,'Noto Sans Devanagari',system-ui;color:#0B5F3A}
+.rn-ac{display:flex;gap:7px;margin-top:9px}.rn-ac button{flex:1;border:0;border-radius:11px;padding:9px 6px;font:800 12px Poppins,system-ui;background:#F3EBDD;color:#3b2f1c}.rn-ac button.g{background:linear-gradient(135deg,#16A34A,#0B7A4B);color:#fff}
+.rn-ch{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 14px 2px;background:rgba(255,252,246,.92)}.rn-ch::-webkit-scrollbar{display:none}
+.rn-ch button{flex:none;border:1px solid rgba(226,212,184,.9);background:rgba(255,255,255,.8);border-radius:99px;padding:7px 12px;font:700 12px Poppins,'Noto Sans Devanagari',system-ui;color:#3b2f1c;white-space:nowrap}
+.rn-ft{flex:none;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(255,252,246,.92)}
+.rn-in{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.82);border:1.5px solid rgba(234,217,176,.9);border-radius:99px;padding:5px 5px 5px 16px;box-shadow:0 6px 20px rgba(80,50,10,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.rn-in input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:500 15px Poppins,'Noto Sans Devanagari',system-ui;color:#1d1408;padding:8px 0}
+.rn-in button{width:44px;height:44px;border-radius:50%;border:0;flex:none;font-size:18px;display:grid;place-items:center}
+.rn-mic{background:linear-gradient(135deg,#F7A531,#EE6A0D);color:#fff;box-shadow:0 6px 16px rgba(238,106,13,.35)}
+.rn-mic.on{animation:rnPulse 1s infinite}@keyframes rnPulse{50%{box-shadow:0 0 0 10px rgba(238,106,13,.18)}}
+.rn-snd{background:#1d1408;color:#F5C451}
+</style>
+<script id="v303">
+(function(){
+  const $=id=>document.getElementById(id);
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const H=s=>{ let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
+  const ST={tab:'k',M:{o:[],k:[]},voice:true,init:{},busy:0,last:null};
+  try{ ST.voice=localStorage.getItem('ko_rani_v')!=='0'; }catch(e){}
+  const NAME=()=>{ try{ return (window.PCD&&PCD.name)||'Ashu'; }catch(e){ return 'Ashu'; } };
+  const say=t=>{ if(!ST.voice) return; const sh=document.querySelector('.rn'); if(sh){ sh.classList.add('talk'); setTimeout(()=>sh.classList.remove('talk'),Math.min(6000,800+t.length*70)); } try{ koSay(t); }catch(e){} };
+  function ui(){ let o=$('raniOv'); if(o) return o; o=document.createElement('div'); o.id='raniOv';
+    o.innerHTML=`<div class="bg" onclick="raniClose()"></div><div class="rn" id="rnS"><div class="rn-gr"></div><div class="rn-hd" id="rnH"><span class="rn-orb"></span><div class="tt"><b>Rani</b><small>Aapki AI madadgaar · bolkar poochhein</small></div><button id="rnV" onclick="raniVoice()" title="Awaaz">🔊</button><button onclick="raniClose()">✕</button></div>
+      <div class="rn-tb"><button class="rn-t" data-t="o" onclick="raniTab('o')">📦 Mere orders</button><button class="rn-t" data-t="k" onclick="raniTab('k')">🔎 Kuch chahiye?</button></div>
+      <div class="rn-bd" id="rnB"></div><div class="rn-ch" id="rnC"></div>
+      <div class="rn-ft"><div class="rn-in"><input id="rnI" placeholder="Rani se poochhein…" onkeydown="if(event.key==='Enter')raniSend()"><button class="rn-mic" id="rnM" onclick="raniMic()">🎙️</button><button class="rn-snd" onclick="raniSend()">➤</button></div></div></div>`;
+    document.body.appendChild(o);
+    /* neeche khiskao = band */
+    const hd=o.querySelector('.rn-gr'), sh=$('rnS'); let y0=null, dy=0;
+    [hd,$('rnH')].forEach(el=>{ el.addEventListener('touchstart',e=>{ y0=e.touches[0].clientY; dy=0; sh.style.transition='none'; },{passive:true});
+      el.addEventListener('touchmove',e=>{ if(y0==null) return; dy=Math.max(0,e.touches[0].clientY-y0); sh.style.transform=`translateY(${dy}px)`; },{passive:true});
+      el.addEventListener('touchend',()=>{ sh.style.transition=''; sh.style.transform=''; if(dy>110) raniClose(); y0=null; }); });
+    return o; }
+  const CH={o:['Mera order kahan hai?','Silai kab tak aayegi?','Order cancel karna hai','Vendor se baat karni hai'],k:['Plumber chahiye','AC repair','Electrician chahiye','Silai karwani hai','Sabse sasta wala','Sabse paas wala']};
+  function draw(){ const b=$('rnB'); if(!b) return; b.innerHTML=ST.M[ST.tab].map(m=>m.html).join('')+(ST.busy===ST.tab?'<div class="rn-m"><span class="rn-ty"><i></i><i></i><i></i></span></div>':''); b.scrollTop=b.scrollHeight;
+    document.querySelectorAll('.rn-t').forEach(t=>t.classList.toggle('on',t.dataset.t===ST.tab));
+    $('rnC').innerHTML=CH[ST.tab].map(c=>`<button onclick="raniSend(this.textContent)">${E(c)}</button>`).join(''); $('rnV').textContent=ST.voice?'🔊':'🔇'; $('rnV').classList.toggle('on',ST.voice);
+    $('rnI').placeholder=ST.tab==='o'?'Apne order ke baare me poochhein…':'Kya chahiye? jaise "plumber chahiye"'; }
+  const push=(tab,html,me)=>{ ST.M[tab].push({html:`<div class="rn-m${me?' me':''}${/rn-vs|rn-oc/.test(html)?' w':''}">${html}</div>`}); };
+  function rani(tab,html,speak,delay){ ST.busy=tab; draw(); setTimeout(()=>{ ST.busy=0; push(tab,html); draw(); if(speak) say(speak); },delay==null?650:delay); }
+  window.raniOpen=function(tab){ const o=ui(); ST.tab=tab||ST.tab; requestAnimationFrame(()=>o.classList.add('on')); greet(ST.tab); draw(); try{ koChime&&koChime('open'); }catch(e){} };
+  window.raniClose=function(){ const o=$('raniOv'); if(o) o.classList.remove('on'); try{ speechSynthesis.cancel(); }catch(e){} };
+  window.raniTab=function(t){ ST.tab=t; greet(t); draw(); try{ koChime&&koChime('tick'); }catch(e){} };
+  window.raniVoice=function(){ ST.voice=!ST.voice; try{ localStorage.setItem('ko_rani_v',ST.voice?'1':'0'); }catch(e){} draw(); if(ST.voice) say('ठीक है, मैं बोलकर बताऊँगी'); };
+  function live(){ const L=[]; try{ ORDERS.forEach((o,i)=>{ if(o[5]) L.push(i); }); }catch(e){} return L.reverse(); }
+  function greet(t){ if(ST.init[t]) return; ST.init[t]=1; const n=NAME();
+    if(t==='k'){ rani('k',`हाँ जी ${E(n)} जी 🙏 मैं <b>रानी</b> हूँ।<br>बताइए क्या चाहिए — जैसे <b>“प्लम्बर चाहिए”</b>, <b>“AC repair”</b> या <b>“सिलाई”</b>। मैं आस-पास के vendor ढूँढकर लाती हूँ।`,`हाँ जी ${n} जी, मैं रानी हूँ। बताइए आपको क्या चाहिए?`,350); }
+    else { const L=live(); rani('o',L.length?`${E(n)} जी, आपके <b>${L.length} order</b> चल रहे हैं 👇 किसके बारे में जानना है?`+L.slice(0,3).map(oc).join(''):'अभी कोई order नहीं चल रहा 🙂 कुछ चाहिए तो <b>“कुछ चाहिए?”</b> टैब पर बताइए।',L.length?`आपके ${L.length} ऑर्डर चल रहे हैं, किसके बारे में जानना है?`:'',350); } }
+  /* ---------- order ka card ---------- */
+  function cur(o){ const st=o[6]||[]; return o[5]?Math.max(0,Math.min(st.length-2,1+(H(o[0])%Math.max(1,st.length-2)))):st.length-1; }
+  function oc(i){ const o=ORDERS[i], st=o[6]||[], c=cur(o); return `<div class="rn-oc"><div class="r1"><span class="ic">${o[1]}</span><div><b>${E(o[0])}</b><small>${E(o[2])} · ${E(o[3])} · ${E(o[4])}</small></div></div><div class="rn-st">${st.map((x,j)=>`<i class="${j<c?'on':j===c?'cur':''}"></i>`).join('')}</div><p>${st[c]?E(st[c][0]+' '+st[c][3]):''}</p><div class="rn-ac"><button onclick="raniTrack(${i})">📍 Track</button><button class="g" onclick="raniChat(${i})">💬 Vendor se baat</button></div></div>`; }
+  window.raniTrack=i=>{ raniClose(); setTimeout(()=>{ try{ openTrack(i); }catch(e){} },260); };
+  window.raniChat=i=>{ raniClose(); setTimeout(()=>{ try{ if(ORDERS[i][5]) qrmOpen(i); else openTrack(i); }catch(e){} },260); };
+  function onOrder(t){ const L=live(); const low=t.toLowerCase();
+    if(/cancel|radd|nahi chahiye/.test(low)) return rani('o',`Order cancel करना है? <b>My Orders</b> में order के ⋮ पर <b>Cancel</b> दबाइए — बात शुरू होने से पहले cancel करने पर किसी का पैसा नहीं कटता।<div class="rn-ac"><button class="g" onclick="raniClose();setTimeout(openOrders,260)">📦 My Orders खोलें</button></div>`,'ऑर्डर कैंसिल करने के लिए माई ऑर्डर्स खोलिए');
+    if(!L.length) return rani('o','अभी कोई order नहीं चल रहा 🙂','अभी कोई ऑर्डर नहीं चल रहा');
+    let i=L.find(k=>ORDERS[k][0].toLowerCase().split(/\s+/).some(w=>w.length>2&&low.includes(w))); if(i==null) i=L[0];
+    const o=ORDERS[i], st=o[6]||[], c=cur(o); const nx=st[c+1];
+    rani('o',`<b>${E(o[0])}</b> — ${E(st[c]?st[c][3]:'चल रहा है')} ✅${nx?`<br>अगला: ${E(nx[0]+' '+nx[1])} · लगभग <b>${1+H(o[0])%3} दिन</b>`:''}`+oc(i),`${o[0]}, ${st[c]?st[c][3]:''}`); }
+  /* ---------- kuch chahiye: dhoondho, vendor lao, chuno ---------- */
+  function onFind(t){ const low=t.toLowerCase();
+    if(ST.last&&/sasta|kam|cheap|सस्त/.test(low)){ const v=ST.last.V.slice().sort((a,b)=>a.p-b.p)[0]; return pickMsg(v,'💰 सबसे सस्ता'); }
+    if(ST.last&&/paas|nazdeek|near|पास/.test(low)){ const v=ST.last.V.slice().sort((a,b)=>a.km-b.km)[0]; return pickMsg(v,'📍 सबसे पास'); }
+    let R=[]; try{ R=koSmartSearch(t)||[]; }catch(e){}
+    const sv=R.find(x=>x.k==='svc'); const sp=R.find(x=>x.k!=='svc');
+    if(sv) return findVendors(sv.n,sv.ic||'🛠️');
+    if(sp) return rani('k',`ये मिला 👇`+`<div class="rn-vs">${R.filter(x=>x.k!=='svc').slice(0,4).map(x=>`<div class="rn-v"><span class="av">${x.img?`<img src="${E(x.img)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:E(x.ic||'🛍️')}</span><div><b>${E(x.n)}</b><small>${E(x.d||'')}</small></div><button onclick="raniShop(${x.i||0})">खोलें</button></div>`).join('')}</div>`,'ये मिला, देखिए');
+    rani('k','माफ़ कीजिए, समझ नहीं आया 🙏 ऐसे बोलिए: <b>“प्लम्बर चाहिए”</b>, <b>“AC repair”</b>, <b>“सिलाई”</b>, <b>“केक”</b>…','माफ़ कीजिए, समझ नहीं आया, ऐसे बोलिए, प्लम्बर चाहिए'); }
+  window.raniShop=i=>{ raniClose(); setTimeout(()=>{ try{ ksfOpen(i); }catch(e){ try{ openShop(i); }catch(_){} } },260); };
+  function findVendors(svc,ic){ const P=(typeof FV_POOL!=='undefined'?FV_POOL:[]).slice(); const sh=H(svc); P.sort((a,b)=>((H(a.n+svc))%97)-((H(b.n+svc))%97));
+    const V=P.slice(0,5).map((p,k)=>({k,n:p.n,e:p.e,r:p.r,km:p.km!=null?p.km+.1+(H(p.n)%9)/10:.5+k*.3,p:(window.qmMkPrice?qmMkPrice(svc,p.n):300+k*40),eta:['आज शाम','1 घंटे में','कल सुबह','आज 2 घंटे में','कल शाम'][H(p.n+svc)%5]}));
+    const id='rv'+Date.now(); ST.last={svc,ic,V,id,shown:0};
+    rani('k',`<div class="rn-rd"><span class="d"></span><div><b>${E(ic)} ${E(svc)} ढूँढ रही हूँ…</b><small id="${id}t">आस-पास request भेज दी · 0/5 मिले</small></div></div><div class="rn-vs" id="${id}"></div>`,`${svc} के लिए आस-पास रिक्वेस्ट भेज दी है, एक मिनट`,500);
+    V.forEach((v,j)=>setTimeout(()=>{ const box=$(id); ST.last.shown=j+1; const html=vcard(v); if(box){ box.insertAdjacentHTML('beforeend',html); const tt=$(id+'t'); if(tt) tt.textContent=`${j+1}/5 मिले`+(j===4?' ✓':''); const b=$('rnB'); if(b) b.scrollTop=b.scrollHeight; }
+      const m=ST.M.k[ST.M.k.length-1]; if(m) m.html=m.html.replace(`<div class="rn-vs" id="${id}">`,`<div class="rn-vs" id="${id}">${html}`).replace(/(\d)\/5 मिले/,`${j+1}/5 मिले`);
+      try{ koChime&&koChime('note'); }catch(e){}
+      if(j===4){ const c=V.slice().sort((a,b)=>a.p-b.p)[0], n=V.slice().sort((a,b)=>a.km-b.km)[0];
+        rani('k',`🙌 <b>5 ${E(svc)} मिल गए!</b><br>💰 सबसे सस्ता: <b>${E(c.n)}</b> (₹${c.p}) · 📍 सबसे पास: <b>${E(n.n)}</b> (${n.km.toFixed(1)} km)<br>किसे चुनना चाहेंगे? ऊपर <b>“चुनें”</b> दबाइए या बोलिए।`,`पाँच ${svc} मिल गए। सबसे सस्ता ${c.n}, सबसे पास ${n.n}। किसे चुनना चाहेंगे?`,500); } },1300+j*900)); }
+  function vcard(v){ return `<div class="rn-v" id="rvc${v.k}"><span class="av">${v.e}</span><div><b>${E(v.n)}</b><small>⭐ ${v.r} · ${v.km.toFixed(1)} km · ${E(v.eta)}</small></div><strong>₹${v.p}</strong><button onclick="raniPick(${v.k})">चुनें</button></div>`; }
+  function pickMsg(v,why){ rani('k',`${why}: <b>${E(v.n)}</b> — ₹${v.p} · ⭐ ${v.r} · ${v.km.toFixed(1)} km`+`<div class="rn-ac"><button class="g" onclick="raniPick(${v.k})">✓ ${E(v.n.split(' ')[0])} को चुनें</button></div>`,`${why} ${v.n}, ${v.p} रुपये`); }
+  window.raniPick=function(k){ const L=ST.last; if(!L) return; const v=L.V[k]; push('k',`${E(v.n)} को चुनें`,true); draw();
+    rani('k',`✓ <b>${E(v.n)}</b> को चुन लिया — उन्हें बता दिया है। अब सीधे बात कीजिए, बाकी 4 से भी तुलना कर सकते हैं 👇<div class="rn-ac"><button class="g" onclick="raniRoom(${k})">💬 ${E(v.n.split(' ')[0])} से chat खोलें</button></div>`,`${v.n} को चुन लिया। अब सीधे बात कीजिए`); };
+  window.raniRoom=function(k){ const L=ST.last; if(!L) return; raniClose(); setTimeout(()=>{ try{ qmFromRani(L.svc,L.ic,L.V.map(v=>v.n),k); }catch(e){ try{ toast('Chat (demo)'); }catch(_){} } },300); };
+  /* ---------- bhejna / bolna ---------- */
+  window.raniSend=function(t){ const i=$('rnI'); t=String(t||(i&&i.value)||'').trim(); if(!t) return; if(i) i.value=''; push(ST.tab,E(t),true); draw(); (ST.tab==='o'?onOrder:onFind)(t); };
+  window.raniMic=function(){ const m=$('rnM'); if(m.classList.contains('on')) return; m.classList.add('on'); $('rnI').placeholder='सुन रही हूँ… बोलिए 🎙️'; try{ speechSynthesis.cancel(); }catch(e){}
+    koListen(t=>{ m.classList.remove('on'); draw(); t=String(t||'').trim(); if(t) raniSend(t); else try{ toast('🎙️ कुछ सुनाई नहीं दिया — दोबारा बोलिए'); }catch(e){} }); };
+  /* neeche wala bada mic → Rani */
+  window.addEventListener('click',e=>{ const m=e.target.closest&&e.target.closest('.ko-micc'); if(!m) return; e.preventDefault(); e.stopImmediatePropagation(); raniOpen('k'); },true);
+})();
+</script>
+
 
 
 
