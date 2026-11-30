@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=304;
+window.KO_V=305;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -31132,6 +31132,23 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
 .qm-tb.big .qm-t .nw{top:6px;right:6px;transform:none}
 .qm-tb.big .qm-t u{position:absolute;top:6px;right:8px}
 .qm-tb.big .qm-t.on{box-shadow:0 -4px 14px rgba(80,50,10,.06)}
+
+/* ===== v305: ⋮ menu, chhote tab + rating ===== */
+.qm-hd .mr{font-size:20px;font-weight:900;line-height:1}
+.qm-hd .mr .dt{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#16A34A;border:2px solid #fff}
+.qm-hd .mr{position:relative}
+.qm-tb.big .qm-t{min-width:78px;padding:8px 6px 7px;gap:4px}
+.qm-tb.big .qm-t .a{width:46px;height:46px;font-size:24px}
+.qm-tb.big .qm-t .a i{width:12px;height:12px}
+.qm-tb.big .qm-t .nm{font-size:12px}
+.qm-tb.big .qm-t .nm small{font-size:11px;margin-top:1px}
+.qm-tb.big .qm-t .nm em{font-style:normal;font:700 9.5px Poppins,system-ui;color:#8a7a5a;margin-top:1px;white-space:nowrap}
+.qm-tb.big .qm-t:not(.on):not(:last-child):after{top:26px;height:40px}
+.qx-mm{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.qx-mm button{display:flex;align-items:center;gap:12px;border:1.5px solid #EDE2CB;background:#fff;border-radius:14px;padding:12px 14px;font:800 13.5px Poppins,system-ui;color:#1d1408;text-align:left}
+.qx-mm button i{font-style:normal;font-size:18px;width:26px;text-align:center}.qx-mm button span{flex:1}.qx-mm button small{font:700 11px Poppins;color:#0B7A4B}
+.qx-mm button.g{background:linear-gradient(135deg,#16A34A,#0B7A4B);border-color:#16A34A;color:#fff}.qx-mm button.g small{color:#E8F7EF}
+.qx-pa .sh{background:#1d1408;color:#F5C451}
 </style>
 <script id="v295">
 (function(){
@@ -31180,12 +31197,13 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
     const call=w?'<button class="qx-call" onclick="qmCall()" title="Call — number khula">📞</button>':'';
     const x=r.radar&&r.radarOn?'<button class="x-sm" onclick="qmRadarX()" title="Cancel">✕</button>':r.inline?'<button onclick="qmInlineClose()" title="Chhota karein">⌃</button>':'<button onclick="qrmClose()">✕</button>';
     const ar=`<button class="ar${r.ar?' on':''}" onclick="qmAR()" title="Aaye message apne aap padhein">${r.ar?'🔊':'🔇'}</button>`;
-    if(r.inline) return `<div class="qm-hd sl"><div class="tt"><small>${sub}</small></div>${call}${ar}<button class="gv${r.small?' on':''}" onclick="qmGrid()" title="Chhote / bade tab">👁</button>${x}</div>`;
-    return `<div class="qm-hd"><span class="ic">${E(r.o[1])}</span><div class="tt"><b>${E(r.o[0])}</b><small>${sub}</small></div>${call}${ar}<button class="gv${r.small?' on':''}" onclick="qmGrid()" title="Chhote / bade tab">👁</button>${x}</div>`; }
+    const mr=`<button class="mr" onclick="qmMore()" title="Aur">⋮${r.ar?'<i class="dt"></i>':''}</button>`;
+    if(r.inline) return `<div class="qm-hd sl"><div class="tt"><small>${sub}</small></div>${mr}${x}</div>`;
+    return `<div class="qm-hd"><span class="ic">${E(r.o[1])}</span><div class="tt"><b>${E(r.o[0])}</b><small>${sub}</small></div>${mr}${x}</div>`; }
   function tabs(r){ const J=joined(r); if(!J.length) return '';
     return `<div class="qm-tb${r.small?'':' big'}">${J.map(v=>{ const q=quoteOf(r,v.k); const cls=v.st==='lost'?'lost':v.st==='won'?'won':v.ap?'':'na'; const isOn=r.tab===v.k;
       const sub=v.st==='lost'?'band':v.st==='won'?'✓ order':(q?R(q.price):'…');
-      const h=`<button class="qm-t ${cls}${isOn?' on':''}${v.isNew?' new':''}" onclick="qmTab(${v.k})"><span class="a">${v.e}${v.ap||v.st==='won'?'<i></i>':''}</span><span class="nm">${E(v.n.split(' ')[0])}<small>${sub}</small></span>${!v.ap&&v.st==='in'&&!isOn?'<em class="nw">NAYA</em>':v.un&&!isOn?`<u>${v.un}</u>`:''}<span class="fl"></span></button>`; v.isNew=0; return h; }).join('')}</div>`; }
+      const h=`<button class="qm-t ${cls}${isOn?' on':''}${v.isNew?' new':''}" onclick="qmTab(${v.k})"><span class="a">${v.e}${v.ap||v.st==='won'?'<i></i>':''}</span><span class="nm">${E(v.n.split(' ')[0])}<small>${sub}</small>${r.small?'':`<em>⭐ ${v.r} (${PROF(v).rv})</em>`}</span>${!v.ap&&v.st==='in'&&!isOn?'<em class="nw">NAYA</em>':v.un&&!isOn?`<u>${v.un}</u>`:''}<span class="fl"></span></button>`; v.isNew=0; return h; }).join('')}</div>`; }
   function qcard(r,v,q,best,fast){ const tag=best?'<span class="tag">💰 Sabse sasta</span>':fast?'<span class="tag fast">⚡ Sabse jaldi</span>':''; const won=r.won!=null;
     return `<div class="qm-q${best?' best':''}${v.ap?' apd':''}">${tag}<div class="r1"><span class="av">${v.e}</span><div class="who"><b>${E(v.n)}</b><small>⭐ ${v.r} · ${E(q.eta)}</small><div class="tm">⏳ ${left(v.at+24*H-now())} window</div></div><div class="pr"><b>${R(q.price)}</b>${q.old?`<s>${R(q.old)}</s>`:''}</div></div>
       <div class="inc">${(q.inc||[]).map(x=>`<span>✓ ${E(x)}</span>`).join('')}</div>
@@ -31430,8 +31448,15 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
       <div class="qx-st"><div><b>⭐ ${v.r}</b><small>${P.rv} review</small></div><div><b>😊 ${P.happy}</b><small>khush grahak</small></div><div><b>🙂 ${P.norm}</b><small>theek-thaak</small></div><div><b>👍 ${P.pct}%</b><small>pasand</small></div><div><b>⚡ ${P.resp} min</b><small>jawab ka samay</small></div><div><b>✅ ${P.jobs}</b><small>kaam poore</small></div></div>
       <div class="qx-bd"><span>✓ Verified dukaan</span><span>✓ Bill ke saath</span>${P.exp>4?'<span>🏅 Purane khiladi</span>':''}${q?`<span style="background:#FFF1E4;color:#C2410C">Quote ${R(q.price)} · ${E(q.eta)}</span>`:''}</div>
       ${RV.map(x=>`<div class="qx-rv"><b>${x[0]}</b><u>${'★'.repeat(x[1])}${'☆'.repeat(5-x[1])}</u><p>${E(x[2])}</p></div>`).join('')}
-      <div class="qx-pa"><button class="call" ${can?'':'disabled'} onclick="this.closest('.qm-cf').remove();qmCallV(${k})">📞 ${can?'Call karein':'Approve ke baad call'}</button>${v.st==='in'&&!v.ap?`<button class="gr" onclick="this.closest('.qm-cf').remove();qmApprove(${k})">✓ Approve</button>`:`<button onclick="this.closest('.qm-cf').remove();qmGo(0)">💬 Chat</button>`}</div>
+      <div class="qx-pa"><button class="sh" onclick="this.closest('.qm-cf').remove();qmShop(${k})">🏪 पूरी दुकान देखें</button></div><div class="qx-pa"><button class="call" ${can?'':'disabled'} onclick="this.closest('.qm-cf').remove();qmCallV(${k})">📞 ${can?'Call karein':'Approve ke baad call'}</button>${v.st==='in'&&!v.ap?`<button class="gr" onclick="this.closest('.qm-cf').remove();qmApprove(${k})">✓ Approve</button>`:`<button onclick="this.closest('.qm-cf').remove();qmGo(0)">💬 Chat</button>`}</div>
       <p style="font:600 10.5px Poppins;color:#8a7a5a;margin-top:8px">🔒 Call app ke andar se — order dene tak dono ke number chhupe rahenge</p></div>`); };
+  window.qmMore=function(){ const r=CUR, k=r.tab, v=r.V[k]; const W=r.won!=null?r.V[r.won]:null;
+    sheet(`<h4>⋮ Aur</h4><div class="qx-mm">${W?`<button class="g" onclick="this.closest('.qm-cf').remove();qmCall()"><i>📞</i><span>${E(W.n.split(' ')[0])} ko call</span><small>number khula</small></button>`:''}
+      <button onclick="this.closest('.qm-cf').remove();qmAR()"><i>${r.ar?'🔊':'🔇'}</i><span>Message apne aap padhein</span><small>${r.ar?'ON':'OFF'}</small></button>
+      <button onclick="this.closest('.qm-cf').remove();qmGrid()"><i>👁</i><span>${r.small?'Bade profile tab':'Chhote tab'}</span></button>
+      ${v?`<button onclick="this.closest('.qm-cf').remove();qmProfile(${k})"><i>👤</i><span>${E(v.n.split(' ')[0])} ki poori profile</span></button><button onclick="this.closest('.qm-cf').remove();qmShop(${k})"><i>🏪</i><span>${E(v.n.split(' ')[0])} ki dukaan dekhein</span></button>`:''}
+      <button onclick="this.closest('.qm-cf').remove();qmVendorView()"><i>🪪</i><span>Vendor ko kaisa dikhta hai</span></button></div>`); };
+  window.qmShop=function(k){ const v=CUR.V[k]; const i=window.koShopFor?koShopFor(v.n,CUR.o[0]):0; const was=CUR.inline; try{ if(was) qmInlineClose(); else qrmClose(); }catch(e){} setTimeout(()=>{ try{ ksfOpen(i); try{ toast('🏪 '+v.n.split(' ')[0]+' ki dukaan (demo)'); }catch(_){} }catch(e){} },250); };
   window.qmCallV=function(k){ const r=CUR, v=r.V[k]; if(!(v.ap||v.st==='won')){ T('Pehle approve karein'); return; } try{ vkCallGen(v.n,v.e,r.o[0]); }catch(e){ T('📞 Call (demo)'); } };
   try{ window.qmAR0=localStorage.getItem('ko_qm_ar')!=='0'; }catch(e){ window.qmAR0=true; }
   window.qmAR=function(){ const r=CUR; r.ar=!r.ar; try{ localStorage.setItem('ko_qm_ar',r.ar?'1':'0'); }catch(e){} paint(); T(r.ar?'🔊 Naye message apne aap padhe jayenge':'🔇 Apne aap padhna band'); if(r.ar) koSay('ठीक है, अब नए मैसेज मैं पढ़कर सुनाऊँगी'); };
@@ -31864,6 +31889,34 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
 .rn-bk{background:#fff;border:1.5px solid #F0E6D2;border-radius:18px;padding:10px 12px}
 .rn-bk h5{margin:0 0 4px;font:900 14px Poppins,'Noto Sans Devanagari'}
 .rn-tot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1.5px solid #EFE3CB;font:800 13px Poppins,'Noto Sans Devanagari'}.rn-tot b{font:900 17px Poppins}
+
+/* ===== v305: Rani ke dibbe = Quote Room jaise chrome tab, chhote ===== */
+.rn-hs{background:linear-gradient(180deg,#F3E9D6,#EADDC6);border-radius:16px 16px 0 0;margin:10px -10px 0;padding:6px 8px 0;gap:0}
+.rn-hb{flex:0 0 80px;background:none;border:0;border-radius:16px 16px 0 0;padding:8px 4px 8px;animation:rnIn .4s ease both}
+.rn-hb .av{width:42px;height:42px;font-size:21px;box-shadow:0 0 0 2.5px #fff,0 0 0 4px #F5C77E}
+.rn-hb b{font-size:11.5px;margin-top:5px}.rn-hb small{font-size:9.5px}.rn-hb strong{font-size:13.5px;margin-top:2px}
+.rn-hb .tg{top:3px;left:auto;right:3px;font-size:7.5px;padding:1px 5px}
+.rn-hb+.rn-hb:not(.on):before{content:'';position:absolute;left:0;top:22px;height:40px;width:1px;background:rgba(107,90,60,.18)}
+.rn-hb.on+.rn-hb:before{display:none}
+.rn-hb.on{background:#FFFBF4;border:0;border-radius:16px 16px 0 0;padding-bottom:8px;margin-bottom:0}
+.rn-hb.on:before{content:'';position:absolute;bottom:0;left:-14px;width:14px;height:14px;border-bottom-right-radius:14px;box-shadow:5px 5px 0 4px #FFFBF4}
+.rn-hb.on:after{content:'';position:absolute;bottom:0;right:-14px;width:14px;height:14px;border-bottom-left-radius:14px;box-shadow:-5px 5px 0 4px #FFFBF4}
+.rn-hb.on .av{box-shadow:0 0 0 2.5px #fff,0 0 0 4px #EE6A0D}
+.rn-hb.wt{border:0;opacity:.6}.rn-hb.wt i{width:42px;height:42px}
+.rn-dt,.rn-dt.r0{background:#FFFBF4;border:0;border-radius:0 0 16px 16px;margin:0 -10px -10px;padding:4px 12px 12px}
+.rn-pg{display:flex;gap:6px;margin:2px 0 8px}
+.rn-pg button{flex:1;border:0;background:none;padding:0;font:700 10px Poppins,'Noto Sans Devanagari',system-ui;color:#C9BBA0;text-align:center}
+.rn-pg button:before{content:'';display:block;height:2px;border-radius:2px;background:#EFE6D3;margin-bottom:4px}
+.rn-pg button.on{color:#B45309}.rn-pg button.on:before{background:#EE6A0D}
+.rn-dt h5{font-size:14px}
+.rn-kp{margin:8px 0}.rn-kp b{font-size:13px}
+.rn-sp{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #F0E6D2;border-radius:14px;padding:9px 10px}
+.rn-sp .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none}
+.rn-sp b{display:block;font:800 13px Poppins,system-ui}.rn-sp small{font:600 10.5px Poppins,system-ui;color:#8a7a5a}
+.rn-pr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.rn-pr div{background:#fff;border:1px solid #F0E6D2;border-radius:12px;overflow:hidden;text-align:center}
+.rn-pr .im{height:62px;display:grid;place-items:center;font-size:26px;background:#FBF6EC;background-size:cover;background-position:center}
+.rn-pr b{display:block;font:700 10px Poppins;padding:4px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rn-pr small{display:block;font:800 10.5px Poppins;padding:0 4px 5px}
 </style>
 <script id="v303">
 (function(){
@@ -31945,10 +31998,20 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
     if(!box) return head+`<div class="rn-lst" style="margin-top:10px">${V.map(v=>`<div class="rn-v"><span class="av">${v.e}</span><div><b>${E(v.n)}</b><small>⭐ ${v.r} · ${v.km.toFixed(1)} km · ${E(v.eta)}</small></div><strong>₹${v.p}</strong><button onclick="raniPick(${v.k})">चुनें</button></div>`).join('')}</div>`;
     const sel=V[L.sel]; const P=sel?PRF(sel):null;
     return head+`<div class="rn-hs">${V.map((v,j)=>`<div class="rn-hb${j===L.sel?' on':''}" onclick="raniSel('${id}',${j})">${tag(v)}<div class="av">${v.e}</div><b>${E(v.n.split(' ')[0])}</b><small>⭐ ${v.r} · ${v.km.toFixed(1)} km</small><strong>₹${v.p}</strong><small>${E(v.eta)}</small></div>`).join('')}${L.done?'':Array.from({length:5-n}).map(()=>'<div class="rn-hb wt"><i></i>आ रहा…</div>').join('')}</div>`+
-      (sel?`<div class="rn-dt${L.sel===0?' r0':''}"><h5>${sel.e} ${E(sel.n)}</h5><div class="s">📍 ${sel.km.toFixed(1)} km · ${P.exp} साल का अनुभव · ✓ Verified</div>
+      (sel?`<div class="rn-dt${L.sel===0?' r0':''}"><div class="rn-pg"><button class="${L.dp!=='s'?'on':''}" onclick="raniDP('${id}','i')">① जानकारी</button><button class="${L.dp==='s'?'on':''}" onclick="raniDP('${id}','s')">② दुकान</button></div>${L.dp==='s'?shopPrev(id,sel,L.svc)+'</div>':`<h5>${sel.e} ${E(sel.n)}</h5><div class="s">📍 ${sel.km.toFixed(1)} km · ${P.exp} साल का अनुभव · ✓ Verified</div>
         <div class="rn-kp"><div><b>⭐ ${sel.r}</b><small>${P.rv} review</small></div><div><b>😊 ${P.happy}</b><small>खुश ग्राहक</small></div><div><b>₹${sel.p}</b><small>${E(sel.eta)}</small></div></div>
         <div class="rn-inc">${P.inc.map(x=>`<span>✓ ${E(x)}</span>`).join('')}<span>✅ ${P.jobs} काम पूरे</span></div>
-        <div class="rn-ac"><button onclick="raniSel('${id}',${(L.sel+1)%Math.max(1,n)})">अगला ›</button><button class="g" onclick="raniPick(${sel.k})">✓ ${E(sel.n.split(' ')[0])} को चुनें</button></div></div>`:''); }
+        <div class="rn-ac"><button onclick="raniSel('${id}',${(L.sel+1)%Math.max(1,n)})">अगला ›</button><button class="g" onclick="raniPick(${sel.k})">✓ ${E(sel.n.split(' ')[0])} को चुनें</button></div></div>`}`:''); }
+  window.koShopFor=function(name,hint){ try{ const f=String(name).split(' ')[0].toLowerCase(); let i=SHOPS.findIndex(x=>String(x[0]).toLowerCase().includes(f)); if(i>=0) return i;
+      const h=String(hint||'').toLowerCase(); const cat=/electric|ac|fridge|repair|plumb|carpen/.test(h)?'Repair':/silai|tailor|darzi|kapde|suit/.test(h)?'Clothing':/salon|beauty|facial|massage/.test(h)?'Salon':/legal|notary|property|vakil/.test(h)?'Legal':'';
+      const L=SHOPS.map((x,j)=>j).filter(j=>!cat||SHOPS[j][2]===cat); return (L.length?L:SHOPS.map((x,j)=>j))[H(name)%Math.max(1,(L.length?L:SHOPS).length)]; }catch(e){ return 0; } };
+  window.raniDP=function(id,m){ const L=ST.L[id]; if(!L) return; L.dp=m; reL(id); };
+  window.raniShopV=function(id){ const L=ST.L[id]; const v=L.V[L.sel]; const i=koShopFor(v.n,L.svc); raniClose(); setTimeout(()=>{ try{ ksfOpen(i); }catch(e){} },280); };
+  function shopPrev(id,v,svc){ let i=0, S=null; try{ i=koShopFor(v.n,svc); S=SHOPS[i]; }catch(e){} if(!S) return '<div class="s">Dukaan abhi nahi bani</div>';
+    let P=[]; try{ P=(PROD[S[2]]||[]).slice(0,3); }catch(e){}
+    return `<div class="rn-sp"><span class="ic" style="background:${S[6]||'#FFF3E2'}">${S[1]}</span><div style="flex:1;min-width:0"><b>${E(S[0])}</b><small>${E(S[2])} · ⭐ ${S[4]} (${S[5]}) · ${E(S[3])}</small></div></div>
+      ${P.length?`<div class="rn-pr">${P.map(x=>`<div><div class="im" style="${x[3]?`background-image:url('${E(x[3])}')`:''}">${x[3]?'':E(x[0])}</div><b>${E(x[1])}</b><small>${E(x[2]||'')}</small></div>`).join('')}</div>`:''}
+      <div class="rn-ac"><button class="g" onclick="raniShopV('${id}')">🏪 पूरी दुकान खोलें</button></div>`; }
   function pickMsg(v,why){ rani('k',`${why}: <b>${E(v.n)}</b> — ₹${v.p} · ⭐ ${v.r} · ${v.km.toFixed(1)} km`+`<div class="rn-ac"><button class="g" onclick="raniPick(${v.k})">✓ ${E(v.n.split(' ')[0])} को चुनें</button></div>`,`${why} ${v.n}, ${v.p} रुपये`); }
   /* ---------- basket (kirana): Rani se bolo → basket → dukaano ki tulna ---------- */
   const GM=[['aata','आटा','🌾','kg',46,'aata|atta|aataa|आटा|gehun'],['chawal','चावल','🍚','kg',70,'chawal|chaawal|rice|चावल|basmati'],['tel','सरसों तेल','🫙','L',170,'tel|oil|तेल|sarso'],['cheeni','चीनी','🍬','kg',45,'cheeni|chini|sugar|चीनी|shakkar'],['dal','अरहर दाल','🥣','kg',140,'dal|daal|दाल|arhar'],['doodh','दूध','🥛','L',66,'doodh|dudh|milk|दूध'],['namak','नमक','🧂','kg',25,'namak|salt|नमक'],['chai','चाय पत्ती','🍵','kg',480,'chai|chaay|tea|चाय'],['anda','अंडे','🥚','दर्जन',84,'anda|ande|egg|eggs|अंडे|अंडा'],['bread','ब्रेड','🍞','पैकेट',45,'bread|ब्रेड|double roti'],['sabun','साबुन','🧼','पीस',38,'sabun|soap|साबुन'],['ghee','घी','🧈','L',620,'ghee|ghi|घी'],['besan','बेसन','🌼','kg',95,'besan|बेसन'],['maida','मैदा','🥯','kg',40,'maida|मैदा'],['aloo','आलू','🥔','kg',30,'aloo|alu|potato|आलू'],['pyaz','प्याज़','🧅','kg',45,'pyaz|pyaaz|onion|प्याज'],['tamatar','टमाटर','🍅','kg',40,'tamatar|tomato|टमाटर'],['haldi','हल्दी','🟡','100g',30,'haldi|turmeric|हल्दी'],['biscuit','बिस्किट','🍪','पैकेट',30,'biscuit|biskut|बिस्किट'],['paneer','पनीर','🧀','kg',360,'paneer|पनीर'],['dahi','दही','🥣','kg',70,'dahi|curd|दही']];
