@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=308;
+window.KO_V=309;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -32015,6 +32015,52 @@ h5.rn-ftt{padding:0;background:none}
 .rn-tpv .tn button{width:38px;height:38px;border-radius:50%;border:0;background:#F3EBDD;font:800 20px Poppins}
 .rn-tpv .tn div{flex:1;text-align:center}.rn-tpv .tn b{display:block;font:800 14px Poppins}
 .rn-tpv .tn span{display:flex;gap:4px;justify-content:center;margin-top:4px}.rn-tpv .tn i{width:6px;height:6px;border-radius:50%;background:#E6DCC6}.rn-tpv .tn i.on{background:#EE6A0D;width:16px;border-radius:3px}
+
+/* ===== v309: smart composer + AI dukaan ===== */
+.rn-in{padding-left:5px!important}
+.rn-in .rn-pl{width:38px!important;height:38px!important;background:#F3EBDD;color:#7a5a2a;font:400 24px/1 Poppins!important;flex:none}
+.rn-in .rn-snd{display:none!important}.rn-in.ty .rn-snd{display:grid!important}.rn-in.ty .rn-mic{display:none!important}
+.rn-rec{display:none;align-items:center;gap:9px;background:#fff;border:1.5px solid #FBC9A4;border-radius:99px;padding:5px 5px 5px 16px}
+.rn.rec .rn-rec{display:flex}.rn.rec .rn-in{display:none}
+.rn-rec .d{width:10px;height:10px;border-radius:50%;background:#E11D48;animation:rnBl 1s infinite}@keyframes rnBl{50%{opacity:.25}}
+.rn-rec b{font:800 14px Poppins}.rn-rec .t{flex:1;font:600 12px Poppins,'Noto Sans Devanagari';color:#8a7a5a}
+.rn-rec button{width:42px;height:42px;border-radius:50%;border:0;background:#F3EBDD;font-size:16px}.rn-rec button.g{background:#1d1408;color:#F5C451}
+.rn-rp{display:none;align-items:center;gap:8px;margin:0 4px 6px;background:#fff;border-left:4px solid #EE6A0D;border-radius:12px;padding:7px 8px 7px 10px;box-shadow:0 4px 14px rgba(80,50,10,.08)}
+.rn-rp.on{display:flex}.rn-rp i{font-style:normal;color:#EE6A0D;font-weight:900}.rn-rp div{flex:1;min-width:0}.rn-rp b{display:block;font:800 10.5px Poppins;color:#B45309}
+.rn-rp span{display:block;font:600 12px Poppins,'Noto Sans Devanagari';color:#4a3d22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rn-rp button{border:0;background:none;font-size:14px;color:#9a8a6a}
+.rn-m{position:relative}
+.rn-m.rp-go:before{content:'↩';position:absolute;left:-30px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:#EE6A0D;color:#fff;display:grid;place-items:center;font:900 12px Poppins}
+.rn-q{border-left:3px solid #16A34A;background:rgba(22,163,74,.08);border-radius:8px;padding:4px 8px;margin:0 0 5px;font:600 11.5px Poppins,'Noto Sans Devanagari';color:#3f5a46}
+.rn-at{position:absolute;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:6;background:#fff;border-radius:22px;padding:14px 10px;box-shadow:0 18px 44px rgba(60,40,10,.22);animation:rnIn .28s cubic-bezier(.2,.9,.3,1) both}
+.rn-at .g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px}
+.rn-at label,.rn-at button{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;font:700 11.5px Poppins,'Noto Sans Devanagari';color:#4a3d22;cursor:pointer}
+.rn-at i{font-style:normal;width:52px;height:52px;border-radius:17px;display:grid;place-items:center;font-size:24px}
+.rn-mi{display:block;max-width:220px;width:100%;border-radius:14px;margin:-2px}
+.rn-doc,.rn-au{display:flex;align-items:center;gap:8px}.rn-doc i,.rn-au>i{font-style:normal;font-size:22px}.rn-doc b{display:block;font:700 12.5px Poppins;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rn-doc small,.rn-au small{font:600 10.5px Poppins;color:#7a8a7a}
+.rn-au audio{height:34px;max-width:190px}
+.rn-loc{display:block;text-decoration:none;color:#1d1408;width:210px}.rn-loc .mp{display:grid;place-items:center;height:90px;border-radius:12px;margin-bottom:6px;background:linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px) 0 0/18px 18px,#E8F3E8}
+.rn-loc .mp i{font-style:normal;font-size:28px}.rn-loc b{display:block;font:800 13px Poppins,'Noto Sans Devanagari'}.rn-loc small{font:600 10.5px Poppins,'Noto Sans Devanagari';color:#4a7a5a}
+.rn-md{display:grid;gap:8px;margin-top:10px}
+.rn-md button{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto auto;column-gap:10px;text-align:left;border:1.5px solid #EDE2CB;background:#fff;border-radius:16px;padding:12px;cursor:pointer}
+.rn-md button i{grid-row:1/4;font-style:normal;font-size:24px;width:44px;height:44px;border-radius:14px;background:#FFF3E2;display:grid;place-items:center}
+.rn-md button b{font:800 14px Poppins,'Noto Sans Devanagari'}.rn-md button small{font:600 11px Poppins,'Noto Sans Devanagari';color:#8a7a5a}.rn-md button em{font-style:normal;font:800 10px Poppins,'Noto Sans Devanagari';color:#B45309;margin-top:3px}
+.rn-md button.ai{background:linear-gradient(135deg,#1d1408,#3a2a12);border-color:#1d1408}.rn-md button.ai b{color:#F5C451}.rn-md button.ai small{color:#d8c9a6}.rn-md button.ai em{color:#FBBF24}.rn-md button.ai i{background:rgba(245,196,81,.15)}
+.rn-ag{display:grid;gap:7px}
+.rn-as{border:1.5px solid #EDE2CB;border-radius:14px;padding:8px;background:#FFFCF7}.rn-as.ok{border-color:#86EFAC;background:#F6FEF8}
+.rn-as .h{display:flex;align-items:center;gap:8px}.rn-as .h i{font-style:normal;font-size:20px}.rn-as .h div{flex:1}.rn-as .h b{display:block;font:800 12.5px Poppins,'Noto Sans Devanagari'}.rn-as .h small{font:600 10px Poppins,'Noto Sans Devanagari';color:#9a8a6a}.rn-as .h em{font-style:normal;color:#16A34A;font-weight:900}
+.rn-as .ps{display:flex;gap:6px;margin-top:6px}.rn-as .p,.rn-as .add{width:62px;height:62px;border-radius:12px;position:relative;background-size:cover;background-position:center;flex:none}
+.rn-as .add{border:1.5px dashed #E3C99A;background:#FFF8EE;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;cursor:pointer}.rn-as .add small{font:800 9.5px Poppins,'Noto Sans Devanagari';color:#B45309}
+.rn-as .p button{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:9px;padding:0}
+.rn-ac button[disabled]{opacity:.45}
+.rn-dm{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:9px;font:700 10.5px Poppins,'Noto Sans Devanagari';color:#8a7a5a}.rn-dm button{border:1.5px solid #EDE2CB;background:#fff;border-radius:99px;padding:5px 9px;font:700 11px Poppins}
+.rn-apg{min-width:240px}.rn-apg .sc{height:4px;border-radius:4px;background:#F3EBDD;overflow:hidden;margin:2px 0 8px}.rn-apg .sc i{display:block;height:100%;width:40%;background:linear-gradient(90deg,#F59E0B,#EE6A0D);animation:rnSc 1.2s ease-in-out infinite}
+@keyframes rnSc{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.rn-apg>div:not(.sc){display:flex;align-items:center;gap:8px;padding:4px 0;font:600 12px Poppins,'Noto Sans Devanagari';color:#a89878}
+.rn-apg>div i{font-style:normal;width:20px;height:20px;border-radius:50%;border:2px solid #E6DCC6;display:grid;place-items:center;font:900 10px Poppins;color:#fff;flex:none}
+.rn-apg>div.run{color:#1d1408}.rn-apg>div.run i{border-color:#EE6A0D;border-top-color:transparent;animation:rnSp .8s linear infinite}@keyframes rnSp{to{transform:rotate(360deg)}}
+.rn-apg>div.ok{color:#0B5E36}.rn-apg>div.ok i{background:#16A34A;border-color:#16A34A}
+.rn-ar{display:grid;gap:5px;margin:9px 0 2px}.rn-ar div{display:flex;gap:8px;align-items:baseline;border-radius:10px;padding:6px 9px;background:#F6FEF8;border:1px solid #BBF7D0}
+.rn-ar div.n{background:#FFF7ED;border-color:#FED7AA}.rn-ar span{flex:none;width:78px;font:700 10.5px Poppins,'Noto Sans Devanagari';color:#6b7b6b}.rn-ar b{font:800 12px Poppins,'Noto Sans Devanagari'}.rn-ar div.n b{color:#C2410C;font-weight:700}
 </style>
 <script id="v303">
 (function(){
@@ -32029,7 +32075,7 @@ h5.rn-ftt{padding:0;background:none}
     o.innerHTML=`<div class="bg" onclick="raniClose()"></div><div class="rn" id="rnS"><div class="rn-gr"></div><div class="rn-hd" id="rnH"><span class="rn-orb"></span><div class="tt"><b>Rani</b><small>Aapki AI madadgaar · bolkar poochhein</small></div><button id="rnV" onclick="raniVoice()" title="Awaaz">🔊</button><button onclick="raniClose()">✕</button></div>
       <div class="rn-tb"><button class="rn-t" data-t="o" onclick="raniTab('o')">📦 Orders</button><button class="rn-t" data-t="k" onclick="raniTab('k')">🔎 Kuch chahiye</button><button class="rn-t" data-t="s" onclick="raniTab('s')">🏪 Dukaan banayein</button></div>
       <div class="rn-bd" id="rnB"></div><button class="rn-sf" onclick="raniShow()">🎙️ बोलें / लिखें</button><div class="rn-ch" id="rnC"></div>
-      <div class="rn-ft"><div class="rn-in"><input id="rnI" placeholder="Rani se poochhein…" onkeydown="if(event.key==='Enter')raniSend()"><button class="rn-mic" id="rnM" onclick="raniMic()">🎙️</button><button class="rn-snd" onclick="raniSend()">➤</button></div></div></div>`;
+      <div class="rn-ft"><div class="rn-rp" id="rnRp"></div><div class="rn-in" id="rnIn"><button class="rn-pl" onclick="raniPlus()" aria-label="Aur bhejein">＋</button><input id="rnI" placeholder="Rani se poochhein…" oninput="raniTy()" onkeydown="if(event.key==='Enter')raniSend()"><button class="rn-mic" id="rnM" onclick="raniMic()">🎙️</button><button class="rn-snd" onclick="raniSend()">➤</button></div><div class="rn-rec" id="rnRec"><span class="d"></span><b id="rnRt">0:00</b><span class="t">रिकॉर्ड हो रहा… </span><button onclick="raniRecStop(0)">✕</button><button class="g" onclick="raniRecStop(1)">➤</button></div></div></div>`;
     document.body.appendChild(o);
     /* neeche khiskao = band */
     const hd=o.querySelector('.rn-gr'), sh=$('rnS'); let y0=null, dy=0;
@@ -32040,8 +32086,54 @@ h5.rn-ftt{padding:0;background:none}
     bd.addEventListener('touchstart',()=>{ tch=1; clearTimeout(tw); },{passive:true});
     bd.addEventListener('touchend',()=>{ tw=setTimeout(()=>tch=0,500); },{passive:true});
     bd.addEventListener('wheel',()=>{ tch=1; clearTimeout(tw); tw=setTimeout(()=>tch=0,400); },{passive:true});
+    let sw=null;
+    bd.addEventListener('touchstart',e=>{ const m=e.target.closest('.rn-m'); if(!m||m.classList.contains('rn-fc')||e.target.closest('input,textarea,.rn-hs,.rn-tg,.rn-cg,.rn-tp,.rn-qc,video,audio')) { sw=null; return; } sw={m,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,lk:0}; },{passive:true});
+    bd.addEventListener('touchmove',e=>{ if(!sw) return; const dx=e.touches[0].clientX-sw.x, dy=e.touches[0].clientY-sw.y; if(!sw.lk){ if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){ sw=null; return; } if(dx>12) sw.lk=1; else return; }
+      sw.dx=Math.max(0,Math.min(84,dx)); sw.m.style.transition='none'; sw.m.style.transform=`translateX(${sw.dx}px)`; sw.m.classList.toggle('rp-go',sw.dx>56); },{passive:true});
+    bd.addEventListener('touchend',()=>{ if(!sw) return; const m=sw.m, go=sw.dx>56; m.style.transition='transform .22s'; m.style.transform=''; m.classList.remove('rp-go'); sw=null; if(go){ try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){} raniReply(m); } },{passive:true});
+    bd.addEventListener('click',()=>{ const a=$('rnAt'); if(a) a.remove(); });
     bd.addEventListener('scroll',()=>{ const y=bd.scrollTop, d=y-ly; ly=y; if(!tch) return; if(d>6&&y>40) sh.classList.add('hid'); else if(d<-6) sh.classList.remove('hid'); },{passive:true});
     return o; }
+  window.raniTy=function(){ const i=$('rnI'), w=$('rnIn'); if(w) w.classList.toggle('ty',!!(i&&i.value.trim())); };
+  window.raniReply=function(m){ let t='', v=null; const id=(m.id||'').replace(/^M_/,''); const L=ST.L[id];
+    if(L&&L.V&&L.V[L.sel]){ v=L.V[L.sel]; t=(L.t==='s'?'🏪 ':'🧑‍🔧 ')+v.n+(v.p?' · ₹'+v.p:v.tot?' · ₹'+v.tot:''); }
+    else t=(m.innerText||'').replace(/\s+/g,' ').trim().slice(0,90);
+    if(!t) return; ST.rp={t,v,L}; rpDraw(); const i=$('rnI'); if(i) try{ i.focus(); }catch(e){} };
+  function rpDraw(){ const r=$('rnRp'); if(!r) return; r.classList.toggle('on',!!ST.rp); r.innerHTML=ST.rp?`<i>↩</i><div><b>इसके बारे में पूछें</b><span>${E(ST.rp.t)}</span></div><button onclick="ST_rpX()">✕</button>`:''; }
+  window.ST_rpX=function(){ ST.rp=null; rpDraw(); };
+  function rpAnswer(rp,t,tab){ const low=t.toLowerCase(); const v=rp.v;
+    if(v&&rp.L&&rp.L.t==='v'){ const P=PRF(v);
+      if(/daam|dam|price|rate|kitn|paisa|₹|दाम|कितने|सस्त/.test(low)) return rani(tab,`↩ <b>${E(v.n)}</b> — दाम <b>₹${v.p}</b> (${E(v.eta)}). मोल-भाव करना हो तो चैट खोलिए 👇<div class="rn-ac"><button class="g" onclick="raniPick(${v.k})">✓ ${E(v.n.split(' ')[0])} को चुनें</button></div>`,`${v.n} का दाम ${v.p} रुपये`),1;
+      if(/kab|time|kitni der|aayega|कब|समय/.test(low)) return rani(tab,`↩ <b>${E(v.n)}</b> — <b>${E(v.eta)}</b> आ सकते हैं · 📍 ${v.km.toFixed(1)} km दूर`,`${v.n} ${v.eta} आ सकते हैं`),1;
+      if(/guarantee|warranty|गारंटी|bharosa|review|rating|अच्छ/.test(low)) return rani(tab,`↩ <b>${E(v.n)}</b> — ⭐ ${v.r} (${P.rv} review) · ${P.exp} साल का अनुभव · ✓ ${P.inc.map(E).join(' · ')}`,`${v.n} की रेटिंग ${v.r} है`),1;
+      return rani(tab,`↩ <b>${E(v.n)}</b> से पूछ रही हूँ: “${E(t)}” ⏳<br><small style="color:#9a8a6a">जवाब आते ही यहीं बताऊँगी (demo)</small>`,`${v.n} से पूछ रही हूँ`),1; }
+    if(v&&rp.L&&rp.L.t==='s') return rani(tab,`↩ <b>${E(v.n)}</b> — कुल ₹${v.tot} · ${v.av}/${rp.L.I.length} चीज़ें · 🛵 ${E(v.eta)}. “${E(t)}” दुकान से पूछ लिया ⏳ (demo)`,`${v.n} से पूछ लिया`),1;
+    rani(tab,`↩ “${E(rp.t.slice(0,60))}${rp.t.length>60?'…':''}” — समझ गई 👍 इसी के बारे में देखती हूँ…`,'समझ गई'); return 0; }
+  /* ---------- ➕ : photo, video, awaaz, location, document ---------- */
+  window.raniPlus=function(){ let o=$('rnAt'); if(o){ o.remove(); return; } o=document.createElement('div'); o.id='rnAt'; o.className='rn-at';
+    o.innerHTML=`<div class="g"><label><i style="background:#FCE7F3">🖼️</i>फ़ोटो<input type="file" accept="image/*" multiple hidden onchange="raniFile(this,'img')"></label><label><i style="background:#FEF3C7">📸</i>कैमरा<input type="file" accept="image/*" capture="environment" hidden onchange="raniFile(this,'img')"></label><label><i style="background:#E0E7FF">🎥</i>वीडियो<input type="file" accept="video/*" hidden onchange="raniFile(this,'vid')"></label>
+      <button onclick="raniRec()"><i style="background:#FFEDD5">🎙️</i>आवाज़</button><button onclick="raniLoc()"><i style="background:#DCFCE7">📍</i>लोकेशन</button><label><i style="background:#F3E8FF">📄</i>डॉक्यूमेंट<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/*" hidden onchange="raniFile(this,'doc')"></label></div>`;
+    $('rnS').appendChild(o); };
+  const atX=()=>{ const a=$('rnAt'); if(a) a.remove(); };
+  function mReply(k){ const tb=ST.tab; const M={
+      k:{img:'📷 फ़ोटो मिल गई! बताइए इसमें क्या चाहिए — जैसे <b>“ऐसा ही चाहिए”</b> या <b>“इसकी मरम्मत”</b>। मैं आस-पास वालों को यही फ़ोटो दिखाकर दाम पूछ लूँगी 🙂',vid:'🎥 वीडियो मिल गया — vendor को दिखाकर पूछ लूँगी। बताइए क्या करवाना है?',aud:'🎙️ आवाज़ मिल गई ✓ (demo — आवाज़ को लिखकर समझना जल्द आएगा; तब तक 🎙️ दबाकर बोलिए, मैं लिख लूँगी)',loc:'📍 लोकेशन मिल गई ✓ अब vendor <b>इसी जगह के पास</b> से ढूँढूँगी।',doc:'📄 फ़ाइल मिल गई ✓'},
+      o:{img:'📷 फ़ोटो vendor को भेज दी ✓ (demo)',vid:'🎥 वीडियो vendor को भेज दिया ✓ (demo)',aud:'🎙️ आवाज़ vendor को भेज दी ✓ (demo)',loc:'📍 पता vendor को भेज दिया ✓ (demo)',doc:'📄 फ़ाइल vendor को भेज दी ✓ (demo)'},
+      s:{img:'📷 फ़ोटो आपकी दुकान में जोड़ दी ✓ (demo)',vid:'🎥 वीडियो दुकान में जोड़ दिया ✓ (demo)',aud:'🎙️ आवाज़ मिल गई ✓',loc:'📍 दुकान की लोकेशन पक्की ✓ (demo)',doc:'📄 डॉक्यूमेंट मिल गया — KYC/लाइसेंस में जोड़ दिया ✓ (demo)'}}[tb]||{};
+    rani(tb,M[k]||'मिल गया ✓',(M[k]||'').replace(/<[^>]+>/g,'').split(/[(—]/)[0]); }
+  window.raniFile=function(inp,k){ atX(); const F=[...(inp.files||[])].slice(0,4); if(!F.length) return;
+    F.forEach(f=>{ const u=URL.createObjectURL(f); push(ST.tab,k==='img'?`<img class="rn-mi" src="${u}" alt="">`:k==='vid'?`<video class="rn-mi" src="${u}" controls playsinline></video>`:`<div class="rn-doc"><i>📄</i><div><b>${E(f.name)}</b><small>${Math.max(1,Math.round(f.size/1024))} KB</small></div></div>`,true); });
+    draw(); mReply(k); };
+  window.raniLoc=function(){ atX(); if(!navigator.geolocation){ try{ toast('लोकेशन नहीं मिल पाई'); }catch(e){} return; } try{ toast('📍 लोकेशन ले रही हूँ…'); }catch(e){}
+    navigator.geolocation.getCurrentPosition(p=>{ const a=p.coords.latitude.toFixed(5), b=p.coords.longitude.toFixed(5); push(ST.tab,`<a class="rn-loc" href="https://maps.google.com/?q=${a},${b}" target="_blank" rel="noopener"><span class="mp"><i>📍</i></span><b>मेरी लोकेशन</b><small>${a}, ${b} · ±${Math.round(p.coords.accuracy)} m · Map में खोलें</small></a>`,true); draw(); mReply('loc'); },
+      ()=>{ try{ toast('📍 लोकेशन की इजाज़त दीजिए'); }catch(e){} },{enableHighAccuracy:true,timeout:12000}); };
+  let REC=null;
+  window.raniRec=async function(){ atX(); if(REC) return; try{ const st=await navigator.mediaDevices.getUserMedia({audio:true}); const mr=new MediaRecorder(st); const ch=[]; REC={mr,st,ch,t0:Date.now(),send:0};
+      mr.ondataavailable=e=>{ if(e.data&&e.data.size) ch.push(e.data); };
+      mr.onstop=()=>{ st.getTracks().forEach(t=>t.stop()); const R0=REC; REC=null; $('rnS').classList.remove('rec'); clearInterval(R0.tk); if(!R0.send||!ch.length) return; const u=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/webm'})); const sec=Math.round((Date.now()-R0.t0)/1000);
+        push(ST.tab,`<div class="rn-au"><i>🎙️</i><audio src="${u}" controls></audio><small>0:${String(sec).padStart(2,'0')}</small></div>`,true); draw(); mReply('aud'); };
+      mr.start(); $('rnS').classList.add('rec'); REC.tk=setInterval(()=>{ const s2=Math.round((Date.now()-REC.t0)/1000); const t=$('rnRt'); if(t) t.textContent=Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0'); if(s2>=120) raniRecStop(1); },500);
+    }catch(e){ try{ toast('🎙️ माइक की इजाज़त दीजिए'); }catch(_){} } };
+  window.raniRecStop=function(send){ if(!REC) return; REC.send=send; try{ REC.mr.stop(); }catch(e){} };
   window.raniShow=function(){ const sh=$('rnS'); if(sh) sh.classList.remove('hid'); setTimeout(()=>{ const i=$('rnI'); if(i) try{ i.focus(); }catch(e){} },250); };
   const CH={o:['Mera order kahan hai?','Silai kab tak aayegi?','Order cancel karna hai','Vendor se baat karni hai','Dobara wahi mangao'],s:['Dukaan banani hai','Naye items jodne hain','Shuru se dobara','Kitna kharcha lagega?'],k:['5 kilo aata, 1 litre tel, 2 kilo cheeni','Plumber chahiye','AC repair','Sabse sasta wala','Sabse achhi rating','Sabse paas wala','Silai karwani hai','Doodh aur bread']};
   function draw(){ const b=$('rnB'); if(!b) return; const _sh=$('rnS'); if(_sh&&!ST.keepHid) _sh.classList.remove('hid');
@@ -32060,7 +32152,7 @@ h5.rn-ftt{padding:0;background:none}
   function live(){ const L=[]; try{ ORDERS.forEach((o,i)=>{ if(o[5]) L.push(i); }); }catch(e){} return L.reverse(); }
   function greet(t){ if(ST.init[t]) return; ST.init[t]=1; const n=NAME();
     if(t==='s'){ const D=obDraft(); if(D){ const c=SJT[D.ty]&&SJT[D.ty].c[D.cat]; rani('s',`वापस स्वागत है ${E(n)} जी 🙏<div class="rn-oc" style="margin-top:8px"><div class="r1"><span class="ic">${c?c[0]:'🏪'}</span><div><b>${E(D.n||'आपकी दुकान')}</b><small>${c?E(c[1])+' · ':''}<b style="color:#EE6A0D">${PCT[D.st]||0}% बन चुकी है</b></small></div></div><div class="rn-stp" style="margin:10px 0 0">${STP.map((x,j)=>`<i class="${j<=STP.indexOf(D.st)?'on':''}"></i>`).join('')}</div><div class="rn-ac"><button onclick="obRestart()">नए सिरे से</button><button class="g" onclick="obResume()">▶ वहीं से शुरू करें</button></div></div>`,`आपकी दुकान ${PCT[D.st]||0} प्रतिशत बन चुकी है, वहीं से शुरू करें?`,350); return; }
-      rani('s',`नमस्ते ${E(n)} जी 🙏 चलिए <b>2 मिनट में</b> आपकी digital दुकान बनाते हैं — मैं एक-एक करके पूछूँगी, आप बस चुनिए या बोलिए 🎙️`,`नमस्ते ${n} जी, चलिए दो मिनट में आपकी दुकान बनाते हैं`,350); setTimeout(obAskTy,900); return; }
+      rani('s',`नमस्ते ${E(n)} जी 🙏 चलिए <b>2 मिनट में</b> आपकी digital दुकान बनाते हैं — मैं एक-एक करके पूछूँगी, आप बस चुनिए या बोलिए 🎙️`,`नमस्ते ${n} जी, चलिए दो मिनट में आपकी दुकान बनाते हैं`,350); setTimeout(obMode,900); return; }
     if(t==='k'){ rani('k',`हाँ जी ${E(n)} जी 🙏 मैं <b>रानी</b> हूँ।<br>बताइए क्या चाहिए — जैसे <b>“प्लम्बर चाहिए”</b>, <b>“AC repair”</b> या <b>“सिलाई”</b>। मैं आस-पास के vendor ढूँढकर लाती हूँ।`,`हाँ जी ${n} जी, मैं रानी हूँ। बताइए आपको क्या चाहिए?`,350); }
     else { const L=live(); rani('o',L.length?`${E(n)} जी, आपके <b>${L.length} order</b> चल रहे हैं 👇 किसके बारे में जानना है?`+L.slice(0,3).map(oc).join(''):'अभी कोई order नहीं चल रहा 🙂 कुछ चाहिए तो <b>“कुछ चाहिए?”</b> टैब पर बताइए।',L.length?`आपके ${L.length} ऑर्डर चल रहे हैं, किसके बारे में जानना है?`:'',350); } }
   /* ---------- order ka card ---------- */
@@ -32096,7 +32188,7 @@ h5.rn-ftt{padding:0;background:none}
     ST.busy='k'; draw(); setTimeout(()=>{ ST.busy=0; ST.M.k.push({list:id}); draw(); say(`${svc} के लिए आस-पास रिक्वेस्ट भेज दी है, एक-एक करके आ रहे हैं`); },500);
     V.forEach((v,j)=>setTimeout(()=>{ const L=ST.L[id]; L.V.push(v); if(L.V.length===1) L.sel=0; if(j===4) L.done=1; reL(id); try{ koChime&&koChime('note'); }catch(e){}
       if(j===4){ const c=V.slice().sort((a,b)=>a.p-b.p)[0], n=V.slice().sort((a,b)=>a.km-b.km)[0];
-        rani('k',`🙌 <b>5 ${E(svc)} मिल गए!</b> 💰 सबसे सस्ता <b>${E(c.n)}</b> (₹${c.p}) · 📍 सबसे पास <b>${E(n.n)}</b>.<br>ऊपर डिब्बे <b>बाएँ-दाएँ खिसकाकर</b> देखें, जिस पर दबाएँ उसकी पूरी जानकारी नीचे खुलेगी।`,`पाँच ${svc} मिल गए। सबसे सस्ता ${c.n}। किसे चुनना चाहेंगे?`,500); } },1300+j*1000)); }
+        rani('k',`🙌 <b>5 ${E(svc)} मिल गए!</b> 💰 सबसे सस्ता <b>${E(c.n)}</b> (₹${c.p}) · 📍 सबसे पास <b>${E(n.n)}</b>.<br>ऊपर डिब्बे <b>बाएँ-दाएँ खिसकाकर</b> देखें। किसी के बारे में पूछना हो तो उस डिब्बे वाले मैसेज को <b>→ दाईं ओर खिसकाइए</b> 👉`,`पाँच ${svc} मिल गए। सबसे सस्ता ${c.n}। किसे चुनना चाहेंगे?`,500); } },1300+j*1000)); }
   function reL(id){ const el=$('M_'+id); if(el){ const hs=el.querySelector('.rn-hs'), sl=hs?hs.scrollLeft:0; el.innerHTML=listHTML(id); const h2=el.querySelector('.rn-hs'); if(h2) h2.scrollLeft=sl; const b=$('rnB'); if(b&&b.scrollHeight-b.scrollTop-b.clientHeight<260) b.scrollTop=b.scrollHeight; } }
   window.raniSel=function(id,k){ const L=ST.L[id]; if(!L) return; L.sel=k; reL(id); try{ koChime&&koChime('tick'); }catch(e){} };
   window.raniVM=function(id,m){ ST.vm=m; reL(id); };
@@ -32171,7 +32263,7 @@ h5.rn-ftt{padding:0;background:none}
   const OBP={ty:'Service ya Product? bolkar bhi bata sakte hain',cat:'Category ka naam likhein, jaise "Legal"',sub:'List me nahi hai? apni service likhein',it:'Apna item + daam, jaise "Lehenga 2500"',shop:'Dukaan ka naam / area likhein…',own:'Malik ka naam / mobile…',ok:'Kuch badalna ho to likhein…',done:'Naye items ke naam likhein…'};
   const STP=['ty','cat','sub','it','shop','own','ok'];
   const SAY={};
-  const PCT={ty:5,cat:15,sub:25,it:40,shop:60,own:80,ok:95,done:100};
+  const PCT={mode:2,ai:8,aiw:15,air:30,ty:5,cat:15,sub:25,it:40,shop:60,own:80,ok:95,done:100};
   const obPct=()=>PCT[OB.st]||0;
   /* ---- adhoora form bachao (phone me + server par, KYC number kabhi nahi) ---- */
   const DEV=()=>{ try{ return window.devId?devId():(localStorage.getItem('ko_dev')||'web'); }catch(e){ return 'web'; } };
@@ -32192,7 +32284,56 @@ h5.rn-ftt{padding:0;background:none}
   const ask=(html,sp,st)=>{ OB.st=st; SAY[st]=sp; rani('s',stp()+html,sp); setTimeout(draw,700); };
   const CAT=()=>SJT[OB.ty].c[OB.cat];
   function obAskTy(){ ask(`आप क्या देते हैं? 👇<div class="rn-cg">${Object.keys(SJT).map(k=>`<button onclick="obTy('${k}')"><i>${SJT[k].e}</i>${E(SJT[k].l)}<small>${({svc:'लॉयर, रिपेयर, सैलून',prd:'सामान बेचते हैं',oth:'रेंट, ट्रांसपोर्ट…'})[k]||''}</small></button>`).join('')}</div>`,'आप क्या देते हैं? सर्विस, प्रोडक्ट या कुछ और?','ty'); }
-  function obRestart(){ try{ localStorage.removeItem('ko_onb'); }catch(e){} Object.assign(OB,{st:'',ty:null,cat:null,subs:[],extra:[],add:[],it:{},pics:[],n:'',ow:'',ph:'',ar:'',role:'',tpl:'classic',how:[],km:'5',exp:'',dl:'',em:'',bn:'',bsame:true,ad:'',pan:''}); ST.M.s=ST.M.s.filter(m=>!m.sv); obAskTy(); }
+  function obReset(){ try{ localStorage.removeItem('ko_onb'); }catch(e){} Object.assign(OB,{st:'',ty:null,cat:null,subs:[],extra:[],add:[],it:{},pics:[],n:'',ow:'',ph:'',ar:'',role:'',tpl:'classic',how:[],km:'5',exp:'',dl:'',em:'',bn:'',bsame:true,ad:'',pan:'',ai:{card:null,board:null,shop:[],bill:null},aiP:[]}); ST.M.s=ST.M.s.filter(m=>!m.sv&&!m.obk); }
+  function obRestart(){ obReset(); obMode(); }
+  window.obRestart=obRestart;
+  window.obManual=function(){ obReset(); push('s','✍️ खुद भरूँगा',true); draw(); OB.st=''; obAskTy(); };
+  function obMode(){ OB.st='mode'; SAY.mode='दुकान कैसे बनाएँ? फ़ोटो डालकर AI से, या खुद भरकर'; rani('s',`दुकान कैसे बनाना चाहेंगे? 👇<div class="rn-md"><button class="ai" onclick="obAiStart()"><i>✨</i><b>AI से बनाएँ</b><small>बस 3 फ़ोटो — विज़िटिंग कार्ड, बोर्ड, दुकान। फ़ॉर्म AI खुद भरेगा</small><em>सबसे आसान · 1 मिनट</em></button><button onclick="obManual()"><i>✍️</i><b>खुद भरें</b><small>आसान स्टेप — एक-एक करके चुनिए</small><em>2 मिनट</em></button></div>`,SAY.mode); }
+  /* ---------- AI se: card + board + photos → form khud bhare ---------- */
+  const AIS=[['card','🪪','विज़िटिंग कार्ड','नाम · मोबाइल · पता'],['board','🪧','दुकान का बोर्ड','नाम · logo'],['shop','🏬','दुकान की 2-3 फ़ोटो','क्या बेचते हैं'],['bill','🧾','रेट-लिस्ट / बिल','items + दाम · ज़रूरी नहीं']];
+  window.obAiStart=function(){ if(OB.st!=='mode') return; OB.ai={card:null,board:null,shop:[],bill:null}; push('s','✨ AI से बनाएँ',true); draw(); card('ai','विज़िटिंग कार्ड, दुकान के बोर्ड और दुकान की फ़ोटो डालिए, बाकी मैं भर दूँगी'); };
+  window.obAiPic=function(k,inp){ const F=[...(inp.files||[])]; if(!F.length) return; if(k==='shop') F.slice(0,3-OB.ai.shop.length).forEach(f=>OB.ai.shop.push(URL.createObjectURL(f))); else OB.ai[k]=URL.createObjectURL(F[0]); reC('ai'); };
+  window.obAiX=function(k,i){ if(k==='shop') OB.ai.shop.splice(i,1); else OB.ai[k]=null; reC('ai'); };
+  function aiCard(){ const S=OB.ai, lk=OB.st!=='ai'; const n=(S.card?1:0)+(S.board?1:0)+S.shop.length+(S.bill?1:0);
+    return stpAt('ai')+`<h5 class="rn-ftt">✨ AI से दुकान — फ़ोटो डालिए</h5><p class="rn-fs">फ़ोटो साफ़ हो, रोशनी में खींचें · जितनी ज़्यादा उतना सही भरेगा</p>
+      <div class="rn-ag">${AIS.map(a=>{ const v=a[0]==='shop'?S.shop:(S[a[0]]?[S[a[0]]]:[]);
+        return `<div class="rn-as${v.length?' ok':''}"><div class="h"><i>${a[1]}</i><div><b>${a[2]}</b><small>${a[3]}</small></div>${v.length?'<em>✓</em>':''}</div><div class="ps">${v.map((u,i)=>`<div class="p" style="background-image:url('${u}')">${lk?'':`<button onclick="obAiX('${a[0]}',${i})">✕</button>`}</div>`).join('')}${!lk&&(a[0]==='shop'?v.length<3:!v.length)?`<label class="add">📷<small>${v.length?'और':'डालें'}</small><input type="file" accept="image/*" ${a[0]==='shop'?'multiple':''} hidden onchange="obAiPic('${a[0]}',this)"></label>`:''}</div></div>`; }).join('')}</div>
+      ${lk?'':`<div class="rn-ac"><button class="g" onclick="obAiRun()" ${n?'':'disabled'}>✨ AI से फ़ॉर्म भरें${n?`<small>${n} फ़ोटो</small>`:''}</button></div>
+      <div class="rn-dm"><span>फ़ोटो नहीं हैं? डेमो देखें:</span><button onclick="obAiRun('riya')">👗 Riya Boutique</button><button onclick="obAiRun('auto')">🚗 Sharma Garage</button></div>
+      <button class="rn-ed" onclick="obManual()">✍️ नहीं, खुद भरूँगा</button>`}`; }
+  function aiProg(){ return `<div class="rn-apg"><div class="sc"><i></i></div>${OB.aiP.map(x=>`<div class="${x[1]===2?'ok':x[1]===1?'run':''}"><i>${x[1]===2?'✓':''}</i><span>${E(x[0])}</span></div>`).join('')}</div>`; }
+  window.obAiRun=async function(dk){ if(OB.st!=='ai') return; const S=OB.ai; const W=ms=>new Promise(r=>setTimeout(r,ms));
+    if(dk){ try{ const D=AF_D[dk], ry=dk==='riya'; S.card=afCardSvg(D.card,ry?'#FFF5FA':'#FFF8E6',ry?'#9D174D':'#1E3A8A',ry?'#F472B6':'#60A5FA'); S.board=afBoardSvg(D.board[0],D.board[1],D.board[2],ry?'#FCE7F3':'#FEF3C7',ry?'#831843':'#7C2D12',ry?'👗':'🚗'); S.shop=[afFrontSvg(dk)]; S.bill=afBillSvg(D.card[0],D.bill); }catch(e){} }
+    const list=AIS.filter(a=>a[0]==='shop'?S.shop.length:S[a[0]]); if(!list.length){ try{ toast('कम से कम एक फ़ोटो डालिए'); }catch(e){} return; }
+    OB.st='aiw'; reC('ai'); push('s',dk?`✨ डेमो: ${dk==='riya'?'Riya Boutique':'Sharma Garage'}`:'✨ AI से फ़ॉर्म भरें',true);
+    OB.aiP=list.map(a=>[a[1]+' '+a[2]+' पढ़ रही हूँ — '+a[3],0]).concat([['🤖 category, items और दाम समझ रही हूँ',0]]); ST.M.s.push({obk:'aip'}); draw(); say('फ़ोटो पढ़ रही हूँ, बस कुछ सेकंड');
+    const step=(i,v)=>{ OB.aiP[i][1]=v; const el=$('OB_aip'); if(el) el.innerHTML=aiProg(); };
+    let Rz=null;
+    try{
+      if(dk){ for(let i=0;i<OB.aiP.length;i++){ step(i,1); await W(650); step(i,2); } const D=AF_D[dk]; Rz=JSON.parse(JSON.stringify(D.res)); Rz.items=D.bill.map(x=>({n:x[0],p:x[1]})); }
+      else { const src=[]; list.forEach(a=>{ (a[0]==='shop'?S.shop:[S[a[0]]]).forEach(u=>src.push([a[2],u,a[0]])); });
+        if(typeof AF!=='undefined'&&AF.ai&&AF.aiImg){ try{ step(0,1); const use=src.slice(0,AF.aiImg); const bl=(await Promise.all(use.map(a=>afBlob(a[1])))).filter(Boolean);
+            const j=await Promise.race([AF.ai.json(afPrompt(use.map((a,i)=>i+': '+a[0]).join(', ')),{images:bl,modelTier:'default'}),W(90000).then(()=>{ throw 't'; })]); Rz=afFromAI(j); Rz.items=(j.items||[]).map(x=>({n:x.n,p:x.p})); OB.aiP.forEach((_,i)=>step(i,2)); }catch(e){ Rz=null; } }
+        if(!Rz){ let text=''; for(let i=0;i<list.length;i++){ step(i,1); const k=list[i][0]; for(const u of (k==='shop'?S.shop:[S[k]])){ let t='';
+              try{ t=await afOcr(u,'eng','https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int'); }catch(e){}
+              if(k==='board'||k==='shop'||t.replace(/\W/g,'').length<12){ try{ t+='\n'+await afOcr(u,'hin','https://cdn.jsdelivr.net/npm/@tesseract.js-data/hin@1.0.0/4.0.0_best_int'); }catch(e){} } text+='\n'+t; } step(i,2); }
+          const L=OB.aiP.length-1; step(L,1); Rz=afFromText(text); await W(400); step(L,2); } }
+    }catch(e){ Rz=Rz||{}; }
+    obAiApply(Rz||{}); };
+  function obAiApply(Rz){ const S=OB.ai; let ty=SJT[Rz.ty]?Rz.ty:null, ci=-1;
+    if(Rz.cat) for(const t of (ty?[ty]:Object.keys(SJT))){ const i=SJT[t].c.findIndex(c=>c[1].toLowerCase()===String(Rz.cat).toLowerCase()); if(i>=0){ ty=t; ci=i; break; } }
+    OB.n=Rz.n||OB.n||''; OB.ow=Rz.ow||OB.ow||''; OB.ph=String(Rz.ph||OB.ph||'').replace(/\D/g,'').slice(-10); OB.em=Rz.em||OB.em||''; OB.ar=Rz.ad||OB.ar||'';
+    OB.role={manufacturer:'maker',wholesaler:'wholesaler',retailer:'retailer',distributor:'wholesaler'}[Rz.role]||''; OB.pics=[...(S.board?[S.board]:[]),...S.shop].slice(0,3);
+    const its=(Rz.items||[]).filter(x=>x&&x.n);
+    const ok=(v,l)=>`<div class="${v?'y':'n'}"><span>${l}</span><b>${v?E(v):'नहीं मिला — आप भर दीजिए'}</b></div>`;
+    const sum=`<div class="rn-ar">${ok(OB.n,'🏪 नाम')}${ok(OB.ow,'👤 मालिक')}${ok(OB.ph,'📱 मोबाइल')}${ok(OB.ar,'📍 पता')}${ok(ci>=0?SJT[ty].c[ci][0]+' '+SJT[ty].c[ci][1]+(Rz.subs&&Rz.subs.length?' · '+Rz.subs.join(', '):''):'','🗂️ category')}${ok(its.length?its.length+' items दाम के साथ':'','🧾 items')}</div>`;
+    const got=[OB.n,OB.ow,OB.ph,OB.ar,ci>=0].filter(Boolean).length;
+    if(ty&&ci>=0){ OB.ty=ty; OB.cat=ci; const c=CAT(); OB.subs=(Rz.subs||[]).filter(x=>c[2].includes(x)); if(!OB.subs.length&&c[2].length) OB.subs=[c[2][0]];
+      OB.it={}; OB.subs.forEach((x,si)=>{ let L=[]; try{ L=sjiFor(x); }catch(e){} OB.it[x]=L.map(y=>({e:y[0],n:y[1],p:y[2]?String(y[2]):'',on:!its.length,img:null})); if(si===0) its.slice().reverse().forEach(y=>OB.it[x].unshift({e:'🧾',n:String(y.n),p:y.p?String(y.p):'',on:true,img:null})); });
+      OB.st='air'; SAY.air='मैंने फॉर्म भर दिया है, एक बार देख लीजिए';
+      rani('s',stpAt('air')+`✨ <b>AI ने ${got}/5 चीज़ें भर दीं!</b> एक बार देख लीजिए 👇`+sum+`<div class="rn-ac"><button onclick="obManual()">✍️ खुद भरूँगा</button><button class="g" onclick="obAiOk()">✓ ठीक है — आगे देखें ›</button></div>`,SAY.air);
+    } else { OB.st=''; rani('s',`✨ <b>AI ने ${got} चीज़ें भर दीं</b>`+sum+`<br>बस <b>category</b> पक्की नहीं हुई — नीचे से चुन दीजिए, बाकी भरा हुआ मिलेगा 👇`,'बस कैटेगरी चुन दीजिए'); setTimeout(obAskTy,900); } }
+  window.obAiOk=function(){ if(OB.st!=='air') return; push('s','✓ ठीक है',true); draw(); card('it','AI ने items और दाम भर दिए हैं, देखकर आगे बढ़िए'); };
   window.obTy=function(k,quiet){ if(OB.st!=='ty') return; OB.ty=k; if(!quiet){ push('s',`${SJT[k].e} ${E(SJT[k].l)}`,true); draw(); } const C=SJT[k].c;
     ask(`बढ़िया! अब <b>एक category</b> चुनिए 👇<br><small style="color:#9a8a6a">एक दुकान = एक category</small><div class="rn-cg">${C.map((c,i)=>`<button onclick="obCat(${i})"><i>${c[0]}</i>${E(c[1])}<small>${c[2].length?c[2].length+' options':'खुद लिखें'}</small></button>`).join('')}</div>`,'अब एक कैटेगरी चुनिए','cat'); };
   window.obCat=function(i,quiet){ if(OB.st!=='cat') return; OB.cat=i; OB.subs=[]; OB.extra=[]; const c=CAT(); if(!quiet){ push('s',`${c[0]} ${E(c[1])}`,true); draw(); }
@@ -32237,7 +32378,7 @@ h5.rn-ftt{padding:0;background:none}
   const card=(k,sp)=>{ OB.st=k; SAY[k]=sp; ST.busy='s'; draw(); setTimeout(()=>{ ST.busy=0; ST.M.s.push({obk:k}); draw(); say(sp); setTimeout(()=>{ const el=$('OB_'+k); if(el) try{ el.scrollIntoView({block:'start',behavior:'smooth'}); }catch(e){} },120); },550); };
   const reC=k=>{ const el=$('OB_'+k); if(el) el.innerHTML=obCard(k); };
   const edit=k=>`<button class="rn-ed" onclick="obBack('${k}')">✏️ बदलें</button>`;
-  window.obCard=function(k){ const c=OB.cat!=null?CAT():['🏪','']; const lk=past(k);
+  window.obCard=function(k){ if(k==='ai') return aiCard(); if(k==='aip') return aiProg(); const c=OB.cat!=null?CAT():['🏪','']; const lk=past(k);
     if(k==='it'){ const T=OB.ty==='prd'?'आपके products':'आपकी services'; const I=onItems();
       if(lk) return stpAt(k)+`<h5 class="rn-ftt">✓ ${T} · ${I.length}</h5><div class="rn-il">${I.slice(0,8).map(x=>`<span>${x.img?'🖼️':x.e} ${E(x.n)}${x.p?' · ₹'+(+x.p).toLocaleString('en-IN'):''}</span>`).join('')}${I.length>8?`<span>+${I.length-8}</span>`:''}</div>`+edit(k);
       return stpAt(k)+`<h5 class="rn-ftt">${c[0]} ${T} — दाम और फ़ोटो</h5><p class="rn-fs">जो बेचते/देते हैं उन्हें ✓ रखें · दाम बदलें · 📷 पर दबाकर अपनी फ़ोटो लगाएँ</p>`+
@@ -32307,6 +32448,8 @@ h5.rn-ftt{padding:0;background:none}
     OB.st='ok'; reC('own'); push('s',`✓ ${E(OB.ow)}`,true); draw(); obSum(); };
   window.obResume=function(){ const D=obDraft(); if(!D) return obRestart(); Object.assign(OB,D,{pics:[],ad:'',pan:''}); Object.keys(OB.it).forEach(k=>OB.it[k].forEach(x=>x.img=null)); const st=D.st;
     push('s','▶ वहीं से शुरू करें',true);
+    if(/^(mode|ai|aiw)$/.test(st)&&!OB.ty){ OB.st=''; return obMode(); }
+    if(st==='air'){ return card('it','चलिए, वहीं से आगे बढ़ते हैं'); }
     if(st==='ty'||!OB.ty){ OB.st=''; return obAskTy(); }
     if(st==='cat'){ OB.st='ty'; return obTy(OB.ty,1); }
     if(st==='sub'){ ST.M.s=ST.M.s.filter(m=>!m.sv); ST.M.s.push({sv:1}); draw(); return; }
@@ -32330,6 +32473,7 @@ h5.rn-ftt{padding:0;background:none}
     if(/dobara|shuru se|restart|naya shuru|फिर से/.test(low)) return obRestart();
     if(/kharcha|kitna lag|fees|charge|paisa|commission|खर्च/.test(low)) return rani('s',`💸 दुकान बनाना <b>फ़्री</b> है और <b>0% commission</b> — आपका पूरा दाम आपको मिलता है।<br>Shop rent: <b>₹1 में 1 हफ़्ता</b> trial, फिर मामूली किराया — कभी भी बंद कर सकते हैं।`,'दुकान बनाना फ्री है, कोई कमीशन नहीं');
     if(!OB.st) return obAskTy();
+    if(OB.st==='mode'){ if(/ai|photo|फ़ोटो|फोटो/.test(low)) return obAiStart(); return obManual(); }
     if(OB.st==='ty'){ const k=/prod|saman|samaan|bech|प्रोड|सामान/.test(low)?'prd':/serv|kaam|सर्विस|काम/.test(low)?'svc':/other|aur|kuch|rent|transport/.test(low)?'oth':null; if(k) return obTy(k,1); return rani('s','Service, Product या Other — इनमें से चुनिए 👆','सर्विस, प्रोडक्ट या अदर चुनिए'); }
     if(OB.st==='cat'){ const i=SJT[OB.ty].c.findIndex(c=>low.includes(c[1].toLowerCase())||c[2].some(x=>low.includes(x.toLowerCase()))); if(i>=0) return obCat(i,1); return rani('s','ये category नहीं मिली 🙏 ऊपर किसी डिब्बे पर दबाइए','ऊपर से कैटेगरी चुनिए'); }
     if(OB.st==='sub'){ const L=CAT()[2].concat(OB.extra); const hit=L.filter(x=>low.includes(x.toLowerCase())||x.toLowerCase().includes(low)); if(hit.length){ hit.forEach(x=>{ if(!OB.subs.includes(x)) OB.subs.push(x); }); reSv(); return rani('s',`✓ ON कर दिया: <b>${hit.map(E).join(', ')}</b>`,'चालू कर दिया'); }
@@ -32340,7 +32484,7 @@ h5.rn-ftt{padding:0;background:none}
     if(OB.st==='ok') return rani('s','क्या बदलना है? नीचे <b>“फ़ॉर्म में बदलें”</b> दबाइए, या <b>“शुरू से दोबारा”</b> बोलिए','फ़ॉर्म में बदलें दबाइए');
     if(OB.st==='done'){ const m=t.match(/^(.*?)(?:\s*₹?\s*(\d{2,6}))?$/); const n=(m&&m[1]||t).trim(); if(/item|naye|jod/.test(low)&&!m[2]) return rani('s','Item का नाम और दाम बोलिए — जैसे <b>“Rent agreement 1500”</b>','आइटम का नाम और दाम बोलिए'); OB.add.push([n,m&&m[2]]); return rani('s',`✓ <b>${E(n)}</b>${m&&m[2]?' · ₹'+m[2]:''} आपकी दुकान में जोड़ दिया (demo)`,`${n} जोड़ दिया`); } }
   /* ---------- bhejna / bolna ---------- */
-  window.raniSend=function(t){ const i=$('rnI'); t=String(t||(i&&i.value)||'').trim(); if(!t) return; if(i) i.value=''; push(ST.tab,E(t),true); draw(); if(ST.tab!=='s'&&SEL_RX.test(t)){ ST.tab='s'; draw(); if(!ST.init.s){ greet('s'); return; } return obRestart(); } (ST.tab==='o'?onOrder:ST.tab==='s'?onSell:onFind)(t); };
+  window.raniSend=function(t){ const i=$('rnI'); t=String(t||(i&&i.value)||'').trim(); if(!t) return; if(i) i.value=''; raniTy(); atX(); const rp=ST.rp; ST.rp=null; rpDraw(); push(ST.tab,(rp?`<div class="rn-q">↩ ${E(rp.t)}</div>`:'')+E(t),true); draw(); if(rp&&rpAnswer(rp,t,ST.tab)) return; if(ST.tab!=='s'&&SEL_RX.test(t)){ ST.tab='s'; draw(); if(!ST.init.s){ greet('s'); return; } return obRestart(); } (ST.tab==='o'?onOrder:ST.tab==='s'?onSell:onFind)(t); };
   window.raniMic=function(){ const m=$('rnM'); if(m.classList.contains('on')) return; m.classList.add('on'); $('rnI').placeholder='सुन रही हूँ… बोलिए 🎙️'; try{ speechSynthesis.cancel(); }catch(e){}
     koListen(t=>{ m.classList.remove('on'); draw(); t=String(t||'').trim(); if(t) raniSend(t); else try{ toast('🎙️ कुछ सुनाई नहीं दिया — दोबारा बोलिए'); }catch(e){} }); };
   /* neeche wala bada mic → Rani */
