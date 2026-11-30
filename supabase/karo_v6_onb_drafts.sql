@@ -1,0 +1,5 @@
+-- v308: adhoori dukaan (Rani onboarding draft). Applied via MCP migration ko_onb_drafts.
+-- ko_onb_drafts(dev pk, phone, biz, owner, cat, kind, pct, step, data jsonb, done)
+-- ko_onb_save(p jsonb)  : anon upsert by device; Aadhaar/PAN keys hamesha hata diye jaate hain
+-- ko_admin_onb(p_pin)   : admin list (data ke bina), PIN check ko_pin_ok
+-- RLS on, anon/authenticated ko table par koi seedha access nahi.
