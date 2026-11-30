@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=309;
+window.KO_V=310;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -32061,6 +32061,45 @@ h5.rn-ftt{padding:0;background:none}
 .rn-apg>div.ok{color:#0B5E36}.rn-apg>div.ok i{background:#16A34A;border-color:#16A34A}
 .rn-ar{display:grid;gap:5px;margin:9px 0 2px}.rn-ar div{display:flex;gap:8px;align-items:baseline;border-radius:10px;padding:6px 9px;background:#F6FEF8;border:1px solid #BBF7D0}
 .rn-ar div.n{background:#FFF7ED;border-color:#FED7AA}.rn-ar span{flex:none;width:78px;font:700 10.5px Poppins,'Noto Sans Devanagari';color:#6b7b6b}.rn-ar b{font:800 12px Poppins,'Noto Sans Devanagari'}.rn-ar div.n b{color:#C2410C;font-weight:700}
+
+/* ===== v310: AI photo — example, camera/gallery popup, crop, jaanch ===== */
+.rn-as .exm{width:96px;height:62px;border-radius:12px;background-size:cover;background-position:center;position:relative;opacity:.9;box-shadow:inset 0 0 0 1.5px #F0E3CA;cursor:pointer}
+.rn-as .exm em{position:absolute;left:4px;top:4px;font-style:normal;background:rgba(29,20,8,.75);color:#F5C451;border-radius:6px;padding:1px 5px;font:800 9px Poppins,'Noto Sans Devanagari'}
+.rn-as button.add{border:1.5px dashed #E3C99A;background:#FFF8EE;font-size:18px;padding:0}
+.rn-as.wr{border-color:#FCD34D;background:#FFFBEB}
+.rn-as .h em.sp{width:16px;height:16px;border-radius:50%;border:2px solid #EE6A0D;border-top-color:transparent;animation:rnSp .8s linear infinite}
+.rn-ck{margin-top:6px;border-radius:9px;padding:5px 8px;font:700 11px Poppins,'Noto Sans Devanagari'}.rn-ck.y{background:#ECFDF3;color:#0B5E36}.rn-ck.w{background:#FEF3C7;color:#92400E}.rn-ck.r{background:#FFF3E2;color:#9A5B13}
+.kq-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(20,12,4,.55);display:flex;align-items:flex-end;justify-content:center;animation:rnIn .25s ease both}
+.kq-sh{width:100%;max-width:480px;background:#FFFCF7;border-radius:26px 26px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.kq-sh .gr{width:44px;height:5px;border-radius:5px;background:#E6DCC6;margin:0 auto 10px}
+.kq-sh h4{margin:0 0 2px;font:800 17px Poppins,'Noto Sans Devanagari'}.kq-sh>p{margin:0 0 10px;font:600 12px Poppins,'Noto Sans Devanagari';color:#8a7a5a}
+.kq-ex{position:relative;border-radius:16px;overflow:hidden;background:#EFE6D3;margin-bottom:10px}.kq-ex img{display:block;width:100%;max-height:200px;object-fit:contain}
+.kq-ex span{position:absolute;left:8px;top:8px;background:#16A34A;color:#fff;border-radius:8px;padding:3px 8px;font:800 11px Poppins,'Noto Sans Devanagari'}
+.kq-tp{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}.kq-tp span{background:#fff;border:1px solid #F0E3CA;border-radius:99px;padding:4px 9px;font:700 11px Poppins,'Noto Sans Devanagari';color:#5a4a2a}
+.kq-bt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kq-bt label,.kq-bt button{display:flex;flex-direction:column;align-items:center;gap:5px;border:1.5px solid #EDE2CB;background:#fff;border-radius:16px;padding:12px 4px;font:800 12px Poppins,'Noto Sans Devanagari';color:#1d1408;cursor:pointer}
+.kq-bt i{font-style:normal;font-size:24px}.kq-bt small{font:600 9.5px Poppins,'Noto Sans Devanagari';color:#8a7a5a}
+.kq-bt .lv{background:#1d1408;border-color:#1d1408;color:#F5C451}.kq-bt .lv small{color:#d8c9a6}
+.kq-x{display:block;margin:12px auto 0;border:0;background:none;font:800 13px Poppins,'Noto Sans Devanagari';color:#8a7a5a}
+.kq-fs{position:fixed;inset:0;z-index:2147483001;background:#0b0804;display:flex;flex-direction:column;color:#fff}
+.kq-top{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px}.kq-top b{flex:1;font:800 15px Poppins,'Noto Sans Devanagari'}
+.kq-top button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:16px}
+.kq-cam{flex:1;position:relative;overflow:hidden}.kq-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kq-fr{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);border:2.5px solid #F5C451;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.5)}
+.kq-fr i{position:absolute;width:26px;height:26px;border:4px solid #fff}.kq-fr i:nth-child(1){left:-4px;top:-4px;border-right:0;border-bottom:0;border-radius:12px 0 0 0}.kq-fr i:nth-child(2){right:-4px;top:-4px;border-left:0;border-bottom:0;border-radius:0 12px 0 0}.kq-fr i:nth-child(3){left:-4px;bottom:-4px;border-right:0;border-top:0;border-radius:0 0 0 12px}.kq-fr i:nth-child(4){right:-4px;bottom:-4px;border-left:0;border-top:0;border-radius:0 0 12px 0}
+.kq-hint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font:700 13px Poppins,'Noto Sans Devanagari';text-shadow:0 1px 4px #000}
+.kq-bar{display:flex;align-items:center;justify-content:space-around;padding:16px 14px calc(22px + env(safe-area-inset-bottom,0px))}
+.kq-bar button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:14px;padding:11px 16px;font:800 13px Poppins,'Noto Sans Devanagari'}
+.kq-bar .sh{width:72px;height:72px;border-radius:50%;padding:0;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.3)}
+.kq-bar .ok{background:linear-gradient(135deg,#16A34A,#0B7A4B)}
+.kq-st{flex:1;position:relative;touch-action:none;overflow:hidden}
+.kq-st img{position:absolute;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.kq-bx{position:absolute;border:2px solid #F5C451;box-shadow:0 0 0 9999px rgba(0,0,0,.55);touch-action:none}
+.kq-bx:before,.kq-bx:after{content:'';position:absolute;inset:33.3% 0;border-top:1px solid rgba(255,255,255,.35);border-bottom:1px solid rgba(255,255,255,.35);pointer-events:none}
+.kq-bx{background:transparent}.kq-bx s{background:none;text-decoration:none;position:absolute;inset:0 33.3%;border-left:1px solid rgba(255,255,255,.35);border-right:1px solid rgba(255,255,255,.35);pointer-events:none}
+.kq-bx i{position:absolute;width:30px;height:30px;touch-action:none}.kq-bx i:after{content:'';position:absolute;inset:7px;border:4px solid #fff}
+.kq-bx i.tl{left:-15px;top:-15px}.kq-bx i.tl:after{border-right:0;border-bottom:0}.kq-bx i.tr{right:-15px;top:-15px}.kq-bx i.tr:after{border-left:0;border-bottom:0}
+.kq-bx i.bl{left:-15px;bottom:-15px}.kq-bx i.bl:after{border-right:0;border-top:0}.kq-bx i.br{right:-15px;bottom:-15px}.kq-bx i.br:after{border-left:0;border-top:0}
 </style>
 <script id="v303">
 (function(){
@@ -32293,11 +32332,14 @@ h5.rn-ftt{padding:0;background:none}
   const AIS=[['card','🪪','विज़िटिंग कार्ड','नाम · मोबाइल · पता'],['board','🪧','दुकान का बोर्ड','नाम · logo'],['shop','🏬','दुकान की 2-3 फ़ोटो','क्या बेचते हैं'],['bill','🧾','रेट-लिस्ट / बिल','items + दाम · ज़रूरी नहीं']];
   window.obAiStart=function(){ if(OB.st!=='mode') return; OB.ai={card:null,board:null,shop:[],bill:null}; push('s','✨ AI से बनाएँ',true); draw(); card('ai','विज़िटिंग कार्ड, दुकान के बोर्ड और दुकान की फ़ोटो डालिए, बाकी मैं भर दूँगी'); };
   window.obAiPic=function(k,inp){ const F=[...(inp.files||[])]; if(!F.length) return; if(k==='shop') F.slice(0,3-OB.ai.shop.length).forEach(f=>OB.ai.shop.push(URL.createObjectURL(f))); else OB.ai[k]=URL.createObjectURL(F[0]); reC('ai'); };
-  window.obAiX=function(k,i){ if(k==='shop') OB.ai.shop.splice(i,1); else OB.ai[k]=null; reC('ai'); };
+  window.obAiX=function(k,i){ if(k==='shop') OB.ai.shop.splice(i,1); else OB.ai[k]=null; if(OB.aiChk) delete OB.aiChk[k]; reC('ai'); };
+  window.obAiSet=function(k,u){ if(OB.st!=='ai') return; if(k==='shop'){ if(OB.ai.shop.length<3) OB.ai.shop.push(u); } else OB.ai[k]=u; OB.aiChk=OB.aiChk||{}; OB.aiChk[k]={r:1,m:'🔎 जाँच रही हूँ — फ़ोटो साफ़ है या नहीं…'}; reC('ai'); };
+  window.obAiChk=function(k,c){ OB.aiChk=OB.aiChk||{}; OB.aiChk[k]=c; if(OB.st==='ai') reC('ai'); };
   function aiCard(){ const S=OB.ai, lk=OB.st!=='ai'; const n=(S.card?1:0)+(S.board?1:0)+S.shop.length+(S.bill?1:0);
     return stpAt('ai')+`<h5 class="rn-ftt">✨ AI से दुकान — फ़ोटो डालिए</h5><p class="rn-fs">फ़ोटो साफ़ हो, रोशनी में खींचें · जितनी ज़्यादा उतना सही भरेगा</p>
       <div class="rn-ag">${AIS.map(a=>{ const v=a[0]==='shop'?S.shop:(S[a[0]]?[S[a[0]]]:[]);
-        return `<div class="rn-as${v.length?' ok':''}"><div class="h"><i>${a[1]}</i><div><b>${a[2]}</b><small>${a[3]}</small></div>${v.length?'<em>✓</em>':''}</div><div class="ps">${v.map((u,i)=>`<div class="p" style="background-image:url('${u}')">${lk?'':`<button onclick="obAiX('${a[0]}',${i})">✕</button>`}</div>`).join('')}${!lk&&(a[0]==='shop'?v.length<3:!v.length)?`<label class="add">📷<small>${v.length?'और':'डालें'}</small><input type="file" accept="image/*" ${a[0]==='shop'?'multiple':''} hidden onchange="obAiPic('${a[0]}',this)"></label>`:''}</div></div>`; }).join('')}</div>
+        const ck=(OB.aiChk||{})[a[0]]; const ex=window.kcapEx?kcapEx(a[0]):'';
+        return `<div class="rn-as${v.length?(ck&&ck.w?' wr':' ok'):''}"><div class="h"><i>${a[1]}</i><div><b>${a[2]}</b><small>${a[3]}</small></div>${v.length?(ck&&ck.r?'<em class="sp"></em>':ck&&ck.w?'<em style="color:#D97706">!</em>':'<em>✓</em>'):''}</div><div class="ps">${v.map((u,i)=>`<div class="p" style="background-image:url('${u}')" onclick="kcapView('${a[0]}',${i})">${lk?'':`<button onclick="event.stopPropagation();obAiX('${a[0]}',${i})">✕</button>`}</div>`).join('')}${!lk&&(a[0]==='shop'?v.length<3:!v.length)?`<button class="add" onclick="kcapOpen('${a[0]}')">📷<small>${v.length?'और':'डालें'}</small></button>${!v.length&&ex?`<div class="exm" onclick="kcapOpen('${a[0]}')" style="background-image:url('${ex}')"><em>जैसे ये</em></div>`:''}`:''}</div>${v.length&&ck&&ck.m?`<div class="rn-ck ${ck.r?'r':ck.w?'w':'y'}">${ck.m}</div>`:''}</div>`; }).join('')}</div>
       ${lk?'':`<div class="rn-ac"><button class="g" onclick="obAiRun()" ${n?'':'disabled'}>✨ AI से फ़ॉर्म भरें${n?`<small>${n} फ़ोटो</small>`:''}</button></div>
       <div class="rn-dm"><span>फ़ोटो नहीं हैं? डेमो देखें:</span><button onclick="obAiRun('riya')">👗 Riya Boutique</button><button onclick="obAiRun('auto')">🚗 Sharma Garage</button></div>
       <button class="rn-ed" onclick="obManual()">✍️ नहीं, खुद भरूँगा</button>`}`; }
@@ -32576,3 +32618,85 @@ h5.rn-ftt{padding:0;background:none}
 .onb-nag button{border:0;border-radius:11px;background:linear-gradient(135deg,#F59E0B,#EE6A0D);color:#fff;font:800 12px Poppins,'Noto Sans Devanagari';padding:9px 11px}
 .onb-nag i{font-style:normal;color:#a89878;padding:4px;cursor:pointer}
 </style>
+
+<script id="v310">
+(function(){
+  const $=id=>document.getElementById(id);
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const CF={card:{t:'विज़िटिंग कार्ड',r:1.75,tips:['कार्ड समतल रखें','पूरा कार्ड फ्रेम में','नाम और नंबर साफ़ पढ़ें'],h:'कार्ड को पीले फ्रेम में रखिए'},
+    board:{t:'दुकान का बोर्ड',r:2.4,tips:['सामने से खींचें','पूरा बोर्ड दिखे','धूप की चमक न हो'],h:'बोर्ड पूरा फ्रेम में आए'},
+    shop:{t:'दुकान की फ़ोटो',r:4/3,tips:['सामान साफ़ दिखे','रोशनी में खींचें','1 बाहर से, 2 अंदर से'],h:'दुकान / सामान फ्रेम में'},
+    bill:{t:'रेट-लिस्ट / बिल',r:.75,tips:['ऊपर से सीधा खींचें','पूरी लिस्ट फ्रेम में','दाम साफ़ दिखें'],h:'पूरी लिस्ट फ्रेम में'}};
+  const EXC={};
+  window.kcapEx=function(k){ if(EXC[k]) return EXC[k]; try{ const D=AF_D.riya; EXC[k]=k==='card'?afCardSvg(D.card,'#FFF5FA','#9D174D','#F472B6'):k==='board'?afBoardSvg(D.board[0],D.board[1],D.board[2],'#FCE7F3','#831843','👗'):k==='shop'?afFrontSvg('riya'):afBillSvg(D.card[0],D.bill); }catch(e){ EXC[k]=''; } return EXC[k]; };
+  const close=id=>{ const o=$(id); if(o) o.remove(); };
+  /* ---------- 1) popup: example + live camera / phone camera / gallery ---------- */
+  window.kcapOpen=function(k){ const C=CF[k]; close('kcOv'); const o=document.createElement('div'); o.id='kcOv'; o.className='kq-ov'; o.onclick=e=>{ if(e.target===o) o.remove(); };
+    const live=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+    o.innerHTML=`<div class="kq-sh"><div class="gr"></div><h4>📷 ${C.t}</h4><p>ऐसी फ़ोटो भेजिए 👇 AI इसी से फ़ॉर्म भरेगा</p>
+      <div class="kq-ex"><img src="${kcapEx(k)}" alt=""><span>✓ ऐसी फ़ोटो</span></div>
+      <div class="kq-tp">${C.tips.map(t=>`<span>✓ ${t}</span>`).join('')}</div>
+      <div class="kq-bt">${live?`<button class="lv" onclick="kcapLive('${k}')"><i>🎯</i>लाइव कैमरा<small>फ्रेम के साथ</small></button>`:''}
+        <label><i>📸</i>कैमरा<small>फ़ोन का कैमरा</small><input type="file" accept="image/*" capture="environment" hidden onchange="kcapFile('${k}',this)"></label>
+        <label><i>🖼️</i>गैलरी<small>पहले से खींची</small><input type="file" accept="image/*" hidden onchange="kcapFile('${k}',this)"></label></div>
+      <button class="kq-x" onclick="this.closest('.kq-ov').remove()">रहने दें</button></div>`;
+    document.body.appendChild(o); };
+  window.kcapFile=function(k,inp){ const f=inp.files&&inp.files[0]; if(!f) return; close('kcOv'); const r=new FileReader(); r.onload=()=>kcapCrop(k,r.result); r.readAsDataURL(f); };
+  /* ---------- 2) live camera, frame ke saath ---------- */
+  let ST=null;
+  window.kcapLive=async function(k){ close('kcOv'); const C=CF[k]; const o=document.createElement('div'); o.id='kcFs'; o.className='kq-fs';
+    o.innerHTML=`<div class="kq-top"><button onclick="kcapStop()">✕</button><b>🎯 ${C.t}</b></div><div class="kq-cam" id="kcCam"><video id="kcV" playsinline muted autoplay></video><div class="kq-fr" id="kcFr"><i></i><i></i><i></i><i></i></div><div class="kq-hint">${C.h}</div></div>
+      <div class="kq-bar"><label><button onclick="this.nextElementSibling.click()">🖼️ गैलरी</button><input type="file" accept="image/*" hidden onchange="kcapStop();kcapFile('${k}',this)"></label><button class="sh" onclick="kcapShot('${k}')" aria-label="फ़ोटो खींचें"></button><button onclick="kcapFlip('${k}')">🔄</button></div>`;
+    document.body.appendChild(o); const cam=$('kcCam'), fr=$('kcFr'); const W=cam.clientWidth*.86, H=Math.min(W/C.r,cam.clientHeight*.72); fr.style.width=(H*C.r)+'px'; fr.style.height=H+'px';
+    try{ const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:(ST&&ST.fm)||'environment',width:{ideal:1920},height:{ideal:1080}},audio:false}); ST={st,fm:(ST&&ST.fm)||'environment'}; const v=$('kcV'); v.srcObject=st; await v.play().catch(()=>{}); }
+    catch(e){ kcapStop(); try{ toast('📷 कैमरा की इजाज़त नहीं मिली — गैलरी या फ़ोन कैमरा इस्तेमाल कीजिए'); }catch(_){} kcapOpen(k); } };
+  window.kcapStop=function(){ try{ ST&&ST.st&&ST.st.getTracks().forEach(t=>t.stop()); }catch(e){} close('kcFs'); };
+  window.kcapFlip=function(k){ const fm=ST&&ST.fm==='environment'?'user':'environment'; kcapStop(); ST={fm}; kcapLive(k); };
+  window.kcapShot=function(k){ const v=$('kcV'), cam=$('kcCam'), fr=$('kcFr'); if(!v||!v.videoWidth) return; const vw=v.videoWidth, vh=v.videoHeight, cw=cam.clientWidth, ch=cam.clientHeight;
+    const sc=Math.max(cw/vw,ch/vh), ox=(cw-vw*sc)/2, oy=(ch-vh*sc)/2; const cr=cam.getBoundingClientRect(), r=fr.getBoundingClientRect();
+    const pad=.06; let x=(r.left-cr.left-ox)/sc, y=(r.top-cr.top-oy)/sc, w=r.width/sc, h=r.height/sc; x-=w*pad; y-=h*pad; w*=1+2*pad; h*=1+2*pad;
+    x=Math.max(0,x); y=Math.max(0,y); w=Math.min(vw-x,w); h=Math.min(vh-y,h);
+    const c=document.createElement('canvas'); c.width=Math.round(w); c.height=Math.round(h); c.getContext('2d').drawImage(v,x,y,w,h,0,0,c.width,c.height);
+    try{ navigator.vibrate&&navigator.vibrate(20); }catch(e){} const u=c.toDataURL('image/jpeg',.9); kcapStop(); kcapCrop(k,u); };
+  /* ---------- 3) crop ---------- */
+  let CP=null;
+  window.kcapCrop=function(k,src){ close('kcFs'); const o=document.createElement('div'); o.id='kcFs'; o.className='kq-fs';
+    o.innerHTML=`<div class="kq-top"><button onclick="kcapCancel()">✕</button><b>✂️ कोने खींचकर काटें</b><button onclick="kcapRot()">↻</button></div><div class="kq-st" id="kcSt"><img id="kcI" alt=""><div class="kq-bx" id="kcB"><s></s><i class="tl" data-h="tl"></i><i class="tr" data-h="tr"></i><i class="bl" data-h="bl"></i><i class="br" data-h="br"></i></div></div>
+      <div class="kq-bar"><button onclick="kcapCancel();kcapOpen('${k}')">↺ दोबारा</button><button class="ok" onclick="kcapOk()">✓ ठीक है</button></div>`;
+    document.body.appendChild(o); CP={k,src}; load(src); bind(); };
+  function load(src){ const im=$('kcI'); im.onload=()=>{ const st=$('kcSt'); const W=st.clientWidth-28, H=st.clientHeight-28, nw=im.naturalWidth, nh=im.naturalHeight, sc=Math.min(W/nw,H/nh);
+      CP.sc=sc; CP.dw=nw*sc; CP.dh=nh*sc; CP.ox=(st.clientWidth-CP.dw)/2; CP.oy=(st.clientHeight-CP.dh)/2; Object.assign(im.style,{left:CP.ox+'px',top:CP.oy+'px',width:CP.dw+'px',height:CP.dh+'px'});
+      const m=.06; CP.b={x:CP.dw*m,y:CP.dh*m,w:CP.dw*(1-2*m),h:CP.dh*(1-2*m)}; drawB(); }; im.src=src; CP.src=src; }
+  function drawB(){ const b=CP.b, el=$('kcB'); if(!el) return; Object.assign(el.style,{left:(CP.ox+b.x)+'px',top:(CP.oy+b.y)+'px',width:b.w+'px',height:b.h+'px'}); }
+  function bind(){ const el=$('kcB'); let d=null;
+    el.addEventListener('pointerdown',e=>{ e.preventDefault(); el.setPointerCapture(e.pointerId); d={h:e.target.dataset.h||'m',x:e.clientX,y:e.clientY,b:Object.assign({},CP.b)}; });
+    el.addEventListener('pointermove',e=>{ if(!d) return; const dx=e.clientX-d.x, dy=e.clientY-d.y, o=d.b, mn=50; let {x,y,w,h}=o;
+      if(d.h==='m'){ x=Math.max(0,Math.min(CP.dw-w,o.x+dx)); y=Math.max(0,Math.min(CP.dh-h,o.y+dy)); }
+      else { if(d.h.includes('l')){ x=Math.max(0,Math.min(o.x+o.w-mn,o.x+dx)); w=o.x+o.w-x; } if(d.h.includes('r')){ w=Math.max(mn,Math.min(CP.dw-o.x,o.w+dx)); } if(d.h.includes('t')){ y=Math.max(0,Math.min(o.y+o.h-mn,o.y+dy)); h=o.y+o.h-y; } if(d.h.includes('b')){ h=Math.max(mn,Math.min(CP.dh-o.y,o.h+dy)); } }
+      CP.b={x,y,w,h}; drawB(); });
+    const up=()=>{ d=null; }; el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); }
+  window.kcapRot=function(){ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.naturalHeight; c.height=im.naturalWidth; const x=c.getContext('2d'); x.translate(c.width,0); x.rotate(Math.PI/2); x.drawImage(im,0,0); load(c.toDataURL('image/jpeg',.92)); }; im.src=CP.src; };
+  window.kcapCancel=function(){ close('kcFs'); CP=null; };
+  window.kcapOk=function(){ const im=$('kcI'), b=CP.b, sc=CP.sc; const x=b.x/sc, y=b.y/sc, w=b.w/sc, h=b.h/sc; const mx=1600, f=Math.min(1,mx/Math.max(w,h));
+    const c=document.createElement('canvas'); c.width=Math.round(w*f); c.height=Math.round(h*f); c.getContext('2d').drawImage(im,x,y,w,h,0,0,c.width,c.height); const u=c.toDataURL('image/jpeg',.88), k=CP.k;
+    kcapCancel(); try{ obAiSet(k,u); }catch(e){} check(k,u,c); };
+  /* ---------- 4) jaanch: andhera / dhundhla / zaroori cheez dikhi ya nahi ---------- */
+  function qual(c){ const s=200/Math.max(c.width,c.height), w=Math.max(8,Math.round(c.width*s)), h=Math.max(8,Math.round(c.height*s)); const t=document.createElement('canvas'); t.width=w; t.height=h; const x=t.getContext('2d'); x.drawImage(c,0,0,w,h);
+    const d=x.getImageData(0,0,w,h).data, g=new Float32Array(w*h); let sum=0; for(let i=0;i<w*h;i++){ g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2]; sum+=g[i]; }
+    let m=0, q=0, n=0; for(let yy=1;yy<h-1;yy++) for(let xx=1;xx<w-1;xx++){ const i=yy*w+xx; const l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w]; m+=l; q+=l*l; n++; } m/=n; return {br:sum/(w*h),sh:q/n-m*m}; }
+  async function check(k,u,c){ const Q=qual(c); const W=[];
+    if(Q.br<55) W.push('फ़ोटो अंधेरी है'); else if(Q.br>235) W.push('बहुत ज़्यादा चमक है'); if(Q.sh<35) W.push('फ़ोटो धुंधली है');
+    if(k==='shop'){ return obAiChk(k,W.length?{w:1,m:'⚠️ '+W.join(' · ')+' — दोबारा खींचें तो बेहतर'}:{m:'✓ फ़ोटो साफ़ है'}); }
+    let t=''; try{ if(typeof afOcr==='function') t=await Promise.race([afOcr(u,'eng','https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int'),new Promise((_,r)=>setTimeout(()=>r('t'),25000))]); }catch(e){ t=null; }
+    if(t==null) return obAiChk(k,W.length?{w:1,m:'⚠️ '+W.join(' · ')}:{m:'✓ फ़ोटो साफ़ है (अक्षर बाद में पढ़ेंगे)'});
+    const flat=t.replace(/(\d)[\s-]+(?=\d)/g,'$1'), L=t.replace(/[^A-Za-z]/g,'').length, ph=(flat.match(/[6-9]\d{9}/)||[])[0], pr=(t.match(/\b\d{2,5}\b/g)||[]).length, line=(t.split(/\n/).map(x=>x.trim()).find(x=>x.replace(/[^A-Za-z]/g,'').length>=4)||'').slice(0,28);
+    let r;
+    if(k==='card') r=ph?{m:`✓ मोबाइल नंबर दिखा: ${ph.slice(0,2)}••••${ph.slice(-2)}${line?' · '+E(line):''}`}:L>=10?{w:1,m:'⚠️ अक्षर पढ़े गए, पर मोबाइल नंबर नहीं दिखा — नंबर वाला हिस्सा साफ़ खींचें'}:{w:1,m:'⚠️ कार्ड पढ़ा नहीं गया — पास से, रोशनी में दोबारा खींचें'};
+    else if(k==='board') r=L>=4?{m:`✓ बोर्ड पर लिखा दिखा: “${E(line)}”`}:{w:1,m:'⚠️ बोर्ड पर नाम नहीं पढ़ा गया — सामने से पूरा बोर्ड खींचें'};
+    else r=pr>=3?{m:`✓ ${pr} दाम / नंबर दिखे`}:{w:1,m:'⚠️ दाम नहीं पढ़े गए — लिस्ट को ऊपर से सीधा खींचें'};
+    if(W.length){ r.w=1; r.m+=' · '+W.join(' · '); } obAiChk(k,r); }
+  /* photo dekhna */
+  window.kcapView=function(k,i){ const S=window.OB&&OB.ai; if(!S) return; const u=k==='shop'?S.shop[i]:S[k]; if(!u) return; close('kcFs'); const o=document.createElement('div'); o.id='kcFs'; o.className='kq-fs';
+    o.innerHTML=`<div class="kq-top"><button onclick="document.getElementById('kcFs').remove()">✕</button><b>${CF[k].t}</b></div><div class="kq-st" style="display:grid;place-items:center"><img src="${u}" style="position:static;max-width:94%;max-height:94%;border-radius:12px"></div>`; document.body.appendChild(o); };
+})();
+</script>
