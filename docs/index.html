@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=310;
+window.KO_V=311;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -32100,6 +32100,13 @@ h5.rn-ftt{padding:0;background:none}
 .kq-bx i{position:absolute;width:30px;height:30px;touch-action:none}.kq-bx i:after{content:'';position:absolute;inset:7px;border:4px solid #fff}
 .kq-bx i.tl{left:-15px;top:-15px}.kq-bx i.tl:after{border-right:0;border-bottom:0}.kq-bx i.tr{right:-15px;top:-15px}.kq-bx i.tr:after{border-left:0;border-bottom:0}
 .kq-bx i.bl{left:-15px;bottom:-15px}.kq-bx i.bl:after{border-right:0;border-top:0}.kq-bx i.br{right:-15px;bottom:-15px}.kq-bx i.br:after{border-left:0;border-top:0}
+
+/* ===== v311: AI wala form editable ===== */
+.rn-fl .aib{font-style:normal;margin-left:4px;border-radius:6px;padding:1px 6px;font:800 9px Poppins;background:#EDE9FE;color:#5B21B6}.rn-fl .aib.e{background:#FFEDD5;color:#C2410C}
+.rn-fl.ai input,.rn-fl.ai .rn-mb,.rn-fl.ai .rn-sel{background-color:#FAF8FF;border-color:#DDD6FE}
+.rn-fl.em input,.rn-fl.em .rn-mb,.rn-fl.em .rn-sel{background-color:#FFF8F1;border-color:#FDBA74}
+.rn-fl.er input,.rn-fl.er .rn-mb,.rn-fl.er .rn-sel{border-color:#e5383b!important;background-color:#FFF5F5!important}
+.rn-sel{width:100%;box-sizing:border-box;border:1.5px solid #EDE2CB;border-radius:12px;padding:11px 10px;font:600 14px Poppins,'Noto Sans Devanagari',system-ui;background:#fff;color:#1d1408;outline:0;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9a8a6a 50%),linear-gradient(135deg,#9a8a6a 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 </style>
 <script id="v303">
 (function(){
@@ -32363,19 +32370,38 @@ h5.rn-ftt{padding:0;background:none}
     }catch(e){ Rz=Rz||{}; }
     obAiApply(Rz||{}); };
   function obAiApply(Rz){ const S=OB.ai; let ty=SJT[Rz.ty]?Rz.ty:null, ci=-1;
-    if(Rz.cat) for(const t of (ty?[ty]:Object.keys(SJT))){ const i=SJT[t].c.findIndex(c=>c[1].toLowerCase()===String(Rz.cat).toLowerCase()); if(i>=0){ ty=t; ci=i; break; } }
-    OB.n=Rz.n||OB.n||''; OB.ow=Rz.ow||OB.ow||''; OB.ph=String(Rz.ph||OB.ph||'').replace(/\D/g,'').slice(-10); OB.em=Rz.em||OB.em||''; OB.ar=Rz.ad||OB.ar||'';
+    if(Rz.cat) for(const t of (ty?[ty]:Object.keys(SJT))){ const x=SJT[t].c.findIndex(c=>c[1].toLowerCase()===String(Rz.cat).toLowerCase()); if(x>=0){ ty=t; ci=x; break; } }
+    OB.n=(Rz.n||OB.n||'').trim(); OB.ow=(Rz.ow||OB.ow||'').trim(); OB.ph=String(Rz.ph||OB.ph||'').replace(/\D/g,'').slice(-10); OB.em=Rz.em||OB.em||''; OB.ar=(Rz.ad||OB.ar||'').trim();
     OB.role={manufacturer:'maker',wholesaler:'wholesaler',retailer:'retailer',distributor:'wholesaler'}[Rz.role]||''; OB.pics=[...(S.board?[S.board]:[]),...S.shop].slice(0,3);
-    const its=(Rz.items||[]).filter(x=>x&&x.n);
-    const ok=(v,l)=>`<div class="${v?'y':'n'}"><span>${l}</span><b>${v?E(v):'नहीं मिला — आप भर दीजिए'}</b></div>`;
-    const sum=`<div class="rn-ar">${ok(OB.n,'🏪 नाम')}${ok(OB.ow,'👤 मालिक')}${ok(OB.ph,'📱 मोबाइल')}${ok(OB.ar,'📍 पता')}${ok(ci>=0?SJT[ty].c[ci][0]+' '+SJT[ty].c[ci][1]+(Rz.subs&&Rz.subs.length?' · '+Rz.subs.join(', '):''):'','🗂️ category')}${ok(its.length?its.length+' items दाम के साथ':'','🧾 items')}</div>`;
-    const got=[OB.n,OB.ow,OB.ph,OB.ar,ci>=0].filter(Boolean).length;
-    if(ty&&ci>=0){ OB.ty=ty; OB.cat=ci; const c=CAT(); OB.subs=(Rz.subs||[]).filter(x=>c[2].includes(x)); if(!OB.subs.length&&c[2].length) OB.subs=[c[2][0]];
-      OB.it={}; OB.subs.forEach((x,si)=>{ let L=[]; try{ L=sjiFor(x); }catch(e){} OB.it[x]=L.map(y=>({e:y[0],n:y[1],p:y[2]?String(y[2]):'',on:!its.length,img:null})); if(si===0) its.slice().reverse().forEach(y=>OB.it[x].unshift({e:'🧾',n:String(y.n),p:y.p?String(y.p):'',on:true,img:null})); });
-      OB.st='air'; SAY.air='मैंने फॉर्म भर दिया है, एक बार देख लीजिए';
-      rani('s',stpAt('air')+`✨ <b>AI ने ${got}/5 चीज़ें भर दीं!</b> एक बार देख लीजिए 👇`+sum+`<div class="rn-ac"><button onclick="obManual()">✍️ खुद भरूँगा</button><button class="g" onclick="obAiOk()">✓ ठीक है — आगे देखें ›</button></div>`,SAY.air);
-    } else { OB.st=''; rani('s',`✨ <b>AI ने ${got} चीज़ें भर दीं</b>`+sum+`<br>बस <b>category</b> पक्की नहीं हुई — नीचे से चुन दीजिए, बाकी भरा हुआ मिलेगा 👇`,'बस कैटेगरी चुन दीजिए'); setTimeout(obAskTy,900); } }
-  window.obAiOk=function(){ if(OB.st!=='air') return; push('s','✓ ठीक है',true); draw(); card('it','AI ने items और दाम भर दिए हैं, देखकर आगे बढ़िए'); };
+    OB.aiItems=(Rz.items||[]).filter(x=>x&&x.n).map(x=>({n:String(x.n),p:x.p?String(x.p):''})); OB.aiPut=0; OB.it={};
+    OB.aiF={n:!!OB.n,ow:!!OB.ow,ph:!!OB.ph,ar:!!OB.ar,cat:ci>=0};
+    if(ci>=0){ OB.ty=ty; OB.cat=ci; const c=CAT(); OB.subs=(Rz.subs||[]).filter(x=>c[2].includes(x)); if(!OB.subs.length&&c[2].length) OB.subs=[c[2][0]]; } else { OB.ty=null; OB.cat=null; OB.subs=[]; }
+    aiIt(); OB.aiF.got=['n','ow','ph','ar','cat'].filter(k=>OB.aiF[k]).length;
+    card('air',`मैंने आपकी फ़ोटो से ${OB.aiF.got} चीज़ें भर दी हैं। एक बार जाँच लीजिए, कुछ ग़लत हो तो वहीं बदल दीजिए, फिर आगे बढ़िए`); }
+  function aiIt(){ OB.subs.forEach((x,si)=>{ if(OB.it[x]) return; let L=[]; try{ L=sjiFor(x); }catch(e){} const A=OB.aiItems||[];
+      OB.it[x]=L.map(y=>({e:y[0],n:y[1],p:y[2]?String(y[2]):'',on:!A.length,img:null})); if(!OB.aiPut&&A.length){ A.slice().reverse().forEach(y=>OB.it[x].unshift({e:'🧾',n:y.n,p:y.p,on:true,img:null})); OB.aiPut=1; } }); }
+  window.obAiCat=function(v){ if(!v){ OB.ty=null; OB.cat=null; OB.subs=[]; reC('air'); return; } const [t,i]=v.split('|'); OB.ty=t; OB.cat=+i; const c=CAT(); OB.subs=c[2].length?[c[2][0]]:[]; OB.it={}; OB.aiPut=0; aiIt(); reC('air'); };
+  window.obAiSub=function(j){ const c=CAT(), x=c[2][j]; const k=OB.subs.indexOf(x); if(k>=0){ if(OB.subs.length>1) OB.subs.splice(k,1); else { try{ toast('कम से कम एक रहना चाहिए'); }catch(e){} } } else OB.subs.push(x); aiIt(); reC('air'); };
+  function airCard(){ const F=OB.aiF||{}, lk=past('air'), c=OB.cat!=null&&OB.ty?CAT():null; const nI=(OB.aiItems||[]).length;
+    if(lk) return stpAt('air')+`<h5 class="rn-ftt">✓ जानकारी पक्की</h5><div class="rn-il"><span>🏪 ${E(OB.n)}</span>${OB.ow?`<span>👤 ${E(OB.ow)}</span>`:''}${OB.ph?`<span>📱 ${E(OB.ph.slice(0,2))}••••${E(OB.ph.slice(-2))}</span>`:''}${c?`<span>${c[0]} ${E(c[1])}</span>`:''}</div>`+edit('air');
+    const tg=(k)=>F[k]?'<i class="aib">✨ AI</i>':'<i class="aib e">खाली</i>';
+    return stpAt('air')+`<h5 class="rn-ftt">✨ AI ने ${F.got||0}/5 भरा — जाँचकर ठीक करें</h5>
+      <p class="rn-fs">मैंने आपकी फ़ोटो से भरा है ✏️ कुछ ग़लत हो तो <b>यहीं दबाकर बदलिए</b> — नारंगी वाले खाली हैं, भर दीजिए</p>
+      <label class="rn-fl ${F.n?'ai':'em'}"><span>🏪 दुकान / business का नाम * ${tg('n')}</span><input value="${E(OB.n)}" placeholder="जैसे: Riya Ladies Boutique" oninput="OB.n=this.value"></label>
+      <label class="rn-fl ${F.ow?'ai':'em'}"><span>👤 मालिक का नाम ${tg('ow')}</span><input value="${E(OB.ow)}" placeholder="पूरा नाम" autocomplete="name" oninput="OB.ow=this.value"></label>
+      <div class="rn-fl ${F.ph?'ai':'em'}"><span>📱 मोबाइल ${tg('ph')}</span><div class="rn-mb"><b>+91</b><input type="tel" value="${E(OB.ph)}" inputmode="numeric" maxlength="14" placeholder="10 अंक" autocomplete="tel-national" oninput="obPh(this)"></div></div>
+      <label class="rn-fl ${F.ar?'ai':'em'}"><span>📍 पता / एरिया ${tg('ar')}</span><input value="${E(OB.ar)}" placeholder="दुकान नं., मार्केट, एरिया" oninput="OB.ar=this.value"></label>
+      <div class="rn-fl ${F.cat?'ai':'em'}"><span>🗂️ Category * ${tg('cat')}</span><select class="rn-sel" onchange="obAiCat(this.value)"><option value="">— category चुनिए —</option>${Object.keys(SJT).map(t=>`<optgroup label="${E(SJT[t].e+' '+SJT[t].l)}">${SJT[t].c.map((x,i)=>`<option value="${t}|${i}" ${OB.ty===t&&OB.cat===i?'selected':''}>${x[0]} ${E(x[1])}</option>`).join('')}</optgroup>`).join('')}</select>
+        ${c&&c[2].length?`<div class="rn-tg" style="margin-top:7px">${c[2].map((x,j)=>`<button class="${OB.subs.includes(x)?'on':''}" onclick="obAiSub(${j})"><i></i>${E(x)}</button>`).join('')}</div>`:''}</div>
+      <p class="rn-fs">🧾 ${nI?`AI ने <b>${nI} items</b> दाम के साथ पढ़े`:'items नहीं पढ़े गए'} — अगले स्टेप में items, दाम और फ़ोटो बदल सकते हैं</p>
+      <div class="rn-ac"><button onclick="obManual()">✍️ खुद भरूँगा</button><button class="g" onclick="obAiOk()">✓ सब सही है — आगे ›</button></div>`; }
+  window.obAiOk=function(){ if(OB.st!=='air') return; const el=$('OB_air'); const bad=(sel,m)=>{ try{ toast('⚠️ '+m); }catch(_){} const f=el&&el.querySelectorAll('.rn-fl')[sel]; if(f){ f.classList.add('er'); const i=f.querySelector('input,select'); if(i) try{ i.focus(); }catch(e){} } };
+    OB.n=String(OB.n||'').trim(); OB.ow=String(OB.ow||'').trim(); OB.ar=String(OB.ar||'').trim();
+    if(OB.n.length<2) return bad(0,'दुकान का नाम लिखिए');
+    if(OB.ph&&!/^[6-9]\d{9}$/.test(OB.ph)) return bad(2,'मोबाइल 10 अंक का सही नहीं');
+    if(OB.ty==null||OB.cat==null) return bad(4,'category चुनिए');
+    if(CAT()[2].length&&!OB.subs.length) return bad(4,'कम से कम एक sub-category चुनिए');
+    OB.st='it'; reC('air'); push('s','✓ सब सही है',true); draw(); card('it','अब अपने items, दाम और फ़ोटो देख लीजिए'); };
   window.obTy=function(k,quiet){ if(OB.st!=='ty') return; OB.ty=k; if(!quiet){ push('s',`${SJT[k].e} ${E(SJT[k].l)}`,true); draw(); } const C=SJT[k].c;
     ask(`बढ़िया! अब <b>एक category</b> चुनिए 👇<br><small style="color:#9a8a6a">एक दुकान = एक category</small><div class="rn-cg">${C.map((c,i)=>`<button onclick="obCat(${i})"><i>${c[0]}</i>${E(c[1])}<small>${c[2].length?c[2].length+' options':'खुद लिखें'}</small></button>`).join('')}</div>`,'अब एक कैटेगरी चुनिए','cat'); };
   window.obCat=function(i,quiet){ if(OB.st!=='cat') return; OB.cat=i; OB.subs=[]; OB.extra=[]; const c=CAT(); if(!quiet){ push('s',`${c[0]} ${E(c[1])}`,true); draw(); }
@@ -32414,13 +32440,13 @@ h5.rn-ftt{padding:0;background:none}
       <div class="tn"><button onclick="obTplPrev(${i-1})">‹</button><div><b>${t[1]}</b><span>${TPL.map((x,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</span></div><button onclick="obTplPrev(${i+1})">›</button></div>
       <div class="b"><button onclick="this.closest('.rn-vd').remove()">✕ बंद</button><button class="g" onclick="OB.tpl='${t[0]}';this.closest('.rn-vd').remove();reCo()">✓ यही design चुनें</button></div></div>`; };
   window.reCo=()=>reC('own');
-  const ORD=['it','shop','own','ok','done'];
+  const ORD=['air','it','shop','own','ok','done'];
   const past=k=>ORD.indexOf(OB.st)>ORD.indexOf(k);
   const onItems=()=>{ const out=[]; OB.subs.forEach(s=>(OB.it[s]||[]).forEach(x=>{ if(x.on) out.push(x); })); return out; };
   const card=(k,sp)=>{ OB.st=k; SAY[k]=sp; ST.busy='s'; draw(); setTimeout(()=>{ ST.busy=0; ST.M.s.push({obk:k}); draw(); say(sp); setTimeout(()=>{ const el=$('OB_'+k); if(el) try{ el.scrollIntoView({block:'start',behavior:'smooth'}); }catch(e){} },120); },550); };
   const reC=k=>{ const el=$('OB_'+k); if(el) el.innerHTML=obCard(k); };
   const edit=k=>`<button class="rn-ed" onclick="obBack('${k}')">✏️ बदलें</button>`;
-  window.obCard=function(k){ if(k==='ai') return aiCard(); if(k==='aip') return aiProg(); const c=OB.cat!=null?CAT():['🏪','']; const lk=past(k);
+  window.obCard=function(k){ if(k==='ai') return aiCard(); if(k==='air') return airCard(); if(k==='aip') return aiProg(); const c=OB.cat!=null?CAT():['🏪','']; const lk=past(k);
     if(k==='it'){ const T=OB.ty==='prd'?'आपके products':'आपकी services'; const I=onItems();
       if(lk) return stpAt(k)+`<h5 class="rn-ftt">✓ ${T} · ${I.length}</h5><div class="rn-il">${I.slice(0,8).map(x=>`<span>${x.img?'🖼️':x.e} ${E(x.n)}${x.p?' · ₹'+(+x.p).toLocaleString('en-IN'):''}</span>`).join('')}${I.length>8?`<span>+${I.length-8}</span>`:''}</div>`+edit(k);
       return stpAt(k)+`<h5 class="rn-ftt">${c[0]} ${T} — दाम और फ़ोटो</h5><p class="rn-fs">जो बेचते/देते हैं उन्हें ✓ रखें · दाम बदलें · 📷 पर दबाकर अपनी फ़ोटो लगाएँ</p>`+
@@ -32491,7 +32517,7 @@ h5.rn-ftt{padding:0;background:none}
   window.obResume=function(){ const D=obDraft(); if(!D) return obRestart(); Object.assign(OB,D,{pics:[],ad:'',pan:''}); Object.keys(OB.it).forEach(k=>OB.it[k].forEach(x=>x.img=null)); const st=D.st;
     push('s','▶ वहीं से शुरू करें',true);
     if(/^(mode|ai|aiw)$/.test(st)&&!OB.ty){ OB.st=''; return obMode(); }
-    if(st==='air'){ return card('it','चलिए, वहीं से आगे बढ़ते हैं'); }
+    if(st==='air'){ OB.aiF=OB.aiF||{n:!!OB.n,ow:!!OB.ow,ph:!!OB.ph,ar:!!OB.ar,cat:OB.cat!=null}; return card('air','चलिए, वहीं से आगे बढ़ते हैं'); }
     if(st==='ty'||!OB.ty){ OB.st=''; return obAskTy(); }
     if(st==='cat'){ OB.st='ty'; return obTy(OB.ty,1); }
     if(st==='sub'){ ST.M.s=ST.M.s.filter(m=>!m.sv); ST.M.s.push({sv:1}); draw(); return; }
