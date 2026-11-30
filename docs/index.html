@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=313;
+window.KO_V=314;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -31750,7 +31750,7 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
     const r2=r.cloneNode(true); r2.classList.remove('kw-row'); r2.classList.add('lb-row'); r2.setAttribute('onclick','sdShClose();lbOpen()'); const s2=r2.querySelector('.ic'); if(s2) s2.innerHTML='<span style="font-size:19px">📋</span>'; const b2=r2.querySelector('b'); if(b2) b2.textContent='Lead Bazaar'; const m2=r2.querySelector('small'); if(m2) m2.textContent='Khuli requests — jagah khali, abhi lein'; base.parentElement.insertBefore(r2,base); }
   try{ const _m=window.sdShopMenu; window.sdShopMenu=sdShopMenu=function(){ const r=_m.apply(this,arguments); try{ addRow(); }catch(e){} return r; }; }catch(e){}
 
-  try{ const dk=new URLSearchParams(location.search).get('dk'); if(dk){ let n=0; const tm=setInterval(()=>{ n++; try{ const i=SHOPS.findIndex(x=>String(x[0]).toLowerCase()===dk.toLowerCase()); if(i>=0){ clearInterval(tm); window._ksfDeep=i; window._ksfSrc='qr'; try{ ksfOpen(i); }catch(e){ try{ openShop(i); }catch(_){} } } }catch(e){} if(n>40) clearInterval(tm); },500); } }catch(e){}
+  try{ const dk=new URLSearchParams(location.search).get('dk'); if(dk){ let n=0; const tm=setInterval(()=>{ n++; try{ const sl=window.koSlug||(v=>String(v).toLowerCase()); const i=SHOPS.findIndex(x=>String(x[0]).toLowerCase()===dk.toLowerCase()||sl(x[0])===sl(dk)); if(i>=0){ clearInterval(tm); window._ksfDeep=i; window._ksfSrc='qr'; try{ ksfOpen(i); }catch(e){ try{ openShop(i); }catch(_){} } } }catch(e){} if(n>40) clearInterval(tm); },500); } }catch(e){}
   /* =================== Quote Room: asli niyam se coin =================== */
   cfgLoad();
   try{ const _vv=window.qmVendorView; window.qmVendorView=function(){ _vv.apply(this,arguments); try{ const box=document.querySelector('.qm-cf:last-child>div'); if(!box||!CF) return; const t=(document.querySelector('.qm-hd b')||{}).textContent||''; const c=catFor(t), cfg=CF.cfg||{}; const J=document.querySelectorAll('.qm-t:not(.all):not(.wait)').length||1; const s=shares(+c.pool,cfg);
@@ -32494,6 +32494,7 @@ h5.rn-ftt{padding:0;background:none}
       return stpAt(k)+`<h5 class="rn-ftt">👤 मालिक की details</h5>
         <label class="rn-fl"><span>मालिक का पूरा नाम * <small>(Aadhaar जैसा)</small></span><input id="obOn" value="${E(OB.ow)}" placeholder="पूरा नाम" autocomplete="name" oninput="OB.ow=this.value"></label>
         <div class="rn-fl"><span>📱 मोबाइल नंबर * <small>(इसी पर OTP और orders)</small></span><div class="rn-mb"><b>+91</b><input id="obOp" type="tel" value="${E(OB.ph)}" inputmode="numeric" maxlength="14" placeholder="10 अंक" autocomplete="tel-national" onfocus="obHint('ph')" oninput="obPh(this)"></div></div>
+        <label class="rn-fl"><span>🔑 4 अंक का PIN बनाइए * <small>(Karo Dukaan ऐप में login के लिए)</small></span><input id="obPin" type="password" inputmode="numeric" maxlength="4" value="${E(OB.pin||'')}" placeholder="• • • •" autocomplete="new-password" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,4);OB.pin=this.value" style="letter-spacing:10px;font-weight:800"></label>
         <div class="rn-fl"><span>✉️ ईमेल आईडी <small>(बिल और रिपोर्ट के लिए)</small></span><div class="rn-mb"><input id="obOe" type="email" value="${E(OB.em)}" placeholder="aapka@gmail.com" autocomplete="email" inputmode="email" oninput="OB.em=this.value.trim()"></div></div>
         <div class="rn-fl"><span>📞 ग्राहक आपसे किस नंबर पर बात करें?</span><div class="rn-qc r"><button class="${OB.bsame?'on':''}" onclick="obSet('bsame',true)">✓ यही मोबाइल</button><button class="${OB.bsame?'':'on'}" onclick="obSet('bsame',false)">दूसरा business नंबर</button></div>
           ${OB.bsame?'':`<div class="rn-mb" style="margin-top:6px"><b>+91</b><input id="obOb" type="tel" value="${E(OB.bn)}" inputmode="numeric" maxlength="10" placeholder="business नंबर" oninput="this.value=this.value.replace(/\\D/g,'');OB.bn=this.value"></div>`}</div>
@@ -32535,6 +32536,7 @@ h5.rn-ftt{padding:0;background:none}
     const bad=(el,m)=>{ try{ toast('⚠️ '+m); }catch(_){} if(el){ el.focus(); const f=el.closest('.rn-fl'); if(f) f.classList.add('er'); } };
     if(OB.ow.length<2) return bad(n,'मालिक का नाम लिखिए');
     if(!/^[6-9]\d{9}$/.test(OB.ph)) return bad(p,'10 अंक का सही मोबाइल नंबर');
+    if(!/^\d{4}$/.test(OB.pin||'')) return bad($('obPin'),'4 अंक का PIN बनाइए');
     if(OB.em&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(OB.em)) return bad(e,'ईमेल सही नहीं लग रहा');
     if(!OB.bsame&&!/^[6-9]\d{9}$/.test(OB.bn)) return bad($('obOb'),'business नंबर 10 अंक का');
     if(OB.ad&&OB.ad.length!==12) return bad($('obOa'),'Aadhaar 12 अंक का होता है');
@@ -32559,10 +32561,16 @@ h5.rn-ftt{padding:0;background:none}
       <div class="rn-ac"><button onclick="obBack('own')">✏️ बदलें</button><button class="g" onclick="obDone()">🚀 दुकान LIVE करें</button></div></div>`,'सब तैयार है, एक बार देख लीजिए और दुकान बनाइए','ok'); }
   window.obDone=function(){ if(OB.st!=='ok') return; push('s','🚀 दुकान LIVE करें',true); draw(); OB.st='done';
     const ky=!!(OB.ad&&OB.pan); OB.ad=''; OB.pan=''; try{ localStorage.removeItem('ko_onb'); }catch(e){}
+    OB.live=0; OB.liveErr='';
+    const reg=()=>{ let c=['🛍️','Clothing']; try{ c=CAT(); }catch(e){} if(!window.koRpc) return Promise.reject(new Error('net'));
+      return koRpc('ko_shop_register',{p:{phone:OB.ph,pin:OB.pin,shop_name:OB.n,owner_name:OB.ow,cat:c[1],icon:c[0],wholesale:OB.role==='wholesaler',area:(OB.ar||'').split(',')[0],city:'Delhi',address:OB.ar}})
+        .then(sv=>{ OB.live=1; try{ window.koLiveAdd&&koLiveAdd([sv]); }catch(e){} return sv; }); };
+    const regP=reg().catch(e=>{ OB.liveErr=String(e&&e.message||e||'').replace(/^.*?:\s*/,'').slice(0,120)||'server से नहीं जुड़ पाए'; }).finally(()=>{ OB.pin=''; });
+    regP.then(()=>{ const el=$('OB_qr'); if(el) el.innerHTML=obCard('qr'); });
     setTimeout(()=>{ ST.M.s.push({obk:'qr'}); draw(); say('आपका QR स्टैंड और दुकान का लिंक तैयार है। प्रिंट करके दुकान पर लगाइए और व्हाट्सऐप पर भेजिए'); setTimeout(()=>{ const el=$('OB_qr'); if(el) try{ el.scrollIntoView({block:'start',behavior:'smooth'}); }catch(e){} },150); },1900);
     rani('s',`<div class="rn-ok"><div class="t">✓</div><b>🎉 ${E(OB.n)} — फ़ॉर्म जमा हो गया!</b></div>
       <div class="rn-tl"><div class="d"><i>✓</i><div><b>फ़ॉर्म जमा</b><small>100% भरा · अभी</small></div></div><div class="${ky?'d':'w'}"><i>${ky?'✓':'!'}</i><div><b>KYC — Aadhaar + PAN</b><small>${ky?'मिल गया, जाँच में':'बाकी है — दुकान खुलने से पहले ज़रूरी'}</small></div></div><div class="n"><i>⏳</i><div><b>टीम की जाँच</b><small>24 घंटे में · फ़ोन आ सकता है</small></div></div><div><i>🟢</i><div><b>दुकान LIVE</b><small>आस-पास के ग्राहकों को दिखेगी</small></div></div></div>
-      <small style="color:#9a8a6a">(demo — अभी server पर दुकान नहीं बनती)</small><div class="rn-ac"><button onclick="obForm()">📷 Photo / KYC जोड़ें</button><button class="g" onclick="obPanel()">🏪 मेरी दुकान</button></div><br>और items जोड़ने हों तो बस नाम बोलिए — जैसे <b>“Rent agreement 1500”</b>`,`बधाई हो, ${OB.n} की दुकान बन गई`); };
+      <small style="color:#9a8a6a">(items और फ़ोटो अभी फ़ोन में — जल्द server पर)</small><div class="rn-ac"><button onclick="obForm()">📷 Photo / KYC जोड़ें</button><button class="g" onclick="obPanel()">🏪 मेरी दुकान</button></div><br>और items जोड़ने हों तो बस नाम बोलिए — जैसे <b>“Rent agreement 1500”</b>`,`बधाई हो, ${OB.n} की दुकान बन गई`); };
   window.obForm=function(){ const c=CAT(); raniClose(); setTimeout(()=>{ try{ sjReset(); openSm('sellOv'); SJ.ty=OB.ty; SJ.sel={}; SJ.sel[sjKey(OB.ty,c[1])]=OB.subs.slice(); SJ.items=SJ.items||{}; OB.subs.forEach(x=>{ SJ.items[x]=(OB.it[x]||[]).filter(y=>y.on).map(y=>y.n); }); sjCatsR();
       const set=(re,v)=>{ const i=[...document.querySelectorAll('#sellOv input.sj-in')].find(e=>re.test(e.placeholder)); if(i&&v){ i.value=v; i.dispatchEvent(new Event('input',{bubbles:true})); } };
       set(/Shop \/ Business/,OB.n); set(/Owner/,OB.ow); set(/Mobile/,OB.ph); const a=$('sjArea'); if(a&&OB.ar) a.value=OB.ar; setTimeout(()=>{ try{ sjGo(1); window.sjxSync&&sjxSync(); }catch(e){} },350); }catch(e){ console.log(e); } },300); };
@@ -32769,17 +32777,21 @@ h5.rn-ftt{padding:0;background:none}
 </script>
 
 <script id="v313">
+window.koSlug=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0900-\u097f]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
 (function(){
   const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const X=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+  window.KO_APK={customer:'https://github.com/filtara9811/karo-online-app-Domo/releases/latest/download/karo-online.apk',dukaan:'https://github.com/filtara9811/karo-online-app-Domo/releases/download/dukaan-latest/karo-dukaan.apk',play:'',pkg:'com.filipra.karoonline'};
   const TC={classic:['#EE6A0D','#FFF3E2','#1d1408'],modern:['#4F46E5','#EEF2FF','#1e1b4b'],boutique:['#DB2777','#FDF2F8','#500724'],kirana:['#16A34A','#ECFDF5','#052e16'],dark:['#C9A227','#1d1408','#F5E9C9']};
   const base=()=>{ try{ return location.origin+location.pathname.replace(/index\.html$/,''); }catch(e){ return 'https://filtara9811.github.io/karo-online-app-Domo/'; } };
-  function info(){ const O=window.OB||{}; let c=['🏪','Dukaan']; try{ c=SJT[O.ty].c[O.cat]; }catch(e){} const link=base()+'?dk='+encodeURIComponent(O.n||'');
+  function info(){ const O=window.OB||{}; let c=['🏪','Dukaan']; try{ c=SJT[O.ty].c[O.cat]; }catch(e){} const link=base()+'?dk='+koSlug(O.n||'');
     return {n:O.n||'Aapki Dukaan',ic:c[0],cat:c[1],ar:(O.ar||'').split(',').slice(0,2).join(','),link,col:TC[O.tpl]||TC.classic,svc:O.ty==='svc'}; }
   function qrMark(t){ try{ const q=QRG.svg(t,{quiet:1}); return q; }catch(e){ return ''; } }
   /* poora standee ek SVG me — print, PNG, share sab isi se */
   function stSvg(){ const I=info(), C=I.col, dk=C[1]==='#1d1408'; const q=qrMark(I.link); const qd='data:image/svg+xml,'+encodeURIComponent(q.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'));
     const fg=dk?'#F5E9C9':'#1d1408', mut=dk?'#bfae86':'#6b5a3a'; const nm=I.n.length>22?I.n.slice(0,21)+'…':I.n;
+    const qm=q.match(/<svg([^>]*)>([\s\S]*)<\/svg>/i)||['','',''], vb=(qm[1].match(/viewBox="([^"]+)"/i)||[])[1]||(()=>{ const w=(qm[1].match(/width="([\d.]+)/)||[])[1]||'100', h=(qm[1].match(/height="([\d.]+)/)||[])[1]||w; return '0 0 '+w+' '+h; })();
+    const qin=`<svg x="135" y="275" width="330" height="330" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges">${qm[2]}</svg>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="900" viewBox="0 0 600 900">
       <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset="1" stop-color="${C[0]}" stop-opacity=".82"/></linearGradient></defs>
       <rect width="600" height="900" rx="36" fill="${C[1]}"/><rect width="600" height="250" rx="36" fill="url(#g)"/><rect y="200" width="600" height="50" fill="url(#g)"/>
@@ -32788,7 +32800,7 @@ h5.rn-ftt{padding:0;background:none}
       <text x="300" y="132" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-size="${nm.length>16?40:48}" font-weight="800" fill="#fff">${X(nm)}</text>
       <text x="300" y="178" text-anchor="middle" font-family="Poppins,'Noto Sans Devanagari',Arial,sans-serif" font-size="22" font-weight="600" fill="#fff" opacity=".92">${X(I.ic+' '+I.cat)}${I.ar?' · '+X(I.ar.slice(0,26)):''}</text>
       <rect x="110" y="250" width="380" height="380" rx="30" fill="#fff" stroke="${C[0]}" stroke-width="6"/>
-      <image x="135" y="275" width="330" height="330" href="${qd}" xlink:href="${qd}"/>
+      ${qin}
       <rect x="268" y="413" width="64" height="54" rx="12" fill="#fff"/><text x="300" y="451" text-anchor="middle" font-size="32">${X(I.ic)}</text>
       <text x="300" y="690" text-anchor="middle" font-family="'Noto Sans Devanagari',Poppins,Arial,sans-serif" font-size="38" font-weight="800" fill="${fg}">📱 स्कैन करें</text>
       <text x="300" y="736" text-anchor="middle" font-family="'Noto Sans Devanagari',Poppins,Arial,sans-serif" font-size="24" font-weight="600" fill="${mut}">${I.svc?'सर्विस बुक करें · रेट देखें · घर बैठे':'सामान देखें · ऑर्डर करें · घर बैठे'}</text>
@@ -32803,7 +32815,9 @@ h5.rn-ftt{padding:0;background:none}
       <div class="st-pv" onclick="stBig()"><img src="${svgUrl()}" alt="QR stand"><em>🔍 बड़ा देखें</em></div>
       <div class="st-ln"><span>🔗</span><code>${E(I.link.replace(/^https?:\/\//,''))}</code><button onclick="stCopy()">कॉपी</button></div>
       <div class="st-g"><button class="wa" onclick="stWa()"><i>🟢</i>WhatsApp पर भेजें</button><button onclick="stPrint()"><i>🖨️</i>प्रिंट करें</button><button onclick="stSave()"><i>⬇️</i>फ़ोटो सेव</button><button onclick="stShare()"><i>📤</i>शेयर</button></div>
-      <p class="st-tp">💡 A5 / A4 पर प्रिंट करें · लैमिनेट करवाकर काउंटर पर रखें · WhatsApp स्टेटस पर भी लगाएँ</p></div>`; };
+      <p class="st-tp">💡 A5 / A4 पर प्रिंट करें · लैमिनेट करवाकर काउंटर पर रखें · WhatsApp स्टेटस पर भी लगाएँ</p>
+      <div class="st-ap"><i>📲</i><div><b>दुकानदार ऐप — Karo Dukaan</b><small>ऑर्डर, items, दाम — सब फ़ोन से · लॉगिन: आपका मोबाइल + PIN</small></div><a href="${KO_APK.dukaan}" target="_blank" rel="noopener">⬇️ APK</a></div>
+      ${window.OB&&OB.live?`<p class="st-ok">✅ आपकी दुकान server पर LIVE है — यह लिंक किसी भी फ़ोन पर खुलेगा</p>`:window.OB&&OB.liveErr?`<p class="st-er">⚠️ ${E(OB.liveErr)}</p>`:''}</div>`; };
   window.stCopy=function(){ const l=info().link; try{ navigator.clipboard.writeText(l).then(()=>T('✓ लिंक कॉपी हो गया')).catch(()=>T(l)); }catch(e){ T(l); } };
   window.stWa=function(){ window.open('https://wa.me/?text='+encodeURIComponent(msg()),'_blank'); };
   window.stSave=async function(){ try{ const b=await png(); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=(info().n.replace(/[^\wऀ-ॿ]+/g,'-')||'dukaan')+'-QR.png'; document.body.appendChild(a); a.click(); a.remove(); T('⬇️ QR स्टैंड सेव हो गया'); }catch(e){ T('सेव नहीं हुआ — प्रिंट वाला बटन आज़माइए'); } };
@@ -32829,4 +32843,55 @@ h5.rn-ftt{padding:0;background:none}
 .st-bg{position:fixed;inset:0;z-index:2147483002;background:rgba(10,6,2,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
 .st-bg img{max-width:100%;max-height:78vh;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .st-bg div{display:flex;gap:10px}.st-bg button{border:0;border-radius:12px;padding:11px 18px;font:800 13px Poppins,'Noto Sans Devanagari';background:#F3EBDD}.st-bg button.g{background:#F5C451}
+</style>
+
+<script id="v314">
+(function(){
+  const qs=new URLSearchParams(location.search), dk=qs.get('dk')||qs.get('shop');
+  const inApp=()=>!!(window.KaroApp||window.KO_DK_APP||/; wv\)/.test(navigator.userAgent)&&window.KaroApp);
+  const android=/Android/i.test(navigator.userAgent);
+  window.koAppSheet=function(force){ if(inApp()&&!force) return; try{ if(!force&&sessionStorage.getItem('ko_appsh')) return; sessionStorage.setItem('ko_appsh','1'); }catch(e){}
+    const A=window.KO_APK||{}; const slug=String(dk||'').replace(/[^\wऀ-ॿ-]/g,'');
+    const intent=`intent://shop/${encodeURIComponent(slug)}#Intent;scheme=karoonline;package=${A.pkg||'com.filipra.karoonline'};S.browser_fallback_url=${encodeURIComponent(A.play||A.customer||location.href)};end`;
+    const o=document.createElement('div'); o.className='ko-as'; o.onclick=e=>{ if(e.target===o) o.remove(); };
+    o.innerHTML=`<div class="s"><div class="gr"></div><div class="h"><span>🛍️</span><div><b>Karo Online ऐप में खोलें</b><small>तेज़ · ऑर्डर ट्रैकिंग · दुकान से सीधी बात · ऑफ़र की सूचना</small></div></div>
+      ${android?`<a class="b p" href="${intent}">📱 ऐप में खोलें</a>`:''}
+      ${A.play?`<a class="b" href="${A.play}" target="_blank" rel="noopener">▶ Play Store से लें</a>`:''}
+      <a class="b" href="${A.customer}" rel="noopener">⬇️ ऐप डाउनलोड करें (APK)</a>
+      <button class="x" onclick="this.closest('.ko-as').remove()">अभी ब्राउज़र में ही देखें</button></div>`;
+    document.body.appendChild(o); requestAnimationFrame(()=>o.classList.add('on')); };
+  if(dk&&!inApp()) setTimeout(()=>koAppSheet(),3500);
+  /* Digital Dukaan patti: Edit ka chhota ✏️ */
+  setInterval(()=>{ const e=document.querySelector('#kddBar .ed'); if(!e) return; const on=e.classList.contains('on'); const h=on?'✓':'✏️'; if(e.textContent!==h){ e.textContent=h; e.title=on?'Done':'Edit'; } },400);
+})();
+</script>
+<style id="v314-css">
+.st-ap{display:flex;align-items:center;gap:9px;margin-top:10px;background:linear-gradient(135deg,#1d1408,#3a2a12);border-radius:14px;padding:10px}
+.st-ap i{font-style:normal;font-size:22px}.st-ap div{flex:1;min-width:0}.st-ap b{display:block;color:#F5C451;font:800 12.5px Poppins,'Noto Sans Devanagari'}.st-ap small{color:#d8c9a6;font:600 10px Poppins,'Noto Sans Devanagari'}
+.st-ap a{flex:none;text-decoration:none;background:#F5C451;color:#1d1408;border-radius:10px;padding:8px 10px;font:800 11.5px Poppins}
+.st-ok{margin:8px 0 0;background:#ECFDF3;color:#0B5E36;border-radius:10px;padding:7px 9px;font:700 11px Poppins,'Noto Sans Devanagari'}
+.st-er{margin:8px 0 0;background:#FEF3C7;color:#92400E;border-radius:10px;padding:7px 9px;font:700 11px Poppins,'Noto Sans Devanagari'}
+.ko-as{position:fixed;inset:0;z-index:2147483300;background:rgba(20,12,4,0);display:flex;align-items:flex-end;justify-content:center;transition:background .3s}
+.ko-as.on{background:rgba(20,12,4,.45)}
+.ko-as .s{width:100%;max-width:480px;background:#FFFCF7;border-radius:26px 26px 0 0;padding:12px 16px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.9,.3,1)}
+.ko-as.on .s{transform:none}.ko-as .gr{width:44px;height:5px;border-radius:5px;background:#E6DCC6;margin:0 auto 12px}
+.ko-as .h{display:flex;gap:12px;align-items:center;margin-bottom:12px}.ko-as .h span{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#F59E0B,#EE6A0D);display:grid;place-items:center;font-size:26px}
+.ko-as .h b{display:block;font:800 16px Poppins,'Noto Sans Devanagari'}.ko-as .h small{font:600 11.5px Poppins,'Noto Sans Devanagari';color:#8a7a5a}
+.ko-as .b{display:block;text-align:center;text-decoration:none;border:1.5px solid #EDE2CB;background:#fff;color:#1d1408;border-radius:14px;padding:13px;margin-bottom:8px;font:800 14px Poppins,'Noto Sans Devanagari'}
+.ko-as .b.p{background:linear-gradient(135deg,#F59E0B,#EE6A0D);border-color:#EE6A0D;color:#fff}
+.ko-as .x{display:block;width:100%;border:0;background:none;padding:8px;font:700 13px Poppins,'Noto Sans Devanagari';color:#8a7a5a}
+/* Digital Dukaan patti: chuna hua hissa sheesha (transparent), doosra coffee */
+#kddBar{background:transparent!important}
+#kddBar .w:before{content:'';position:absolute;top:0;bottom:0;left:calc(52% - 40px);right:0;background:linear-gradient(135deg,#4a3c26,#1f1a12);
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 56' preserveAspectRatio='none'><path d='M0 0 C26 0 18 56 46 56 L46 0 Z' fill='black'/></svg>") 0 0/41px 100% no-repeat,linear-gradient(#000,#000) 40px 0/100% 100% no-repeat;
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 56' preserveAspectRatio='none'><path d='M0 0 C26 0 18 56 46 56 L46 0 Z' fill='black'/></svg>") 0 0/41px 100% no-repeat,linear-gradient(#000,#000) 40px 0/100% 100% no-repeat}
+#kddBar .ind{background:rgba(255,252,244,.22)!important;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+#kddBar .ind:after{background:rgba(255,252,244,.22)!important;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 56' preserveAspectRatio='none'><path d='M0 0 C26 0 18 56 46 56 L0 56 Z' fill='black'/></svg>") 0 0/100% 100%;
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 56' preserveAspectRatio='none'><path d='M0 0 C26 0 18 56 46 56 L0 56 Z' fill='black'/></svg>") 0 0/100% 100%}
+#kddBar button.on{color:#1d1408!important;text-shadow:0 1px 6px rgba(255,255,255,.85)}
+#kddBar .ed{width:28px!important;height:28px!important;padding:0!important;justify-content:center;font-size:13px!important;margin-right:44px!important;border-radius:50%!important;background:rgba(29,20,8,.78)!important;box-shadow:0 2px 6px rgba(0,0,0,.2)!important}
+#kddBar .ed.on{background:#16A34A!important}
+body.kdd-on #shopOv{top:0!important}
+body.kdd-on #shopOv #shopBody,body.kdd-on #shopOv .ksf-top{scroll-padding-top:52px}
 </style>

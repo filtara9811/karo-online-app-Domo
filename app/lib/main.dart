@@ -167,9 +167,12 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
     if (u == null) return null;
     String? n;
     if (u.scheme == 'karoonline' && u.pathSegments.isNotEmpty) n = u.pathSegments.first;
+    if (n == null && u.queryParameters['dk'] != null) n = u.queryParameters['dk'];
     final m = RegExp(r'/s/(\d+)\.html').firstMatch(u.path);
     if (m != null) n = m.group(1);
-    if (n == null || int.tryParse(n) == null) return null;
+    if (n == null) return null;
+    // naam wala link: karoonline://shop/riya-ladies-boutique  ya  ?dk=riya-ladies-boutique
+    if (int.tryParse(n) == null) return '$kLiveUrl?dk=${Uri.encodeComponent(n)}';
     final ref = u.queryParameters['ref'];
     return '$kLiveUrl?shop=$n${ref != null ? '&ref=${Uri.encodeComponent(ref)}' : ''}';
   }
