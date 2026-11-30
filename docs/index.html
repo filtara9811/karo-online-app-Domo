@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=303;
+window.KO_V=304;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -31118,6 +31118,20 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
 .qg.c3 .qg-c{padding:12px 6px 8px}.qg.c3 .qg-c .av{width:50px;height:50px;font-size:25px}.qg.c3 .qg-c strong{font-size:15px}.qg.c3 .qg-c .bt{font-size:10.5px;padding:7px 2px}.qg.c3 .qg-c small{font-size:9.5px}
 .qg-w{border:1.5px dashed #E2D4B8;border-radius:20px;padding:24px 8px;text-align:center;font:700 11px Poppins,system-ui;color:#b3a68c}
 .qg-w i{display:block;width:44px;height:44px;margin:0 auto 8px;border-radius:50%;background:#F3EBDD;animation:qmPulse 1.4s infinite}
+
+/* ===== v304: bade profile tab (Happy Food jaisi patti) ===== */
+.qm-tb.big{padding:8px 8px 0;gap:2px}
+.qm-tb.big .qm-t{flex-direction:column;justify-content:flex-start;height:auto;min-width:88px;padding:10px 8px 9px;gap:5px;border-radius:20px 20px 0 0}
+.qm-tb.big .qm-t .a{width:60px;height:60px;font-size:31px;background:radial-gradient(circle at 30% 30%,#FFF8EC,#FFE2BD);box-shadow:0 0 0 3px #fff,0 5px 12px rgba(80,50,10,.14)}
+.qm-tb.big .qm-t.na .a{box-shadow:0 0 0 3px #F59E0B,0 5px 12px rgba(80,50,10,.14)}
+.qm-tb.big .qm-t.won .a,.qm-tb.big .qm-t:not(.na):not(.lost) .a{box-shadow:0 0 0 3px #16A34A,0 5px 12px rgba(80,50,10,.14)}
+.qm-tb.big .qm-t .a i{width:14px;height:14px;right:0;bottom:2px}
+.qm-tb.big .qm-t .nm{align-items:center;text-align:center;font-size:13px;line-height:1.15}
+.qm-tb.big .qm-t .nm small{font-size:11.5px;margin-top:2px}
+.qm-tb.big .qm-t:not(.on):not(:last-child):after{top:34px;height:44px}
+.qm-tb.big .qm-t .nw{top:6px;right:6px;transform:none}
+.qm-tb.big .qm-t u{position:absolute;top:6px;right:8px}
+.qm-tb.big .qm-t.on{box-shadow:0 -4px 14px rgba(80,50,10,.06)}
 </style>
 <script id="v295">
 (function(){
@@ -31166,10 +31180,10 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
     const call=w?'<button class="qx-call" onclick="qmCall()" title="Call — number khula">📞</button>':'';
     const x=r.radar&&r.radarOn?'<button class="x-sm" onclick="qmRadarX()" title="Cancel">✕</button>':r.inline?'<button onclick="qmInlineClose()" title="Chhota karein">⌃</button>':'<button onclick="qrmClose()">✕</button>';
     const ar=`<button class="ar${r.ar?' on':''}" onclick="qmAR()" title="Aaye message apne aap padhein">${r.ar?'🔊':'🔇'}</button>`;
-    if(r.inline) return `<div class="qm-hd sl"><div class="tt"><small>${sub}</small></div>${call}${ar}<button class="gv${r.grid?' on':''}" onclick="qmGrid()" title="Sab vendor ek saath (grid)">👁</button>${x}</div>`;
-    return `<div class="qm-hd"><span class="ic">${E(r.o[1])}</span><div class="tt"><b>${E(r.o[0])}</b><small>${sub}</small></div>${call}${ar}<button class="gv${r.grid?' on':''}" onclick="qmGrid()" title="Sab vendor ek saath (grid)">👁</button>${x}</div>`; }
+    if(r.inline) return `<div class="qm-hd sl"><div class="tt"><small>${sub}</small></div>${call}${ar}<button class="gv${r.small?' on':''}" onclick="qmGrid()" title="Chhote / bade tab">👁</button>${x}</div>`;
+    return `<div class="qm-hd"><span class="ic">${E(r.o[1])}</span><div class="tt"><b>${E(r.o[0])}</b><small>${sub}</small></div>${call}${ar}<button class="gv${r.small?' on':''}" onclick="qmGrid()" title="Chhote / bade tab">👁</button>${x}</div>`; }
   function tabs(r){ const J=joined(r); if(!J.length) return '';
-    return `<div class="qm-tb">${J.map(v=>{ const q=quoteOf(r,v.k); const cls=v.st==='lost'?'lost':v.st==='won'?'won':v.ap?'':'na'; const isOn=r.tab===v.k;
+    return `<div class="qm-tb${r.small?'':' big'}">${J.map(v=>{ const q=quoteOf(r,v.k); const cls=v.st==='lost'?'lost':v.st==='won'?'won':v.ap?'':'na'; const isOn=r.tab===v.k;
       const sub=v.st==='lost'?'band':v.st==='won'?'✓ order':(q?R(q.price):'…');
       const h=`<button class="qm-t ${cls}${isOn?' on':''}${v.isNew?' new':''}" onclick="qmTab(${v.k})"><span class="a">${v.e}${v.ap||v.st==='won'?'<i></i>':''}</span><span class="nm">${E(v.n.split(' ')[0])}<small>${sub}</small></span>${!v.ap&&v.st==='in'&&!isOn?'<em class="nw">NAYA</em>':v.un&&!isOn?`<u>${v.un}</u>`:''}<span class="fl"></span></button>`; v.isNew=0; return h; }).join('')}</div>`; }
   function qcard(r,v,q,best,fast){ const tag=best?'<span class="tag">💰 Sabse sasta</span>':fast?'<span class="tag fast">⚡ Sabse jaldi</span>':''; const won=r.won!=null;
@@ -31431,7 +31445,7 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
         const tg=v.st==='won'?'<span class="tg g">✓ ORDER</span>':v.st==='lost'?'<span class="tg d">BAND</span>':!v.ap?'<span class="tg">NAYA</span>':pr===minP?'<span class="tg g">💰 SASTA</span>':'';
         const bt=v.st==='lost'?'':v.ap||v.st==='won'?`<button class="bt ch" onclick="event.stopPropagation();qmGPick(${v.k})">💬 Chat</button>`:`<button class="bt" onclick="event.stopPropagation();r_ap(${v.k})">✓ Approve</button>`;
         return `<div class="qg-c ${cls}" style="animation-delay:${j*60}ms" onclick="qmGPick(${v.k})">${tg}<div class="av">${v.e}${v.st!=='lost'?'<i></i>':''}</div><b>${E(c===3?v.n.split(' ')[0]:v.n)}</b><small>⭐ ${v.r} · ${P.km.toFixed(1)} km</small><strong>${R(pr)}</strong><small>${E((q||v).eta||'')}</small>${bt}</div>`; }).join('')}${Array.from({length:wait}).map(()=>'<div class="qg-w"><i></i>aa raha…</div>').join('')}</div>`; }
-  window.qmGrid=function(){ CUR.grid=!CUR.grid; paint(); try{ koChime&&koChime('tick'); }catch(e){} };
+  window.qmGrid=function(){ CUR.grid=0; CUR.small=!CUR.small; paint(); try{ toast(CUR.small?'Chhote tab':'Bade profile tab'); }catch(e){} try{ koChime&&koChime('tick'); }catch(e){} };
   window.qmGcol=function(c){ CUR.gcol=c; paint(); };
   window.qmGPick=function(k){ const r=CUR; r.grid=0; r.tab=k; r.pane=0; r.V[k].un=0; paint(); };
   window.r_ap=function(k){ CUR.grid=0; qmApprove(k); };
@@ -31449,7 +31463,7 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
     d.innerHTML=`<div><h4>👁 Vendor ko kaisa dikhta hai</h4><p>Har vendor ko sirf <b>grahak aur apni chat</b> dikhti hai. Doosre vendor, unke rate, unke naam — kuch nahi.</p><p>🪙 <b>Coin ka hisaab:</b> har request ke <b>5 coin</b> fix — jitne vendor judein unme barabar bat jaate hain. Abhi ${N} vendor → <b>${sh} coin</b> har ek.</p><div class="qm-coin">${[1,2,3,4,5].map(n=>`<span class="${n===N?'on':''}">${n} vendor: ${+(5/n).toFixed(2)}</span>`).join('')}</div><div class="qm-vp">${ph(a,false)}${ph(b2,true)}</div><button class="x" onclick="this.closest('.qm-cf').remove()">Samajh gaya</button></div>`; bx.appendChild(d); };
   /* ---------- My Orders: vendor dabao → Quote Room; card par button ---------- */
   try{ window.odvTap=function(i,k){ qrmOpen(i,k); }; }catch(e){}
-  try{ const _vh=vendorsHTML; vendorsHTML=function(i){ const o=ORDERS[i]; if(!o||!o[5]) return _vh(i); const r=room(i); const J=joined(r); const W=r.won!=null?r.V[r.won]:null;
+  try{ const _vh=vendorsHTML; vendorsHTML=function(i){ const o=ORDERS[i]; if(o&&o.kind==='shop') return ''; if(!o||!o[5]) return _vh(i); const r=room(i); const J=joined(r); const W=r.won!=null?r.V[r.won]:null;
       const qs=r.V.filter(v=>v.st==='in').map(v=>quoteOf(r,v.k)).filter(Boolean); const lab=r.radar&&r.radarOn&&!W?'📡 '+J.length+'/5':W?'✓ '+E(W.n.split(' ')[0]):qs.length?R(Math.min(...qs.map(q=>q.price)))+' se':J.length+'/5';
       return `<div class="od-vw qv" data-oi="${i}"><div class="qv-r"><div class="qv-s">${r.V.map(v=>`<button class="qv-v ${v.st}" onclick="event.stopPropagation();qmInline(${i},${v.k})"><span class="a" style="${v.ap&&v.st==='in'?'box-shadow:0 0 0 2px #16A34A':''}">${v.e}${v.st==='in'||v.st==='won'?'<i></i>':''}${v.un?`<u>${v.un}</u>`:''}</span><b>${E(v.n.split(' ')[0])}</b><s>${v.st==='wait'?'…':v.st==='lost'?'band':v.st==='won'?'✓ chuna':(quoteOf(r,v.k)?R(quoteOf(r,v.k).price):'')}</s></button>`).join('')}</div><button class="qv-go" onclick="event.stopPropagation();qrmOpen(${i})">📣 <em>${lab}</em> ›</button></div></div>`; }; }catch(e){}
   setInterval(()=>{ const o=$('qrmOv'); if(o&&o.classList.contains('on')&&CUR&&CUR.tab==='all') paint(); },30000);
@@ -31817,13 +31831,46 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
 .rn-mic{background:linear-gradient(135deg,#F7A531,#EE6A0D);color:#fff;box-shadow:0 6px 16px rgba(238,106,13,.35)}
 .rn-mic.on{animation:rnPulse 1s infinite}@keyframes rnPulse{50%{box-shadow:0 0 0 10px rgba(238,106,13,.18)}}
 .rn-snd{background:#1d1408;color:#F5C451}
+
+/* ===== v304: Rani — dibbe (left-right) + basket ===== */
+.rn-lh{display:flex;align-items:center;gap:10px}
+.rn-lh .d{width:38px;height:38px;border-radius:50%;flex:none;position:relative;background:radial-gradient(circle,#FFF4E2 40%,#FBE3C0);box-shadow:inset 0 0 0 1.5px #F0D7AE;overflow:hidden}
+.rn-lh .d:before{content:'';position:absolute;inset:0;background:conic-gradient(rgba(238,106,13,0) 270deg,rgba(238,106,13,.55));animation:rnSpin 1.6s linear infinite}
+.rn-lh .d.ok{background:#16A34A;box-shadow:none}.rn-lh .d.ok:before{display:none}.rn-lh .d.ok:after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900}
+.rn-lh div{flex:1;min-width:0}.rn-lh b{font:800 13px Poppins,'Noto Sans Devanagari',system-ui}.rn-lh small{display:block;font:600 11px Poppins,'Noto Sans Devanagari',system-ui;color:#8a7a5a}
+.rn-vt{display:flex;gap:2px;background:#F3EBDD;border-radius:10px;padding:2px;flex:none}.rn-vt button{border:0;background:none;border-radius:8px;padding:5px 8px;font:800 11px Poppins;color:#8a7a5a}.rn-vt button.on{background:#fff;color:#1d1408;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.rn-hs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -10px 0;padding:2px 10px 0;scroll-snap-type:x proximity}.rn-hs::-webkit-scrollbar{display:none}
+.rn-hb{position:relative;flex:0 0 118px;scroll-snap-align:start;background:#fff;border:1.5px solid #F0E6D2;border-radius:18px;padding:12px 8px 10px;text-align:center;cursor:pointer;animation:rnIn .4s ease both;transition:border-color .2s,background .2s}
+.rn-hb .av{width:54px;height:54px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 30% 30%,#FFF8EC,#FFE2BD);display:grid;place-items:center;font-size:27px;box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #F5C77E}
+.rn-hb b{display:block;font:800 12.5px Poppins,system-ui;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rn-hb small{display:block;font:600 10px Poppins,'Noto Sans Devanagari',system-ui;color:#8a7a5a;margin-top:1px}
+.rn-hb strong{display:block;font:900 16px Poppins,system-ui;margin-top:4px}
+.rn-hb .tg{position:absolute;top:6px;left:6px;font:900 8px Poppins,system-ui;border-radius:99px;padding:2px 6px;background:#16A34A;color:#fff}.rn-hb .tg.o{background:#EE6A0D}.rn-hb .tg.b{background:#2563EB}
+.rn-hb.on{background:#FFF8EE;border-color:#EE6A0D;border-bottom-color:transparent;border-radius:18px 18px 0 0;padding-bottom:18px;margin-bottom:-2px;z-index:2}
+.rn-hb.on .av{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #EE6A0D}
+.rn-hb.wt{border-style:dashed;color:#b3a68c;font:700 11px Poppins,'Noto Sans Devanagari';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:default}.rn-hb.wt i{width:46px;height:46px;border-radius:50%;background:#F3EBDD;animation:rnPulse 1.3s infinite}
+.rn-dt{background:#FFF8EE;border:1.5px solid #EE6A0D;border-radius:0 18px 18px 18px;padding:12px;animation:rnIn .3s ease both}
+.rn-dt.r0{border-top-left-radius:0}
+.rn-dt h5{margin:0;font:900 15px Poppins,system-ui}.rn-dt .s{font:600 11px Poppins,'Noto Sans Devanagari',system-ui;color:#8a7a5a;margin-top:2px}
+.rn-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.rn-kp div{background:#fff;border:1px solid #F0E6D2;border-radius:12px;padding:7px 4px;text-align:center}.rn-kp b{display:block;font:900 14px Poppins}.rn-kp small{font:700 9.5px Poppins,'Noto Sans Devanagari';color:#8a7a5a}
+.rn-inc{display:flex;flex-wrap:wrap;gap:5px}.rn-inc span{font:700 10.5px Poppins,'Noto Sans Devanagari';background:#E8F7EF;color:#0B5F3A;border-radius:99px;padding:3px 8px}
+.rn-lst .rn-v{margin-bottom:7px}
+.rn-it{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #EFE3CB;font:600 12.5px Poppins,'Noto Sans Devanagari',system-ui}.rn-it:last-child{border-bottom:0}
+.rn-it .ic{width:30px;height:30px;border-radius:9px;background:#FBF6EC;display:grid;place-items:center;font-size:16px;flex:none}
+.rn-it .n{flex:1;min-width:0}.rn-it .n small{display:block;font-size:10px;color:#8a7a5a}
+.rn-it .p{font:800 13px Poppins}.rn-it .p.ch{color:#0B7A4B}.rn-it .p.na{color:#b3a68c;font-weight:700;font-size:11px}
+.rn-q{display:flex;align-items:center;gap:4px}.rn-q button{width:26px;height:26px;border-radius:8px;border:1.5px solid #EDE2CB;background:#fff;font:900 14px Poppins;color:#3b2f1c;padding:0}.rn-q b{min-width:42px;text-align:center;font:800 12px Poppins}
+.rn-x{border:0;background:none;color:#B91C1C;font-size:13px;padding:2px 4px}
+.rn-bk{background:#fff;border:1.5px solid #F0E6D2;border-radius:18px;padding:10px 12px}
+.rn-bk h5{margin:0 0 4px;font:900 14px Poppins,'Noto Sans Devanagari'}
+.rn-tot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1.5px solid #EFE3CB;font:800 13px Poppins,'Noto Sans Devanagari'}.rn-tot b{font:900 17px Poppins}
 </style>
 <script id="v303">
 (function(){
   const $=id=>document.getElementById(id);
   const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const H=s=>{ let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
-  const ST={tab:'k',M:{o:[],k:[]},voice:true,init:{},busy:0,last:null};
+  const ST={tab:'k',M:{o:[],k:[]},voice:true,init:{},busy:0,last:null,L:{},bk:null,ask:0,vm:'box'};
   try{ ST.voice=localStorage.getItem('ko_rani_v')!=='0'; }catch(e){}
   const NAME=()=>{ try{ return (window.PCD&&PCD.name)||'Ashu'; }catch(e){ return 'Ashu'; } };
   const say=t=>{ if(!ST.voice) return; const sh=document.querySelector('.rn'); if(sh){ sh.classList.add('talk'); setTimeout(()=>sh.classList.remove('talk'),Math.min(6000,800+t.length*70)); } try{ koSay(t); }catch(e){} };
@@ -31839,8 +31886,8 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
       el.addEventListener('touchmove',e=>{ if(y0==null) return; dy=Math.max(0,e.touches[0].clientY-y0); sh.style.transform=`translateY(${dy}px)`; },{passive:true});
       el.addEventListener('touchend',()=>{ sh.style.transition=''; sh.style.transform=''; if(dy>110) raniClose(); y0=null; }); });
     return o; }
-  const CH={o:['Mera order kahan hai?','Silai kab tak aayegi?','Order cancel karna hai','Vendor se baat karni hai'],k:['Plumber chahiye','AC repair','Electrician chahiye','Silai karwani hai','Sabse sasta wala','Sabse paas wala']};
-  function draw(){ const b=$('rnB'); if(!b) return; b.innerHTML=ST.M[ST.tab].map(m=>m.html).join('')+(ST.busy===ST.tab?'<div class="rn-m"><span class="rn-ty"><i></i><i></i><i></i></span></div>':''); b.scrollTop=b.scrollHeight;
+  const CH={o:['Mera order kahan hai?','Silai kab tak aayegi?','Order cancel karna hai','Vendor se baat karni hai','Dobara wahi mangao'],k:['5 kilo aata, 1 litre tel, 2 kilo cheeni','Plumber chahiye','AC repair','Sabse sasta wala','Sabse achhi rating','Sabse paas wala','Silai karwani hai','Doodh aur bread']};
+  function draw(){ const b=$('rnB'); if(!b) return; b.innerHTML=ST.M[ST.tab].map(m=>m.list?`<div class="rn-m w" id="M_${m.list}">${listHTML(m.list)}</div>`:m.bk?`<div class="rn-m w" id="B_${m.bk}">${bkHTML()}</div>`:m.html).join('')+(ST.busy===ST.tab?'<div class="rn-m"><span class="rn-ty"><i></i><i></i><i></i></span></div>':''); b.scrollTop=b.scrollHeight;
     document.querySelectorAll('.rn-t').forEach(t=>t.classList.toggle('on',t.dataset.t===ST.tab));
     $('rnC').innerHTML=CH[ST.tab].map(c=>`<button onclick="raniSend(this.textContent)">${E(c)}</button>`).join(''); $('rnV').textContent=ST.voice?'🔊':'🔇'; $('rnV').classList.toggle('on',ST.voice);
     $('rnI').placeholder=ST.tab==='o'?'Apne order ke baare me poochhein…':'Kya chahiye? jaise "plumber chahiye"'; }
@@ -31858,7 +31905,7 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
   function cur(o){ const st=o[6]||[]; return o[5]?Math.max(0,Math.min(st.length-2,1+(H(o[0])%Math.max(1,st.length-2)))):st.length-1; }
   function oc(i){ const o=ORDERS[i], st=o[6]||[], c=cur(o); return `<div class="rn-oc"><div class="r1"><span class="ic">${o[1]}</span><div><b>${E(o[0])}</b><small>${E(o[2])} · ${E(o[3])} · ${E(o[4])}</small></div></div><div class="rn-st">${st.map((x,j)=>`<i class="${j<c?'on':j===c?'cur':''}"></i>`).join('')}</div><p>${st[c]?E(st[c][0]+' '+st[c][3]):''}</p><div class="rn-ac"><button onclick="raniTrack(${i})">📍 Track</button><button class="g" onclick="raniChat(${i})">💬 Vendor se baat</button></div></div>`; }
   window.raniTrack=i=>{ raniClose(); setTimeout(()=>{ try{ openTrack(i); }catch(e){} },260); };
-  window.raniChat=i=>{ raniClose(); setTimeout(()=>{ try{ if(ORDERS[i][5]) qrmOpen(i); else openTrack(i); }catch(e){} },260); };
+  window.raniChat=i=>{ raniClose(); setTimeout(()=>{ try{ if(ORDERS[i][5]&&ORDERS[i].kind!=='shop') qrmOpen(i); else openTrack(i); }catch(e){} },260); };
   function onOrder(t){ const L=live(); const low=t.toLowerCase();
     if(/cancel|radd|nahi chahiye/.test(low)) return rani('o',`Order cancel करना है? <b>My Orders</b> में order के ⋮ पर <b>Cancel</b> दबाइए — बात शुरू होने से पहले cancel करने पर किसी का पैसा नहीं कटता।<div class="rn-ac"><button class="g" onclick="raniClose();setTimeout(openOrders,260)">📦 My Orders खोलें</button></div>`,'ऑर्डर कैंसिल करने के लिए माई ऑर्डर्स खोलिए');
     if(!L.length) return rani('o','अभी कोई order नहीं चल रहा 🙂','अभी कोई ऑर्डर नहीं चल रहा');
@@ -31867,6 +31914,10 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
     rani('o',`<b>${E(o[0])}</b> — ${E(st[c]?st[c][3]:'चल रहा है')} ✅${nx?`<br>अगला: ${E(nx[0]+' '+nx[1])} · लगभग <b>${1+H(o[0])%3} दिन</b>`:''}`+oc(i),`${o[0]}, ${st[c]?st[c][3]:''}`); }
   /* ---------- kuch chahiye: dhoondho, vendor lao, chuno ---------- */
   function onFind(t){ const low=t.toLowerCase();
+    if(ST.ask&&/^(haan|ha|han|yes|ok|theek|bhej|bhejo|haan ji|हाँ|हां|भेज)/i.test(low.trim())) return bkSend();
+    if(ST.ask&&/^(nahi|na|no|ruko|नहीं)/i.test(low.trim())){ ST.ask=0; return rani('k','ठीक है 🙂 basket में कुछ और जोड़ना हो तो बोलिए।','ठीक है'); }
+    if(ST.last&&/rating|achha|achhi|best|अच्छ/.test(low)){ const v=ST.last.V.slice().sort((a,b)=>b.r-a.r)[0]; return pickMsg(v,'⭐ सबसे अच्छी rating'); }
+    const its=parseItems(t); if(its.length) return bkAdd(its);
     if(ST.last&&/sasta|kam|cheap|सस्त/.test(low)){ const v=ST.last.V.slice().sort((a,b)=>a.p-b.p)[0]; return pickMsg(v,'💰 सबसे सस्ता'); }
     if(ST.last&&/paas|nazdeek|near|पास/.test(low)){ const v=ST.last.V.slice().sort((a,b)=>a.km-b.km)[0]; return pickMsg(v,'📍 सबसे पास'); }
     let R=[]; try{ R=koSmartSearch(t)||[]; }catch(e){}
@@ -31875,17 +31926,70 @@ body.k93-say .k93f i{animation:none;opacity:0}body.k93-say .k93f i.wv{opacity:1;
     if(sp) return rani('k',`ये मिला 👇`+`<div class="rn-vs">${R.filter(x=>x.k!=='svc').slice(0,4).map(x=>`<div class="rn-v"><span class="av">${x.img?`<img src="${E(x.img)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:E(x.ic||'🛍️')}</span><div><b>${E(x.n)}</b><small>${E(x.d||'')}</small></div><button onclick="raniShop(${x.i||0})">खोलें</button></div>`).join('')}</div>`,'ये मिला, देखिए');
     rani('k','माफ़ कीजिए, समझ नहीं आया 🙏 ऐसे बोलिए: <b>“प्लम्बर चाहिए”</b>, <b>“AC repair”</b>, <b>“सिलाई”</b>, <b>“केक”</b>…','माफ़ कीजिए, समझ नहीं आया, ऐसे बोलिए, प्लम्बर चाहिए'); }
   window.raniShop=i=>{ raniClose(); setTimeout(()=>{ try{ ksfOpen(i); }catch(e){ try{ openShop(i); }catch(_){} } },260); };
-  function findVendors(svc,ic){ const P=(typeof FV_POOL!=='undefined'?FV_POOL:[]).slice(); const sh=H(svc); P.sort((a,b)=>((H(a.n+svc))%97)-((H(b.n+svc))%97));
+  /* ---------- vendor: dibbe me ek-ek karke ---------- */
+  const PRF=v=>{ const P=(typeof FV_POOL!=='undefined'?FV_POOL:[]).find(x=>x.n===v.n)||{}; const h=H(v.n); const rv=P.rv||(40+h%220); return {rv,happy:Math.round(rv*1.85),exp:2+h%9,jobs:rv*4+h%50,inc:[['सामान के साथ','1 साल गारंटी'],['घर पर','फ़्री check-up'],['30 दिन गारंटी'],['Pick & drop फ़्री','बिल के साथ'],['Express','फ़ोटो update']][H(v.n+'i')%5]}; };
+  function findVendors(svc,ic){ const P=(typeof FV_POOL!=='undefined'?FV_POOL:[]).slice(); P.sort((a,b)=>((H(a.n+svc))%97)-((H(b.n+svc))%97));
     const V=P.slice(0,5).map((p,k)=>({k,n:p.n,e:p.e,r:p.r,km:p.km!=null?p.km+.1+(H(p.n)%9)/10:.5+k*.3,p:(window.qmMkPrice?qmMkPrice(svc,p.n):300+k*40),eta:['आज शाम','1 घंटे में','कल सुबह','आज 2 घंटे में','कल शाम'][H(p.n+svc)%5]}));
-    const id='rv'+Date.now(); ST.last={svc,ic,V,id,shown:0};
-    rani('k',`<div class="rn-rd"><span class="d"></span><div><b>${E(ic)} ${E(svc)} ढूँढ रही हूँ…</b><small id="${id}t">आस-पास request भेज दी · 0/5 मिले</small></div></div><div class="rn-vs" id="${id}"></div>`,`${svc} के लिए आस-पास रिक्वेस्ट भेज दी है, एक मिनट`,500);
-    V.forEach((v,j)=>setTimeout(()=>{ const box=$(id); ST.last.shown=j+1; const html=vcard(v); if(box){ box.insertAdjacentHTML('beforeend',html); const tt=$(id+'t'); if(tt) tt.textContent=`${j+1}/5 मिले`+(j===4?' ✓':''); const b=$('rnB'); if(b) b.scrollTop=b.scrollHeight; }
-      const m=ST.M.k[ST.M.k.length-1]; if(m) m.html=m.html.replace(`<div class="rn-vs" id="${id}">`,`<div class="rn-vs" id="${id}">${html}`).replace(/(\d)\/5 मिले/,`${j+1}/5 मिले`);
-      try{ koChime&&koChime('note'); }catch(e){}
+    const id='L'+Date.now(); ST.L[id]={t:'v',svc,ic,all:V,V:[],sel:0,done:0}; ST.last=ST.L[id];
+    ST.busy='k'; draw(); setTimeout(()=>{ ST.busy=0; ST.M.k.push({list:id}); draw(); say(`${svc} के लिए आस-पास रिक्वेस्ट भेज दी है, एक-एक करके आ रहे हैं`); },500);
+    V.forEach((v,j)=>setTimeout(()=>{ const L=ST.L[id]; L.V.push(v); if(L.V.length===1) L.sel=0; if(j===4) L.done=1; reL(id); try{ koChime&&koChime('note'); }catch(e){}
       if(j===4){ const c=V.slice().sort((a,b)=>a.p-b.p)[0], n=V.slice().sort((a,b)=>a.km-b.km)[0];
-        rani('k',`🙌 <b>5 ${E(svc)} मिल गए!</b><br>💰 सबसे सस्ता: <b>${E(c.n)}</b> (₹${c.p}) · 📍 सबसे पास: <b>${E(n.n)}</b> (${n.km.toFixed(1)} km)<br>किसे चुनना चाहेंगे? ऊपर <b>“चुनें”</b> दबाइए या बोलिए।`,`पाँच ${svc} मिल गए। सबसे सस्ता ${c.n}, सबसे पास ${n.n}। किसे चुनना चाहेंगे?`,500); } },1300+j*900)); }
-  function vcard(v){ return `<div class="rn-v" id="rvc${v.k}"><span class="av">${v.e}</span><div><b>${E(v.n)}</b><small>⭐ ${v.r} · ${v.km.toFixed(1)} km · ${E(v.eta)}</small></div><strong>₹${v.p}</strong><button onclick="raniPick(${v.k})">चुनें</button></div>`; }
+        rani('k',`🙌 <b>5 ${E(svc)} मिल गए!</b> 💰 सबसे सस्ता <b>${E(c.n)}</b> (₹${c.p}) · 📍 सबसे पास <b>${E(n.n)}</b>.<br>ऊपर डिब्बे <b>बाएँ-दाएँ खिसकाकर</b> देखें, जिस पर दबाएँ उसकी पूरी जानकारी नीचे खुलेगी।`,`पाँच ${svc} मिल गए। सबसे सस्ता ${c.n}। किसे चुनना चाहेंगे?`,500); } },1300+j*1000)); }
+  function reL(id){ const el=$('M_'+id); if(el){ const hs=el.querySelector('.rn-hs'), sl=hs?hs.scrollLeft:0; el.innerHTML=listHTML(id); const h2=el.querySelector('.rn-hs'); if(h2) h2.scrollLeft=sl; const b=$('rnB'); if(b&&b.scrollHeight-b.scrollTop-b.clientHeight<260) b.scrollTop=b.scrollHeight; } }
+  window.raniSel=function(id,k){ const L=ST.L[id]; if(!L) return; L.sel=k; reL(id); try{ koChime&&koChime('tick'); }catch(e){} };
+  window.raniVM=function(id,m){ ST.vm=m; reL(id); };
+  function listHTML(id){ const L=ST.L[id]; if(!L) return ''; return L.t==='s'?shopListHTML(id,L):vendListHTML(id,L); }
+  function vendListHTML(id,L){ const V=L.V, n=V.length, box=ST.vm==='box'; const c=n?V.slice().sort((a,b)=>a.p-b.p)[0]:null, r=n?V.slice().sort((a,b)=>b.r-a.r)[0]:null;
+    const head=`<div class="rn-lh"><span class="d${L.done?' ok':''}"></span><div><b>${E(L.ic)} ${E(L.svc)} ${L.done?'— 5 मिले':'ढूँढ रही हूँ…'}</b><small>${L.done?'खिसकाकर देखें · दबाएँ = पूरी जानकारी':`आस-पास request भेज दी · ${n}/5 मिले`}</small></div><span class="rn-vt"><button class="${box?'on':''}" onclick="raniVM('${id}','box')">▦</button><button class="${box?'':'on'}" onclick="raniVM('${id}','list')">☰</button></span></div>`;
+    const tag=v=>v===c?'<span class="tg">💰 सस्ता</span>':v===r?'<span class="tg b">⭐ टॉप</span>':'';
+    if(!box) return head+`<div class="rn-lst" style="margin-top:10px">${V.map(v=>`<div class="rn-v"><span class="av">${v.e}</span><div><b>${E(v.n)}</b><small>⭐ ${v.r} · ${v.km.toFixed(1)} km · ${E(v.eta)}</small></div><strong>₹${v.p}</strong><button onclick="raniPick(${v.k})">चुनें</button></div>`).join('')}</div>`;
+    const sel=V[L.sel]; const P=sel?PRF(sel):null;
+    return head+`<div class="rn-hs">${V.map((v,j)=>`<div class="rn-hb${j===L.sel?' on':''}" onclick="raniSel('${id}',${j})">${tag(v)}<div class="av">${v.e}</div><b>${E(v.n.split(' ')[0])}</b><small>⭐ ${v.r} · ${v.km.toFixed(1)} km</small><strong>₹${v.p}</strong><small>${E(v.eta)}</small></div>`).join('')}${L.done?'':Array.from({length:5-n}).map(()=>'<div class="rn-hb wt"><i></i>आ रहा…</div>').join('')}</div>`+
+      (sel?`<div class="rn-dt${L.sel===0?' r0':''}"><h5>${sel.e} ${E(sel.n)}</h5><div class="s">📍 ${sel.km.toFixed(1)} km · ${P.exp} साल का अनुभव · ✓ Verified</div>
+        <div class="rn-kp"><div><b>⭐ ${sel.r}</b><small>${P.rv} review</small></div><div><b>😊 ${P.happy}</b><small>खुश ग्राहक</small></div><div><b>₹${sel.p}</b><small>${E(sel.eta)}</small></div></div>
+        <div class="rn-inc">${P.inc.map(x=>`<span>✓ ${E(x)}</span>`).join('')}<span>✅ ${P.jobs} काम पूरे</span></div>
+        <div class="rn-ac"><button onclick="raniSel('${id}',${(L.sel+1)%Math.max(1,n)})">अगला ›</button><button class="g" onclick="raniPick(${sel.k})">✓ ${E(sel.n.split(' ')[0])} को चुनें</button></div></div>`:''); }
   function pickMsg(v,why){ rani('k',`${why}: <b>${E(v.n)}</b> — ₹${v.p} · ⭐ ${v.r} · ${v.km.toFixed(1)} km`+`<div class="rn-ac"><button class="g" onclick="raniPick(${v.k})">✓ ${E(v.n.split(' ')[0])} को चुनें</button></div>`,`${why} ${v.n}, ${v.p} रुपये`); }
+  /* ---------- basket (kirana): Rani se bolo → basket → dukaano ki tulna ---------- */
+  const GM=[['aata','आटा','🌾','kg',46,'aata|atta|aataa|आटा|gehun'],['chawal','चावल','🍚','kg',70,'chawal|chaawal|rice|चावल|basmati'],['tel','सरसों तेल','🫙','L',170,'tel|oil|तेल|sarso'],['cheeni','चीनी','🍬','kg',45,'cheeni|chini|sugar|चीनी|shakkar'],['dal','अरहर दाल','🥣','kg',140,'dal|daal|दाल|arhar'],['doodh','दूध','🥛','L',66,'doodh|dudh|milk|दूध'],['namak','नमक','🧂','kg',25,'namak|salt|नमक'],['chai','चाय पत्ती','🍵','kg',480,'chai|chaay|tea|चाय'],['anda','अंडे','🥚','दर्जन',84,'anda|ande|egg|eggs|अंडे|अंडा'],['bread','ब्रेड','🍞','पैकेट',45,'bread|ब्रेड|double roti'],['sabun','साबुन','🧼','पीस',38,'sabun|soap|साबुन'],['ghee','घी','🧈','L',620,'ghee|ghi|घी'],['besan','बेसन','🌼','kg',95,'besan|बेसन'],['maida','मैदा','🥯','kg',40,'maida|मैदा'],['aloo','आलू','🥔','kg',30,'aloo|alu|potato|आलू'],['pyaz','प्याज़','🧅','kg',45,'pyaz|pyaaz|onion|प्याज'],['tamatar','टमाटर','🍅','kg',40,'tamatar|tomato|टमाटर'],['haldi','हल्दी','🟡','100g',30,'haldi|turmeric|हल्दी'],['biscuit','बिस्किट','🍪','पैकेट',30,'biscuit|biskut|बिस्किट'],['paneer','पनीर','🧀','kg',360,'paneer|पनीर'],['dahi','दही','🥣','kg',70,'dahi|curd|दही']];
+  const NUM={ek:1,do:2,teen:3,char:4,chaar:4,paanch:5,panch:5,'एक':1,'दो':2,'तीन':3,'चार':4,'पाँच':5,'पांच':5,aadha:.5,'आधा':.5,dhai:2.5,dedh:1.5};
+  function parseItems(t){ const out=[]; String(t).toLowerCase().split(/,|\baur\b|\band\b|और|\+|\n|;/).forEach(seg=>{ seg=seg.trim(); if(!seg) return;
+      const g=GM.find(x=>new RegExp('(^|[^a-zऀ-ॿ])('+x[5]+')([^a-zऀ-ॿ]|$)','i').test(seg)); if(!g) return;
+      let q=1; const m=seg.match(/(\d+(?:\.\d+)?)/); if(m) q=parseFloat(m[1]); else { const w=seg.split(/\s+/).find(x=>NUM[x]!=null); if(w) q=NUM[w]; }
+      if(/gram|ग्राम|\bg\b/.test(seg)&&g[3]==='kg'&&q>=50) q=q/1000;
+      out.push({k:g[0],n:g[1],ic:g[2],u:g[3],b:g[4],q:Math.max(.25,q)}); }); return out; }
+  function bkAdd(its){ if(!ST.bk) ST.bk={id:'K'+Date.now(),I:[]}; its.forEach(x=>{ const e=ST.bk.I.find(y=>y.k===x.k); if(e) e.q=x.q; else ST.bk.I.push(x); });
+    ST.M.k=ST.M.k.filter(m=>!m.bk); ST.busy='k'; draw(); setTimeout(()=>{ ST.busy=0; push('k',`🧺 basket में डाल दिया — <b>${its.map(x=>E(x.n)).join(', ')}</b>। कुछ और चाहिए तो बोलिए, या नीचे <b>“दुकानों से दाम पूछें”</b> दबाइए।`); ST.M.k.push({bk:ST.bk.id}); draw(); say(`${its.length} चीज़ें बास्केट में डाल दीं। कुछ और चाहिए?`); },500); }
+  function bkHTML(){ const B=ST.bk; if(!B||!B.I.length) return '<div class="rn-bk"><h5>🧺 Basket ख़ाली है</h5></div>'; const est=B.I.reduce((a,x)=>a+x.b*x.q,0);
+    return `<div class="rn-bk"><h5>🧺 आपकी basket · ${B.I.length} चीज़ें</h5>${B.I.map((x,i)=>`<div class="rn-it"><span class="ic">${x.ic}</span><div class="n">${E(x.n)}<small>≈ ₹${x.b}/${E(x.u)}</small></div><span class="rn-q"><button onclick="raniQ(${i},-1)">−</button><b>${+x.q.toFixed(2)} ${E(x.u)}</b><button onclick="raniQ(${i},1)">+</button></span><button class="rn-x" onclick="raniQ(${i},0)">✕</button></div>`).join('')}
+      <div class="rn-tot"><span>अंदाज़न</span><b>≈ ₹${Math.round(est)}</b></div><div class="rn-ac"><button onclick="document.getElementById('rnI').focus()">➕ और जोड़ें</button><button class="g" onclick="bkAsk()">📡 दुकानों से दाम पूछें</button></div></div>`; }
+  window.raniQ=function(i,d){ const B=ST.bk; if(!B) return; const x=B.I[i]; if(!x) return; if(d===0) B.I.splice(i,1); else { const st=x.q<1?.25:x.q<5?.5:1; x.q=Math.max(.25,+(x.q+d*st).toFixed(2)); } const el=$('B_'+B.id); if(el) el.innerHTML=bkHTML(); };
+  window.bkAsk=function(){ const B=ST.bk; if(!B||!B.I.length){ rani('k','basket ख़ाली है 🙂 बोलिए जैसे “5 किलो आटा, 1 लीटर तेल”'); return; } ST.ask=1;
+    rani('k',`क्या मैं ये <b>${B.I.length} चीज़ें</b> आस-पास की <b>5 दुकानों</b> को भेजकर दाम पूछ लूँ? 🧺<div class="rn-ac"><button onclick="raniSend('नहीं')">✏️ अभी नहीं</button><button class="g" onclick="raniSend('हाँ, भेजो')">✓ हाँ, भेजो</button></div>`,`क्या मैं ये ${B.I.length} चीज़ें पास की पाँच दुकानों को भेज दूँ?`); };
+  const SHP=[['शर्मा किराना स्टोर','🛒',.3,4.8],['वर्मा जनरल स्टोर','🏪',.6,4.6],['गुप्ता प्रोविज़न','🧺',.9,4.5],['अग्रवाल मार्ट','🛍️',1.2,4.7],['बंसल स्टोर','🏬',.5,4.3]];
+  function bkSend(items,skip){ ST.ask=0; const I=(items||ST.bk.I).map(x=>Object.assign({},x)); const id='S'+Date.now();
+    const S=SHP.filter(x=>x[0]!==skip).map((x,j)=>{ const pr={}; I.forEach(it=>{ const h=H(x[0]+it.k); pr[it.k]=(h%10<(j===0?10:8))?Math.round(it.b*(.9+(h%23)/100)):null; }); const del=x[2]<.5?0:15+(H(x[0])%3)*5;
+      const av=I.filter(it=>pr[it.k]!=null); const sub=Math.round(av.reduce((a,it)=>a+pr[it.k]*it.q,0)); return {k:j,n:x[0],ic:x[1],km:x[2],r:x[3],pr,del,av:av.length,sub,tot:sub+del,eta:x[2]<.6?'30 मिनट':'1 घंटा'}; });
+    ST.L[id]={t:'s',I,all:S,V:[],sel:0,done:0}; ST.busy='k'; draw();
+    setTimeout(()=>{ ST.busy=0; ST.M.k.push({list:id}); draw(); say('आस-पास की दुकानों से दाम पूछ रही हूँ'); },500);
+    S.forEach((x,j)=>setTimeout(()=>{ const L=ST.L[id]; L.V.push(x); if(j===S.length-1){ L.done=1; const full=L.V.filter(s=>s.av===I.length).sort((a,b)=>a.tot-b.tot)[0]; L.sel=full?L.V.indexOf(full):0;
+        const ch=L.V.slice().sort((a,b)=>a.tot-b.tot)[0];
+        rani('k',`🙌 <b>${L.V.length} दुकानों ने दाम बता दिए!</b>${full?`<br>🏆 सब कुछ मिल रहा: <b>${E(full.n)}</b> — ₹${full.tot}`:''}<br>💰 सबसे कम: <b>${E(ch.n)}</b> — ₹${ch.tot} (${ch.av}/${I.length} चीज़ें)<br>डिब्बे पर दबाकर हर चीज़ का दाम देखें 👆`,full?`सब कुछ ${full.n} पर मिल रहा है, ${full.tot} रुपये में`:'',500); }
+      reL(id); try{ koChime&&koChime('note'); }catch(e){} },1200+j*900)); }
+  function shopListHTML(id,L){ const V=L.V, I=L.I, n=V.length, tot=L.all.length;
+    const head=`<div class="rn-lh"><span class="d${L.done?' ok':''}"></span><div><b>🧺 ${I.length} चीज़ों के दाम ${L.done?'— तुलना तैयार':'पूछ रही हूँ…'}</b><small>${L.done?'दबाएँ = हर चीज़ का दाम':`${n}/${tot} दुकानों ने बताया`}</small></div></div>`;
+    const full=V.filter(s=>s.av===I.length).sort((a,b)=>a.tot-b.tot)[0], ch=n?V.slice().sort((a,b)=>a.tot-b.tot)[0]:null;
+    const sel=V[L.sel]; const best={}; I.forEach(it=>{ const ps=V.map(s=>s.pr[it.k]).filter(x=>x!=null); best[it.k]=ps.length?Math.min(...ps):null; });
+    return head+`<div class="rn-hs">${V.map((s,j)=>`<div class="rn-hb${j===L.sel?' on':''}" onclick="raniSel('${id}',${j})">${s===full?'<span class="tg">🏆 सब मिलेगा</span>':s===ch?'<span class="tg o">💰 कम</span>':''}<div class="av">${s.ic}</div><b>${E(s.n)}</b><small>⭐ ${s.r} · ${s.km} km</small><strong>₹${s.tot}</strong><small>${s.av}/${I.length} चीज़ें · ${s.eta}</small></div>`).join('')}${L.done?'':Array.from({length:tot-n}).map(()=>'<div class="rn-hb wt"><i></i>पूछ रहे…</div>').join('')}</div>`+
+      (sel?`<div class="rn-dt${L.sel===0?' r0':''}"><h5>${sel.ic} ${E(sel.n)}</h5><div class="s">📍 ${sel.km} km · ⭐ ${sel.r} · 🛵 ${sel.eta}</div>
+        <div style="margin-top:6px">${I.map(it=>{ const p=sel.pr[it.k]; return `<div class="rn-it"><span class="ic">${it.ic}</span><div class="n">${E(it.n)}<small>${+it.q.toFixed(2)} ${E(it.u)}</small></div>${p==null?'<span class="p na">नहीं है</span>':`<span class="p${p===best[it.k]?' ch':''}">₹${Math.round(p*it.q)}${p===best[it.k]?' ✓':''}</span>`}</div>`; }).join('')}</div>
+        <div class="rn-it"><span class="ic">🛵</span><div class="n">Delivery</div><span class="p">${sel.del?'₹'+sel.del:'फ़्री'}</span></div>
+        <div class="rn-tot"><span>कुल (${sel.av}/${I.length})</span><b>₹${sel.tot}</b></div>
+        <div class="rn-ac"><button onclick="raniSel('${id}',${(L.sel+1)%Math.max(1,n)})">अगली ›</button><button class="g" onclick="raniOrder('${id}',${L.sel})">🛒 यहाँ से order · ₹${sel.tot}</button></div></div>`:''); }
+  window.raniOrder=function(id,j){ const L=ST.L[id], s=L.V[j]; const miss=L.I.filter(it=>s.pr[it.k]==null); push('k',`${E(s.n)} से order करें`,true); draw();
+    rani('k',`✅ <b>order भेज दिया</b> — ${E(s.n)} · <b>₹${s.tot}</b> · लगभग ${s.eta}.<br>दुकान 5 मिनट में पक्का करेगी, फिर “मेरे orders” में live दिखेगा 📦`+(miss.length?`<br><br>⚠️ ${miss.map(x=>E(x.n)).join(', ')} यहाँ नहीं है — <b>किसी और दुकान से</b> मँगाऊँ?<div class="rn-ac"><button class="g" onclick="raniRest('${id}',${j})">✓ बाकी ${miss.length} चीज़ों की तुलना</button></div>`:''),`ऑर्डर ${s.n} को भेज दिया, ${s.tot} रुपये`+(miss.length?`। बाकी ${miss.length} चीज़ें किसी और दुकान से मँगाऊँ?`:''));
+    try{ const _o=[L.I.slice(0,3).map(x=>x.n).join(', ')+(L.I.length>3?'…':''),'🛒',s.n,'आज','₹'+s.tot,1,[['✅','ऑर्डर','Order sent','ऑर्डर भेज दिया'],['📦','पैकिंग','Packing','पैक हो रहा है'],['🛵','रास्ते में','On the way','रास्ते में है'],['🏠','पहुँचा','Delivered','पहुँच गया 🎉']]]; _o.kind='shop'; ORDERS.push(_o); }catch(e){} };
+  window.raniRest=function(id,j){ const L=ST.L[id], s=L.V[j]; const miss=L.I.filter(it=>s.pr[it.k]==null); bkSend(miss,s.n); };
   window.raniPick=function(k){ const L=ST.last; if(!L) return; const v=L.V[k]; push('k',`${E(v.n)} को चुनें`,true); draw();
     rani('k',`✓ <b>${E(v.n)}</b> को चुन लिया — उन्हें बता दिया है। अब सीधे बात कीजिए, बाकी 4 से भी तुलना कर सकते हैं 👇<div class="rn-ac"><button class="g" onclick="raniRoom(${k})">💬 ${E(v.n.split(' ')[0])} से chat खोलें</button></div>`,`${v.n} को चुन लिया। अब सीधे बात कीजिए`); };
   window.raniRoom=function(k){ const L=ST.last; if(!L) return; raniClose(); setTimeout(()=>{ try{ qmFromRani(L.svc,L.ic,L.V.map(v=>v.n),k); }catch(e){ try{ toast('Chat (demo)'); }catch(_){} } },300); };
