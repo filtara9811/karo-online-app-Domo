@@ -26417,7 +26417,7 @@ setInterval(()=>{ try{
 /* ---------- ticker patti ---------- */
 function tick(){ const s=document.querySelector('#shopBody .scz-st'); if(!s||s.querySelector('.tkz')) return; const i=(typeof shCur==='number')?shCur:0, sh=SHOPS[i]||[];
   const seed=String(sh[0]||'').length*37+(+sh[5]||50)*13, v=1200+seed*7, f=300+seed*3, fmt=n=>n>=1000?(n/1000).toFixed(1).replace('.0','')+'K':n;
-  const items=[`👁 <b>${fmt(v)}</b> visits`,`👥 <b>${fmt(f)}</b> followers`,`🟢 <em>${3+seed%9} log</em> abhi dekh rahe`,`🛍️ <b>${120+seed%300}</b> orders`,`⭐ <b>${sh[4]||'4.7'}</b> (${sh[5]||0} reviews)`,`📦 <b>${200+seed%400}</b> items`,`🕘 9 AM – 9 PM`,`📍 ${esc(sh[3]||'')}`];
+  const items=[`👁 <b>${fmt(v)}</b> visits`,`👥 <b>${fmt(f)}</b> followers`,`🟢 <em>${3+seed%9} log</em> abhi dekh rahe`,`🛍️ <b>${120+seed%300}</b> orders`,`⭐ <b>${sh[4]||'4.7'}</b> (${sh[5]||0} reviews)`,`📦 <b>${200+seed%400}</b> items`,`${sh[7]===false?'🔴 <b>बंद</b>':'🟢 <b>अभी खुला</b>'} · 🕘 9 AM – 9 PM`,`✅ <b>Verified</b> दुकान`,`📍 ${esc(sh[3]||'')} दूर`,`🔄 7 दिन exchange`];
   const row=items.map(x=>`<span>${x}</span><i class="d"></i>`).join('');
   s.innerHTML=`<div class="tkz">${row}${row}</div>`; }
 new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getElementById('shopOv')||document.body,{childList:true,subtree:true});
@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=315;
+window.KO_V=316;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -32908,3 +32908,152 @@ body.kdd-on #shopOv #shopBody,body.kdd-on #shopOv .ksf-top{scroll-padding-top:52
 #ksfWl .kf-hid{display:none!important}
 #ksfWl .kf-man{display:block;border:0;background:none;padding:4px 2px 2px;font:700 11.5px Poppins,'Noto Sans Devanagari';color:#8a7a5a;text-decoration:underline;cursor:pointer}
 </style>
+
+<style id="v316-css">
+/* ===== v316: dukaan ka view (360° sair) + saaf header ===== */
+#shopBody .sl-meta{display:none!important}
+#shopBody>.kr-chip{display:none!important}
+.kv-hb{position:absolute!important;z-index:6;top:12px!important;right:100px!important;left:auto!important;bottom:auto!important;width:44px;height:44px;border-radius:50%;border:0;background:rgba(20,13,5,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
+.kv-hb svg{width:22px;height:22px}
+.kv-hb em{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font:800 8.5px Poppins,system-ui;font-style:normal;background:#F5C451;color:#1d1408;border-radius:99px;padding:1px 5px;white-space:nowrap}
+.kv-seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px 0 10px}
+.kv-seg button{flex:none;border:1.5px solid #EDE2CB;background:#fff;border-radius:99px;padding:7px 12px;font:700 12.5px Poppins,'Noto Sans Devanagari',system-ui;color:#5a4a2a;cursor:pointer}
+.kv-seg button.on{background:#1d1408;border-color:#1d1408;color:#F5C451}
+.kv-cs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.kv-c{flex:0 0 88%;scroll-snap-align:start;position:relative;height:200px;border-radius:18px;overflow:hidden;cursor:pointer;background:#EDE7D6;box-shadow:0 6px 18px rgba(60,40,10,.12)}
+.kv-c>img{width:100%;height:100%;object-fit:cover;display:block}
+.kv-c .bp-map{position:absolute;inset:0;height:100%!important;margin:0!important;border-radius:0!important}
+.kv-c .b{position:absolute;left:10px;top:10px;background:rgba(29,20,8,.85);color:#F5C451;border-radius:99px;padding:4px 10px;font:800 12px Poppins,'Noto Sans Devanagari'}
+.kv-c .pl{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.kv-c .pl svg{width:26px;height:26px}
+.kv-c .t{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff}
+.kv-c .t b{display:block;font:800 15px Poppins,'Noto Sans Devanagari'}.kv-c .t small{font:600 11.5px Poppins,'Noto Sans Devanagari';opacity:.9}
+.kv-nt{font:600 11px Poppins,'Noto Sans Devanagari';color:#9a8a6a;margin:8px 2px 0}
+.kv-ab{background:#fff;border:1px solid #EFE3CC;border-radius:16px;padding:12px;margin:0 0 12px}
+.kv-ab h6{margin:0 0 8px;font:800 14px Poppins,'Noto Sans Devanagari'}
+.kv-ab .r{display:flex;gap:6px;flex-wrap:wrap}
+.kv-ab button{border:1.5px solid #EDE2CB;background:#FFF8EE;border-radius:12px;padding:9px 12px;font:700 12.5px Poppins,'Noto Sans Devanagari';color:#1d1408;cursor:pointer}
+.kv-ab button.g{background:#E8F7EF;border-color:#BBF7D0;color:#0B5E36}
+#kvOv{position:fixed;inset:0;z-index:2147482900;background:#120c05;display:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#kvOv.on{display:block}
+#kvOv canvas,#kvOv .kv-pi{position:absolute;inset:0;width:100%;height:100%}
+#kvOv .kv-pi{overflow:hidden;display:none}#kvOv .kv-pi img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}
+#kvOv .kv-fd{position:absolute;inset:0;background:#120c05;opacity:0;pointer-events:none;transition:opacity .25s}#kvOv .kv-fd.on{opacity:1}
+#kvOv .kv-l{position:absolute;inset:0;pointer-events:none}#kvOv .kv-l>*{pointer-events:auto}
+#kvOv .kv-top{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 26px;display:flex;gap:8px;align-items:center;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+#kvOv .kv-top button.bk{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font:800 18px Poppins;cursor:pointer;flex:none}
+#kvOv .kv-tt{flex:1;min-width:0;color:#fff}#kvOv .kv-tt b{display:block;font:800 14.5px Poppins,'Noto Sans Devanagari';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#kvOv .kv-tt small{font:600 11.5px Poppins,'Noto Sans Devanagari';color:#F5C451}
+#kvOv .kv-zm{position:absolute;right:10px;top:calc(64px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px}
+#kvOv .kv-zm button{width:42px;height:42px;border-radius:13px;border:0;background:rgba(255,248,238,.92);font:800 19px Poppins;cursor:pointer}
+#kvOv .kv-sg{position:absolute;left:10px;right:10px;bottom:calc(86px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:6px}
+#kvOv .kv-sg button{border:0;border-radius:99px;padding:7px 12px;background:rgba(20,13,5,.7);color:#fff;font:700 12px Poppins,'Noto Sans Devanagari';cursor:pointer;backdrop-filter:blur(8px)}
+#kvOv .kv-sg button.on{background:#EE6A0D}
+#kvOv .kv-nd{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#kvOv .kv-nd button{flex:none;width:62px;height:62px;border-radius:12px;border:2px solid transparent;padding:0;overflow:hidden;position:relative;background:#000;cursor:pointer}
+#kvOv .kv-nd button.on{border-color:#EE6A0D}#kvOv .kv-nd img{width:100%;height:100%;object-fit:cover;opacity:.8}#kvOv .kv-nd button.on img{opacity:1}
+#kvOv .kv-nd small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font:600 9px Poppins,'Noto Sans Devanagari';padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kvOv .kv-tag{position:absolute;transform:translate(-50%,-50%);border:0;cursor:pointer;background:#fff;color:#1d1408;border-radius:99px;padding:5px 10px 5px 6px;font:700 12px Poppins,'Noto Sans Devanagari';display:flex;gap:6px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap}
+#kvOv .kv-tag i{width:20px;height:20px;border-radius:50%;background:#EE6A0D;color:#fff;display:grid;place-items:center;font-style:normal;font-size:11px}
+#kvOv .kv-go{position:absolute;transform:translate(-50%,-50%);border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+#kvOv .kv-go span{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#kvOv .kv-go b{background:rgba(20,13,5,.78);color:#fff;font:600 11.5px Poppins,'Noto Sans Devanagari';border-radius:9px;padding:3px 8px;white-space:nowrap}
+#kvOv .kv-hn{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:rgba(20,13,5,.78);color:#fff;border-radius:14px;padding:10px 14px;font:600 13.5px Poppins,'Noto Sans Devanagari';pointer-events:none;transition:opacity .6s;text-align:center;max-width:80%}
+#kvOv .kv-sh{position:absolute;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#FFFCF7;border-radius:20px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translateY(160%);transition:transform .35s cubic-bezier(.2,.9,.3,1);visibility:hidden}
+#kvOv .kv-sh.on{transform:none;visibility:visible}
+#kvOv .kv-sh h4{margin:0;font:800 17px Poppins,'Noto Sans Devanagari'}#kvOv .kv-sh p{margin:2px 0 0;font:500 13px Poppins,'Noto Sans Devanagari';color:#7a6a4a}
+#kvOv .kv-sh .pr{font:800 26px Poppins;margin-top:4px}
+#kvOv .kv-sh .bt{display:flex;gap:8px;margin-top:10px}#kvOv .kv-sh .bt button{flex:1;border:0;border-radius:13px;padding:12px;font:800 13.5px Poppins,'Noto Sans Devanagari';background:#F3EBDD;cursor:pointer}#kvOv .kv-sh .bt button.o{background:#EE6A0D;color:#fff}
+#kvOv .kv-sh .x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:19px;color:#9a8a6a;width:40px;height:40px;cursor:pointer}
+</style>
+<script id="v316">
+(function(){
+  const $=id=>document.getElementById(id);
+  const T=m=>{ try{ toast(m); }catch(e){} };
+  const B='sair/';
+  /* ---------- views (demo: Filtara Fashion ki asli photo) ---------- */
+  const V={
+    shop:{t:'🏪 दुकान व्यू',s:'6 जगह · अंदर चलें',cover:'counter',start:1,nodes:[
+      {n:'सीढ़ी से अंदर',t:'photo',img:'stairs',go:[{to:1,u:.62,v:.62,l:'दुकान में चलें'}],tags:[]},
+      {n:'दुकान के बीच में',t:'pano',img:'pano',st:.42,go:[{to:0,u:.035,v:.78,l:'सीढ़ी'},{to:2,u:.6,v:.55,l:'काउंटर'},{to:3,u:.95,v:.6,l:'आईने वाली रैक'},{to:4,u:.1,v:.62,l:'डिज़ाइनर सूट'},{to:5,u:.2,v:.9,l:'बैठने की जगह'}],
+        tags:[{u:.46,v:.22,n:'सीक्वेंस फ़ैब्रिक',p:'₹450 / मीटर',d:'पार्टी वियर · 40+ रंग'},{u:.83,v:.33,n:'वेलवेट',p:'₹320 / मीटर',d:'सर्दी का कलेक्शन'},{u:.31,v:.74,n:'सैटिन',p:'₹180 / मीटर',d:'सूट और लाइनिंग के लिए'},{u:.66,v:.3,n:'प्लेन जॉर्जेट',p:'₹140 / मीटर',d:'60+ रंग'}]},
+      {n:'काउंटर की तरफ़',t:'photo',img:'counter',go:[{to:1,u:.5,v:.86,l:'वापस बीच में'}],tags:[{u:.5,v:.3,n:'सीक्वेंस फ़ैब्रिक',p:'₹450 / मीटर',d:'पार्टी वियर'},{u:.45,v:.66,n:'सैटिन और नेट',p:'₹180 / मीटर',d:'मेज़ पर नया माल'}]},
+      {n:'आईने वाली रैक',t:'photo',img:'mirror',go:[{to:1,u:.5,v:.88,l:'वापस बीच में'}],tags:[{u:.42,v:.15,n:'वेलवेट',p:'₹320 / मीटर',d:'नीला, पीला, मैरून'},{u:.3,v:.6,n:'प्लेन जॉर्जेट',p:'₹140 / मीटर',d:'60+ रंग'}]},
+      {n:'डिज़ाइनर सूट',t:'photo',img:'suit',go:[{to:1,u:.5,v:.88,l:'वापस बीच में'}],tags:[{u:.35,v:.42,n:'सीक्वेंस वाला सूट',p:'₹2,499',d:'सिला हुआ · नाप से भी'}]},
+      {n:'बैठने की जगह',t:'photo',img:'seating',go:[{to:1,u:.6,v:.5,l:'माल देखें'}],tags:[{u:.42,v:.25,n:'प्रिंटेड सूट पीस',p:'₹650',d:'200+ डिज़ाइन'}]}]},
+    godown:{t:'📦 गोदाम व्यू',s:'स्टॉक कितना है, ख़ुद देखें',cover:'sequin',start:0,nodes:[
+      {n:'गोदाम — सीक्वेंस स्टॉक',t:'photo',img:'sequin',go:[{to:1,u:.5,v:.85,l:'वेलवेट वाला हिस्सा'}],tags:[{u:.45,v:.3,n:'सीक्वेंस थान',p:'₹420 / मीटर',d:'थोक में भी · 50+ थान'}]},
+      {n:'गोदाम — वेलवेट और जॉर्जेट',t:'photo',img:'mirror',go:[{to:0,u:.5,v:.88,l:'सीक्वेंस वाला हिस्सा'}],tags:[{u:.42,v:.15,n:'वेलवेट थान',p:'₹300 / मीटर',d:'थोक दाम'}]}]}};
+  /* ---------- 1) Map tab me "दुकान का व्यू" carousel ---------- */
+  const eye='<svg viewBox="0 0 24 24" fill="none" stroke="#EE6A0D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  function viewBlock(map){ return `<div class="kv-seg" id="kvSeg"><button class="on" onclick="kvSeg(0)">🏪 दुकान व्यू</button><button onclick="kvSeg(1)">📦 गोदाम व्यू</button><button onclick="kvSeg(2)">🗺️ Map व्यू</button></div>
+    <div class="kv-cs" id="kvCs">${['shop','godown'].map(k=>`<div class="kv-c" onclick="kvOpen('${k}')"><img src="${B+V[k].cover}.jpg" alt="" loading="lazy"><span class="b">🌐 ${k==='shop'?'360° सैर':'स्टॉक देखें'}</span><span class="pl">${eye}</span><div class="t"><b>${V[k].t}</b><small>${V[k].s}</small></div></div>`).join('')}
+      <div class="kv-c">${map}<div class="t"><b>🗺️ Map व्यू</b><small>दुकान कहाँ है · रास्ता</small></div></div></div>
+    <p class="kv-nt">डेमो: सैर में Filtara Fashion की असली फ़ोटो हैं · हर दुकानदार अपनी Panorama डाल सकेगा</p>`; }
+  window.kvSeg=function(i){ const c=$('kvCs'); if(!c) return; c.children[i]&&c.children[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'}); document.querySelectorAll('#kvSeg button').forEach((b,j)=>b.classList.toggle('on',j===i)); };
+  function aboutBlock(i){ let sh=''; try{ sh=SHOPS[i][0]; }catch(e){} const chip=document.querySelector('#shopBody>.kr-chip span'); const pol=chip?chip.textContent:'🔄 7 din exchange'; const q=JSON.stringify(sh).replace(/"/g,'&quot;');
+    return `<div class="kv-ab"><h6>📜 दुकान के नियम</h6><div class="r"><button class="g" onclick="krPolView(${q},'ret')">${pol} ›</button><button onclick="krPolView(${q},'pr')">🔒 Privacy policy</button><button onclick="krPolView(${q},'tr')">📄 शर्तें</button></div></div>`; }
+  try{ const _bt=bpTab; bpTab=function(i,k){ const r=_bt.apply(this,arguments); try{ const el=$('bpBody'); if(!el) return r;
+      if(k===5){ const m=el.querySelector('.bp-map'); const bar=el.querySelector('.bp-bar span'); if(bar) bar.textContent='दुकान का व्यू'; if(m&&!el.querySelector('#kvCs')){ const map=m.outerHTML; const d=document.createElement('div'); d.innerHTML=viewBlock(map); m.replaceWith(...d.childNodes); } }
+      if(k===1&&!el.querySelector('.kv-ab')){ const bar=el.querySelector('.bp-bar'); const d=document.createElement('div'); d.innerHTML=aboutBlock(i); (bar?bar.nextSibling:el.firstChild)?el.insertBefore(d.firstChild,bar?bar.nextSibling:el.firstChild):el.appendChild(d.firstChild); }
+      const b=document.querySelectorAll('#bpTabs button')[5]; if(b&&b.textContent==='Map') b.textContent='व्यू · Map'; }catch(e){} return r; }; window.bpTab=bpTab; }catch(e){}
+  /* ---------- 2) upar video par chhota "दुकान व्यू" button ---------- */
+  function heroBtn(){ const c=document.querySelector('#shopBody .sl-cover'); if(!c||c.querySelector('.kv-hb')) return; const b=document.createElement('button'); b.className='kv-hb'; b.setAttribute('aria-label','दुकान व्यू');
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v7h14v-7"/><path d="M10 20v-4h4v4"/></svg><em>360°</em>';
+    b.onclick=e=>{ e.stopPropagation(); kvOpen('shop'); }; c.appendChild(b);
+    const tb=document.querySelectorAll('#bpTabs button')[5]; if(tb&&tb.textContent==='Map') tb.textContent='व्यू · Map'; }
+  new MutationObserver(()=>{ try{ heroBtn(); }catch(e){} }).observe($('shopOv')||document.body,{childList:true,subtree:true});
+  /* ---------- 3) poori screen ka viewer (canvas, bina library) ---------- */
+  let ov,cv,cx,pi,pimg,lay,VW='shop',cur=0,IMG=null,TH=4,Z=1,VO=0,PSI=0,hintT=0;
+  const P={s:1,x:0,y:0,w:1,h:1,base:1};
+  function build(){ if(ov) return; ov=document.createElement('div'); ov.id='kvOv';
+    ov.innerHTML=`<canvas></canvas><div class="kv-pi"><img alt=""></div><div class="kv-fd"></div><div class="kv-l"></div>`; document.body.appendChild(ov);
+    cv=ov.querySelector('canvas'); cx=cv.getContext('2d'); pi=ov.querySelector('.kv-pi'); pimg=pi.querySelector('img'); lay=ov.querySelector('.kv-l');
+    const ptr=new Map(); let dr=null;
+    const pin=()=>{ const a=[...ptr.values()]; return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1; };
+    ov.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; ov.setPointerCapture(e.pointerId); ptr.set(e.pointerId,[e.clientX,e.clientY]); dr={x:e.clientX,y:e.clientY,d:ptr.size===2?pin():0}; const h=lay.querySelector('.kv-hn'); if(h) h.style.opacity=0; });
+    ov.addEventListener('pointermove',e=>{ if(!ptr.has(e.pointerId)||!dr) return; ptr.set(e.pointerId,[e.clientX,e.clientY]); const pano=node().t==='pano';
+      if(ptr.size===2){ const d=pin(); if(dr.d){ if(pano){ Z=Math.max(1,Math.min(2.6,Z*d/dr.d)); draw(); } else { zoomP(d/dr.d,e.clientX,e.clientY); place(); } } dr.d=d; return; }
+      const dx=e.clientX-dr.x, dy=e.clientY-dr.y; dr.x=e.clientX; dr.y=e.clientY;
+      if(pano){ PSI-=dx*hfov()/innerWidth; VO+=dy; draw(); } else { P.x+=dx; P.y+=dy; applyP(); place(); } });
+    const up=e=>{ ptr.delete(e.pointerId); if(!ptr.size) dr=null; else if(dr) dr.d=0; };
+    ov.addEventListener('pointerup',up); ov.addEventListener('pointercancel',up);
+    ov.addEventListener('wheel',e=>{ e.preventDefault(); kvZm(e.deltaY<0?1:-1); },{passive:false});
+    addEventListener('resize',()=>{ if(ov.classList.contains('on')){ if(node().t==='pano') draw(); else { fitP(); place(); } } });
+    addEventListener('popstate',()=>{ if(ov.classList.contains('on')) close(true); }); }
+  const node=()=>V[VW].nodes[cur];
+  /* cylinder: TH = kitna ghuma (radian), Z = zoom, VO = upar-neeche */
+  const vfT=()=>.4875/Z; const hfov=()=>2*Math.atan(vfT()*innerWidth/innerHeight);
+  function clampP(){ const hf=hfov()/2; const lo=-TH/2+hf, hi=TH/2-hf; PSI=hi>lo?Math.max(lo,Math.min(hi,PSI)):0; const H=innerHeight, m=(Z-1)*H/2; VO=Math.max(-m,Math.min(m,VO)); }
+  function draw(){ if(!IMG) return; const dpr=Math.min(2,devicePixelRatio||1), W=innerWidth, H=innerHeight; if(cv.width!==Math.round(W*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+    clampP(); cx.setTransform(dpr,0,0,dpr,0,0); cx.fillStyle='#120c05'; cx.fillRect(0,0,W,H);
+    const tf=Math.tan(hfov()/2), iw=IMG.naturalWidth, ih=IMG.naturalHeight, st=2;
+    for(let x=0;x<W;x+=st){ const d=Math.atan(((x+st/2)/W*2-1)*tf), a=PSI+d, u=(a+TH/2)/TH; if(u<0||u>=1) continue; const hh=H*Z/Math.cos(d);
+      cx.drawImage(IMG,Math.min(iw-1,Math.floor(u*iw)),0,1,ih,x,H/2-hh/2+VO,st+.6,hh); }
+    place(); }
+  function scrP(u,v){ const W=innerWidth,H=innerHeight; if(node().t==='pano'){ const d=(u*TH-TH/2)-PSI, hf=hfov()/2; if(Math.abs(d)>hf) return null; const x=W/2+Math.tan(d)/Math.tan(hf)*W/2, y=H/2+(v-.5)*H*Z/Math.cos(d)+VO; return {x,y}; }
+    return {x:P.x+u*P.w*P.s,y:P.y+v*P.h*P.s}; }
+  function place(){ const N=node(); lay.querySelectorAll('[data-k]').forEach(el=>{ const k=el.dataset.k, o=(k[0]==='t'?N.tags:N.go)[+k.slice(1)]; const q=scrP(o.u,o.v); const on=q&&q.x>90&&q.x<innerWidth-90&&q.y>90&&q.y<innerHeight-150; el.style.display=on?'flex':'none'; if(on){ el.style.left=q.x+'px'; el.style.top=q.y+'px'; } }); }
+  function fitP(){ const W=innerWidth,H=innerHeight; P.base=Math.max(W/P.w,H/P.h); P.s=P.base; P.x=(W-P.w*P.s)/2; P.y=(H-P.h*P.s)/2; applyP(); }
+  function applyP(){ const W=innerWidth,H=innerHeight; P.x=Math.min(0,Math.max(W-P.w*P.s,P.x)); P.y=Math.min(0,Math.max(H-P.h*P.s,P.y)); pimg.style.transform=`translate(${P.x}px,${P.y}px) scale(${P.s})`; }
+  function zoomP(f,x,y){ x=x??innerWidth/2; y=y??innerHeight/2; const ns=Math.max(P.base,Math.min(P.base*3,P.s*f)); P.x=x-(x-P.x)*ns/P.s; P.y=y-(y-P.y)*ns/P.s; P.s=ns; applyP(); }
+  window.kvZm=d=>{ if(node().t==='pano'){ Z=Math.max(1,Math.min(2.6,Z*(d>0?1.25:.8))); draw(); } else { zoomP(d>0?1.3:1/1.3); place(); } };
+  function ui(){ const N=node(), A=V[VW]; let sh=''; try{ sh=SHOPS[shCur][0]; }catch(e){}
+    lay.innerHTML=`<div class="kv-top"><button class="bk" onclick="kvClose()" aria-label="वापस">←</button><div class="kv-tt"><b>${N.n}</b><small>${A.t} · ${sh?String(sh).replace(/[<>&]/g,''):'दुकान'}</small></div></div>
+     <div class="kv-zm"><button onclick="kvZm(1)" aria-label="पास">+</button><button onclick="kvZm(-1)" aria-label="दूर">−</button></div>
+     ${N.tags.map((t,i)=>`<button class="kv-tag" data-k="t${i}" onclick="kvItem(${i})"><i>🏷</i>${t.n} · ${t.p}</button>`).join('')}
+     ${N.go.map((g,i)=>`<button class="kv-go" data-k="g${i}" onclick="kvHop(${g.to})"><span><svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" fill="none" stroke="#EE6A0D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>${g.l}</b></button>`).join('')}
+     <div class="kv-sg"><button class="${VW==='shop'?'on':''}" onclick="kvView('shop')">🏪 दुकान</button><button class="${VW==='godown'?'on':''}" onclick="kvView('godown')">📦 गोदाम</button><button onclick="kvClose();setTimeout(()=>{try{bpTab(shCur,5);kvSeg(2)}catch(e){}},300)">🗺️ Map</button></div>
+     <div class="kv-nd">${A.nodes.map((x,i)=>`<button class="${i===cur?'on':''}" onclick="kvHop(${i})" aria-label="${x.n}"><img src="${B+x.img}_t.jpg" alt=""><small>${x.n}</small></button>`).join('')}</div>
+     <div class="kv-sh" id="kvSh"></div>${N.t==='pano'&&!hintT?'<div class="kv-hn">👆 उंगली से घुमाइए<br>गोल तीर = आगे चलें · 🏷️ = दाम</div>':''}`;
+    if(N.t==='pano'){ hintT=1; setTimeout(()=>{ const h=lay.querySelector('.kv-hn'); if(h) h.style.opacity=0; },3500); } }
+  function show(){ const N=node(), fd=ov.querySelector('.kv-fd'); ui();
+    if(N.t==='pano'){ pi.style.display='none'; cv.style.display='block'; const im=new Image(); im.onload=()=>{ IMG=im; TH=Math.min(Math.PI*2,im.naturalWidth/im.naturalHeight*.975); Z=1; VO=0; PSI=(N.st-.5)*TH; draw(); fd.classList.remove('on'); }; im.src=B+N.img+'.jpg'; }
+    else { cv.style.display='none'; pi.style.display='block'; IMG=null; pimg.onload=()=>{ P.w=pimg.naturalWidth; P.h=pimg.naturalHeight; fitP(); place(); fd.classList.remove('on'); }; pimg.src=B+N.img+'.jpg'; if(pimg.complete&&pimg.naturalWidth&&pimg.src.endsWith(N.img+'.jpg')) pimg.onload(); } }
+  window.kvHop=i=>{ if(!V[VW].nodes[i]) return; ov.querySelector('.kv-fd').classList.add('on'); setTimeout(()=>{ cur=i; show(); },230); };
+  window.kvView=k=>{ VW=k; cur=V[k].start; ov.querySelector('.kv-fd').classList.add('on'); setTimeout(show,230); };
+  window.kvItem=i=>{ const t=node().tags[i], sh=$('kvSh'); sh.innerHTML=`<button class="x" onclick="this.parentNode.classList.remove('on')">✕</button><h4>${t.n}</h4><p>${t.d}</p><div class="pr">${t.p}</div><div class="bt"><button class="o" onclick="kvClose();setTimeout(()=>{try{openEnquiry&&openEnquiry()}catch(e){}},300);toast('💬 दुकान से पूछिए — डेमो दाम')">पूछें / ऑर्डर</button><button onclick="toast('📹 दुकानदार वीडियो कॉल पर दिखाएगा (जल्द)')">📹 लाइव दिखाओ</button></div>`; sh.classList.add('on'); };
+  window.kvOpen=function(k){ build(); VW=k||'shop'; cur=V[VW].start; hintT=0; ov.classList.add('on'); try{ history.pushState({kv:1},''); }catch(e){} show(); };
+  function close(fromPop){ ov.classList.remove('on'); IMG=null; pimg.removeAttribute('src'); if(!fromPop){ try{ if(history.state&&history.state.kv) history.back(); }catch(e){} } }
+  window.kvClose=()=>close(false);
+})();
+</script>
