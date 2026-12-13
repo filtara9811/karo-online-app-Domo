@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=318;
+window.KO_V=319;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -33208,30 +33208,139 @@ body.kdd-on #shopOv #shopBody,body.kdd-on #shopOv .ksf-top{scroll-padding-top:52
 <script id="v318">
 (function(){
   const $=id=>document.getElementById(id);
-  let G2=false;
-  const gridI='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>';
-  const rowI='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="5" width="9" height="14" rx="2"/><rect x="13" y="5" width="9" height="14" rx="2"/></svg>';
-  const megI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  const dotsI='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
   const num=t=>+String(t||'').replace(/[^\d.]/g,'')||0;
+  const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const isMine=()=>{ try{ return typeof MY_SHOP!=='undefined'&&shCur===MY_SHOP; }catch(e){ return false; } };
-  function items(){ const g=$('slGrid'); if(!g) return []; return [...g.querySelectorAll('.sl-p')].slice(0,6).map((el,k)=>{ const im=el.querySelector('img'); const pt=el.querySelector('.sl-pt'); const nm=(el.querySelector('.sl-pb b')||{}).textContent||''; const pr=(el.querySelector('.sl-pb span')||{}).textContent||'';
-      let img=im?im.src:''; if(!img&&pt){ const m=(pt.style.backgroundImage||getComputedStyle(pt).backgroundImage||'').match(/url\(["']?(.*?)["']?\)/); if(m) img=m[1]; }
-      const mrp=((el.querySelector('.mz-pr s')||{}).textContent||'').trim(), off=((el.querySelector('.mz-pr em')||{}).textContent||'').trim();
-      return {k,img,emo:pt&&!img?(pt.childNodes[0]||{}).textContent||'🛍️':'',bg:pt?pt.style.background:'',nm,pr,mrp,off}; }).filter(x=>x.nm); }
-  function render(){ const w=$('bpWrap'); if(!w) return; let a=$('kzAd'); const L=items(); if(!L.length){ if(a) a.remove(); return; }
+  const T=m=>{ try{ toast(m); }catch(e){} };
+  /* ---------- data: products from the grid (all of them) ---------- */
+  function read(el,k){ const im=el.querySelector('.sl-pt img'); const pt=el.querySelector('.sl-pt'); let img=im?im.src:'';
+    if(!img&&pt){ const m=(pt.style.backgroundImage||'').match(/url\(["']?(.*?)["']?\)/); if(m) img=m[1]; }
+    const nm=(el.querySelector('.sl-pb b')||{}).textContent||''; const pr=(el.querySelector('.sl-pb span')||{}).textContent||'';
+    const mrp=((el.querySelector('.mz-pr s')||{}).textContent||'').trim(), off=((el.querySelector('.mz-pr em')||{}).textContent||'').trim();
+    const rt=parseFloat(((el.querySelector('.mz-rt span')||{}).textContent||'0'))||0;
+    return {k,img,emo:pt&&!img?((pt.childNodes[0]||{}).textContent||'🛍️'):'',bg:pt?pt.style.background:'',nm,pr,p:num(pr),mrp,off,o:num(off),rt}; }
+  let AD={key:'',L:[]};
+  function prods(){ const g=$('slGrid'); if(!g) return []; return [...g.querySelectorAll('.sl-p')]; }
+  /* ---------- 1) "इस दुकान में ख़ास": sirf ⋮, saare products bayen-dayen ---------- */
+  function renderAd(){ const w=$('bpWrap'); if(!w) return; const P=prods(); let a=$('kzAd');
+    const key=(typeof shCur!=='undefined'?shCur:'')+':'+(typeof bpCatI!=='undefined'?bpCatI:'');
+    if(AD.key!==key||!AD.L.length){ const L=P.map((el,k)=>read(el,+(el.dataset.kz||k))).filter(x=>x.nm); if(L.length){ AD={key,L}; } }
+    if(!AD.L.length){ if(a) a.remove(); return; }
     if(!a){ a=document.createElement('div'); a.id='kzAd'; a.className='kz-ad'; }
     const side=w.classList.contains('side'), cats=$('bpCats');
     if(side||!cats){ if(a.nextSibling!==w||a.parentNode!==w.parentNode) w.parentNode.insertBefore(a,w); } else if(cats.nextSibling!==a) cats.after(a);
-    a.classList.toggle('g2',G2);
-    const ads=L.slice(0,4).map((x,n)=>{ const mrp=x.mrp, off=x.off.replace(/off/i,'OFF');
-      return `<div class="c" onclick="kzOpen(${x.k})"><div class="im" style="${x.img?'':'background:'+x.bg}">${x.img?`<img src="${x.img}" alt="" loading="lazy">`:x.emo}</div><i>AD</i>${off?`<em>${off}</em>`:''}<div class="t"><b>${x.nm}</b>${mrp?`<s>${mrp}</s>`:''}<span>${x.pr}</span></div></div>`; }).join('');
-    a.innerHTML=`<div class="h"><span style="font-size:18px">✨</span><b>इस दुकान में ख़ास</b><small>${isMine()?'⇄ दबाकर अपना प्रचार चलाएँ':'⇄ खिसकाकर देखें'}</small><button onclick="kzG()" aria-label="layout">${G2?rowI:gridI}</button><button class="w" onclick="kzAdv()" aria-label="प्रचार चलाएँ">${megI}</button></div>
-     <div class="l">${ads}${isMine()?`<div class="c pr" onclick="kzAdv()"><span>📢</span><b>अपना प्रोडक्ट यहाँ चलाएँ</b><small>₹99 से · 7 दिन</small></div>`:''}</div>`; }
-  window.kzOpen=k=>{ const el=document.querySelectorAll('#slGrid .sl-p')[k]; if(el) el.click(); };
-  window.kzG=()=>{ G2=!G2; render(); };
-  window.kzAdv=()=>{ try{ toast(isMine()?'📢 प्रचार: कौन-सा प्रोडक्ट और कितने दिन — जल्द':'📢 ये दुकान के ख़ास (प्रचार वाले) प्रोडक्ट हैं'); }catch(e){} };
-  /* bpCat ke baad (products bante hi) patti banao */
-  let t=0; const kick=()=>{ clearTimeout(t); t=setTimeout(()=>{ try{ render(); }catch(e){} },120); };
-  new MutationObserver(m=>{ if(m.some(r=>r.target&&r.target.id==='slGrid')) kick(); }).observe(document.body,{childList:true,subtree:true});
+    const L=AD.L.slice().sort((x,y)=>(y.o||0)-(x.o||0)).slice(0,20);
+    const h=`<div class="h"><span style="font-size:18px">✨</span><b>इस दुकान में ख़ास</b><small>⇄ खिसकाकर देखें · ${L.length}</small><button onclick="kzMenu(this)" aria-label="और विकल्प">${dotsI}</button></div>
+     <div class="l">${L.map(x=>`<div class="c" onclick="kzOpen(${x.k})"><div class="im" style="${x.img?'':'background:'+x.bg}">${x.img?`<img src="${x.img}" alt="" loading="lazy">`:x.emo}</div><i>AD</i>${x.off?`<em>${esc(x.off.replace(/off/i,'OFF'))}</em>`:''}<div class="t"><b>${esc(x.nm)}</b>${x.mrp?`<s>${esc(x.mrp)}</s>`:''}<span>${esc(x.pr)}</span></div></div>`).join('')}${isMine()?`<div class="c pr" onclick="kzAdv()"><span>📢</span><b>अपना प्रोडक्ट यहाँ चलाएँ</b><small>₹99 से · 7 दिन</small></div>`:''}</div>`;
+    if(a._h!==h){ const sl=a.querySelector('.l'), x=sl?sl.scrollLeft:0; a.innerHTML=h; a._h=h; const n=a.querySelector('.l'); if(n) n.scrollLeft=x; } }
+  window.kzOpen=k=>{ const el=prods().find(e=>+(e.dataset.kz)===k)||prods()[k]; if(el) el.click(); };
+  window.kzAdv=()=>T('📢 प्रचार: कौन-सा प्रोडक्ट, कितने दिन — जल्द');
+  function pop(anchor,html){ let p=$('kzPop'); if(p) p.remove(); p=document.createElement('div'); p.id='kzPop'; p.className='kz-pop'; p.innerHTML=html; document.body.appendChild(p);
+    const r=anchor.getBoundingClientRect(); p.style.top=Math.min(innerHeight-p.offsetHeight-10,r.bottom+6)+'px'; p.style.right=Math.max(8,innerWidth-r.right)+'px';
+    setTimeout(()=>{ const off=e=>{ if(!p.contains(e.target)){ p.remove(); document.removeEventListener('pointerdown',off,true); } }; document.addEventListener('pointerdown',off,true); },10); }
+  window.kzPopX=()=>{ const p=$('kzPop'); if(p) p.remove(); };
+  window.kzMenu=function(b){ pop(b,`${isMine()?'<button onclick="kzPopX();kzAdv()">📢 अपना प्रोडक्ट यहाँ चलाएँ</button>':''}<button onclick="kzPopX();T9('ये दुकान के ख़ास (प्रचार वाले) प्रोडक्ट हैं — AD का निशान इसी लिए')">ℹ️ ये AD क्यों दिख रहे हैं?</button><button onclick="kzPopX();document.getElementById('kzAd').style.display='none';T9('🙈 पट्टी छुपा दी')">🙈 ये पट्टी छुपाएँ</button>`); };
+  window.T9=T;
+  /* ---------- 2) Filter bar (Sort | Category | Filters) + gol chips ---------- */
+  const F={sort:'',chip:'',price:0,rt:0,off:false};
+  const SORTS=[['','✨ Relevance'],['lo','₹ कम से ज़्यादा'],['hi','₹ ज़्यादा से कम'],['off','% सबसे ज़्यादा छूट'],['rt','⭐ सबसे अच्छी रेटिंग']];
+  const PR=[[0,'सब दाम'],[499,'₹499 तक'],[999,'₹999 तक'],[1999,'₹1,999 तक'],[4999,'₹4,999 तक']];
+  function chips(){ const L=prods().map((el,k)=>read(el,k)); const W={}; const stop=/^(and|with|set|the|for|of|–|-|&|\d+)$/i;
+    L.forEach(x=>x.nm.split(/[\s–\-&,]+/).forEach(w=>{ w=w.trim(); if(w.length<3||stop.test(w)) return; const k=w[0].toUpperCase()+w.slice(1).toLowerCase(); W[k]=(W[k]||0)+1; }));
+    ['Round','Neck','Tee','Set','Pack','Size','Free'].forEach(w=>delete W[w]); const top=Object.entries(W).filter(e=>e[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,8).map(e=>e[0]);
+    const C=['linear-gradient(135deg,#ff5fa2,#c2185b)','linear-gradient(135deg,#ffd54f,#f9a825)','linear-gradient(135deg,#8d5a2b,#5d3a1a)','linear-gradient(135deg,#7e57c2,#4527a0)','linear-gradient(135deg,#4fc3f7,#0277bd)','linear-gradient(135deg,#81c784,#2e7d32)','linear-gradient(135deg,#ff8a65,#d84315)','linear-gradient(135deg,#f5e6c8,#c9a96a)'];
+    const img=w=>{ const x=L.find(x=>x.nm.toLowerCase().includes(w.toLowerCase())&&x.img); return x?x.img:''; };
+    return [['%off','%','linear-gradient(135deg,#ff4f93,#c2185b)','Offers',''],...top.map((w,i)=>[w,w[0],C[i%C.length],w,img(w)])]; }
+  function bar(){ const g=$('slGrid'); if(!g) return; let b=$('kzFl');
+    if(!b){ b=document.createElement('div'); b.id='kzFl'; b.className='kz-fl'; }
+    const nx=b.nextElementSibling; if(!(nx===g||(nx&&nx.id==='rvShop'&&nx.nextElementSibling===g))) g.parentNode.insertBefore(b,g);
+    const n=[F.price,F.rt,F.off].filter(Boolean).length; const sN=(SORTS.find(s=>s[0]===F.sort)||SORTS[0])[1];
+    let cn='Category'; try{ const on=document.querySelector('#bpCats button.on'); if(on&&bpCatI>0) cn=(on.textContent||'').trim().slice(0,14)||cn; }catch(e){}
+    const h=`<div class="kz-fb"><button onclick="kzSort(this)" class="${F.sort?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>${F.sort?sN.replace(/^\S+\s/,''):'Sort'}</button><button onclick="kzCat(this)" class="${cn!=='Category'?'on':''}">${esc(cn)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button onclick="kzFil()" class="${n?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters${n?` <u>${n}</u>`:''}</button></div>
+     <div class="kz-ch">${chips().map(c=>`<button class="${F.chip===c[0]?'on':''}" onclick="kzChip('${esc(c[0]).replace(/'/g,'')}')"><i style="background:${c[4]?`url('${c[4]}') center/cover`:c[2]}">${c[4]?'':(c[0]==='%off'?'%':c[1])}</i><small>${esc(c[3])}</small></button>`).join('')}</div>`;
+    if(b._h!==h){ const ch=b.querySelector('.kz-ch'), x=ch?ch.scrollLeft:0; b.innerHTML=h; b._h=h; const c2=b.querySelector('.kz-ch'); if(c2) c2.scrollLeft=x; } }
+  function apply(){ const g=$('slGrid'); if(!g) return; const els=prods(); els.forEach((el,k)=>{ if(el.dataset.kz==null) el.dataset.kz=k; });
+    const D=els.map(el=>({el,x:read(el,+el.dataset.kz)}));
+    D.forEach(({el,x})=>{ let ok=true; if(F.price&&x.p>F.price) ok=false; if(F.rt&&x.rt<F.rt) ok=false; if(F.off&&!x.o) ok=false;
+      if(F.chip==='%off'){ if(!x.o) ok=false; } else if(F.chip&&!x.nm.toLowerCase().includes(F.chip.toLowerCase())) ok=false; el.style.display=ok?'':'none'; });
+    const by={lo:(a,b)=>a.x.p-b.x.p,hi:(a,b)=>b.x.p-a.x.p,off:(a,b)=>b.x.o-a.x.o,rt:(a,b)=>b.x.rt-a.x.rt}[F.sort]||((a,b)=>+a.el.dataset.kz-+b.el.dataset.kz);
+    const S=D.slice().sort(by); const cur=els.join?els:[]; let same=S.every((d,i)=>d.el===cur[i]);
+    if(!same){ BUSY=1; S.forEach(d=>g.appendChild(d.el)); BUSY=0; }
+    const vis=S.filter(d=>d.el.style.display!=='none').length; let e=$('kzNo'); if(!vis){ if(!e){ e=document.createElement('div'); e.id='kzNo'; e.className='bp-empty'; e.innerHTML='कोई प्रोडक्ट नहीं मिला · <u onclick="kzReset()">फ़िल्टर हटाएँ</u>'; g.appendChild(e); } } else if(e) e.remove();
+    rvPlace(S.filter(d=>d.el.style.display!=='none').map(d=>d.el)); }
+  window.kzReset=()=>{ Object.assign(F,{sort:'',chip:'',price:0,rt:0,off:false}); upd(); };
+  function upd(){ bar(); apply(); }
+  window.kzChip=c=>{ F.chip=F.chip===c?'':c; upd(); };
+  window.kzSort=b=>pop(b,SORTS.map(s=>`<button class="${F.sort===s[0]?'on':''}" onclick="kzPopX();kzSetS('${s[0]}')">${s[1]}</button>`).join(''));
+  window.kzSetS=s=>{ F.sort=s; upd(); };
+  window.kzCat=b=>{ const B=[...document.querySelectorAll('#bpCats button')]; if(!B.length){ T('Category नहीं हैं'); return; }
+    pop(b,B.map((x,j)=>`<button class="${x.classList.contains('on')?'on':''}" onclick="kzPopX();kzCatGo(${j})">${esc((x.textContent||'').trim()||'Category '+j)}</button>`).join('')); };
+  window.kzCatGo=j=>{ const B=document.querySelectorAll('#bpCats button'); if(B[j]) B[j].click(); };
+  window.kzFil=function(){ kzPopX(); let o=$('kzFs'); if(o) o.remove(); o=document.createElement('div'); o.id='kzFs'; o.className='kz-fs'; o.onclick=e=>{ if(e.target===o) o.remove(); };
+    const d=()=>{ o.innerHTML=`<div class="s"><div class="hd"><b>Filters</b><button onclick="document.getElementById('kzFs').remove()">✕</button></div>
+      <h6>💰 दाम</h6><div class="r">${PR.map(p=>`<button class="${F.price===p[0]?'on':''}" onclick="kzF('price',${p[0]})">${p[1]}</button>`).join('')}</div>
+      <h6>⭐ रेटिंग</h6><div class="r">${[[0,'सब'],[4,'4★ और ऊपर'],[4.3,'4.3★ और ऊपर']].map(p=>`<button class="${F.rt===p[0]?'on':''}" onclick="kzF('rt',${p[0]})">${p[1]}</button>`).join('')}</div>
+      <h6>🏷️ ऑफ़र</h6><div class="r"><button class="${F.off?'on':''}" onclick="kzF('off',${!F.off})">सिर्फ़ छूट वाले</button></div>
+      <div class="ft"><button onclick="kzReset();document.getElementById('kzFs').remove()">सब हटाएँ</button><button class="o" onclick="document.getElementById('kzFs').remove()">${prods().filter(e=>e.style.display!=='none').length} प्रोडक्ट देखें</button></div></div>`; };
+    window.kzF=(k,v)=>{ F[k]=v; upd(); d(); }; d(); document.body.appendChild(o); };
+  /* ---------- 3) "Aapne dekha" 50 products ke baad ---------- */
+  function rvPlace(vis){ const g=$('slGrid'), src=$('rvShop'); let r=$('kzRv'); if(!g) return;
+    if(!src||!src.innerHTML.trim()){ if(r) r.remove(); return; }
+    if(!r){ r=document.createElement('div'); r.id='kzRv'; r.className='rv-band kz-rv'; }
+    if(r._h!==src.innerHTML){ r.innerHTML=src.innerHTML; r._h=src.innerHTML; }
+    vis=vis||prods().filter(e=>e.style.display!=='none'); const after=vis.length>=50?vis[49]:null;
+    BUSY=1; if(after){ if(after.nextSibling!==r) after.after(r); } else if(g.lastElementChild!==r){ g.appendChild(r); } BUSY=0; }
+  /* ---------- dock labels (All Shops) ---------- */
+  try{ const LB={tape:'Top',legal:'Legal',finance:'Finance',nearby:'Nearby',repair:'Repair',cleaning:'Cleaning',food:'Food',salon:'Salon',auto:'Auto'};
+    document.querySelectorAll('#nfCatRow .cat-item').forEach(c=>{ if(c.querySelector('.cat-label')) return; const l=document.createElement('div'); l.className='cat-label'; l.textContent=LB[c.dataset.cat]||c.dataset.cat||''; c.appendChild(l); }); }catch(e){}
+  /* ---------- run ---------- */
+  let BUSY=0, t=0, lastKey='';
+  const kick=()=>{ clearTimeout(t); t=setTimeout(()=>{ try{ const k=(typeof shCur!=='undefined'?shCur:'')+':'+(typeof bpCatI!=='undefined'?bpCatI:''); if(k!==lastKey){ lastKey=k; F.chip=''; } renderAd(); upd(); }catch(e){ console.log('kz',e); } },120); };
+  new MutationObserver(m=>{ if(BUSY) return; if(m.some(r=>r.target&&(r.target.id==='slGrid'||r.target.id==='rvShop'||(r.target.closest&&r.target.closest('#rvShop'))))) kick(); }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<style id="v319-css">
+/* ===== v319: dock gol icon bade + glass + naam; ad patti sirf ⋮; filter bar; Aapne dekha 50 ke baad ===== */
+.bottom-dock .cat-row,#catRow,#nfCatRow{gap:10px!important;padding:8px 12px 6px!important;background:linear-gradient(to top,rgba(255,250,242,.55),rgba(255,250,242,0))!important;backdrop-filter:none!important}
+.bottom-dock .cat-item{gap:3px!important}
+.bottom-dock .cat-item .cat-circle{width:50px!important;height:50px!important;font-size:20px!important;background:rgba(255,255,255,.38)!important;backdrop-filter:blur(14px) saturate(1.6)!important;-webkit-backdrop-filter:blur(14px) saturate(1.6)!important;border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 4px 14px rgba(60,35,10,.16),inset 0 1px 0 rgba(255,255,255,.8)!important}
+.bottom-dock .cat-item .cat-circle svg{width:22px!important;height:22px!important}
+.bottom-dock .cat-item.selected .cat-circle{background:rgba(255,255,255,.72)!important;border:2px solid #F6B93B!important;transform:scale(1.06)!important}
+.bottom-dock .cat-item.cat-all .cat-circle{background:linear-gradient(135deg,rgba(250,140,51,.92),rgba(238,106,13,.92))!important;border:1px solid rgba(255,255,255,.6)!important}
+.bottom-dock .cat-label{display:block!important;font:600 9.5px Poppins,system-ui!important;color:#5b4a30!important;letter-spacing:.2px;max-width:58px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;line-height:1.2;text-shadow:0 0 2px #fff,0 0 5px #fff,0 0 9px rgba(255,255,255,.95)}
+.bottom-dock .cat-item.selected .cat-label{color:#EE6A0D!important;font-weight:800!important}
+/* ad strip: single ⋮ */
+.kz-ad .h button{background:rgba(255,255,255,.22)!important;color:#fff!important;width:34px;height:34px;border-radius:50%}
+.kz-ad .c{flex:0 0 42%}
+.kz-pop{position:fixed;z-index:100700;background:#fff;border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.25);padding:6px;min-width:210px;animation:kzp .18s ease}
+@keyframes kzp{from{opacity:0;transform:translateY(-6px)}}
+.kz-pop button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:11px;padding:11px 12px;font:600 13.5px Poppins,'Noto Sans Devanagari';color:#1d1408;cursor:pointer}
+.kz-pop button.on{background:#FFF1E3;color:#C2540A;font-weight:800}
+/* filter bar */
+#rvShop{display:none!important}
+.kz-fl{position:sticky;top:0;z-index:5;background:#fff;margin:4px 0 10px;box-shadow:0 2px 0 #F1E9DA}
+.kz-fb{display:flex;border-top:1px solid #EEE6D6;border-bottom:1px solid #EEE6D6}
+.kz-fb button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;padding:12px 6px;font:600 14.5px Poppins,'Noto Sans Devanagari';color:#2b2418;cursor:pointer;white-space:nowrap;overflow:hidden}
+.kz-fb button:nth-child(2){flex:1.4;border-left:1px solid #EEE6D6;border-right:1px solid #EEE6D6}
+.kz-fb button svg{width:17px;height:17px;flex:none}
+.kz-fb button.on{color:#C2540A;font-weight:800}
+.kz-fb u{text-decoration:none;background:#EE6A0D;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}
+.kz-ch{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:12px 14px 10px;background:#F7F6FB}
+.kz-ch::-webkit-scrollbar{display:none}
+.kz-ch button{flex:none;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;padding:0;width:66px}
+.kz-ch i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:800 20px Poppins;font-style:normal;color:#fff;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.kz-ch i .pc{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(135deg,#ff3d8b,#c2185b);display:grid;place-items:center;color:#fff;font-size:15px}
+.kz-ch button.on i{border-color:#EE6A0D;box-shadow:0 0 0 2px #EE6A0D}
+.kz-ch small{font:500 12px Poppins,'Noto Sans Devanagari';color:#3b3428;max-width:66px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kz-ch button.on small{color:#C2540A;font-weight:800}
+.kz-rv{grid-column:1/-1;margin:6px -18px!important}
+.kz-fs{position:fixed;inset:0;z-index:100650;background:rgba(20,14,6,.5);display:flex;align-items:flex-end;justify-content:center}
+.kz-fs .s{width:100%;max-width:520px;background:#FFFCF7;border-radius:22px 22px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));animation:qeUp .25s ease}
+.kz-fs .hd{display:flex;justify-content:space-between;align-items:center}.kz-fs .hd b{font:800 18px Poppins}.kz-fs .hd button{width:38px;height:38px;border-radius:12px;border:0;background:#F3EBDD;cursor:pointer}
+.kz-fs h6{margin:14px 0 8px;font:800 13px Poppins,'Noto Sans Devanagari';color:#6b5a3a}
+.kz-fs .r{display:flex;flex-wrap:wrap;gap:8px}
+.kz-fs .r button{border:1.5px solid #E7DCC6;background:#fff;border-radius:99px;padding:8px 13px;font:600 13px Poppins,'Noto Sans Devanagari';cursor:pointer}
+.kz-fs .r button.on{border-color:#EE6A0D;background:#FFF1E3;color:#C2540A;font-weight:800}
+.kz-fs .ft{display:flex;gap:8px;margin-top:18px}.kz-fs .ft button{flex:1;border:0;border-radius:14px;padding:13px;font:800 14px Poppins,'Noto Sans Devanagari';background:#F3EBDD;cursor:pointer}.kz-fs .ft button.o{flex:1.6;background:#17130f;color:#F5D58A}
+</style>
