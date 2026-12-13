@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=317;
+window.KO_V=318;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -33170,5 +33170,68 @@ body.kdd-on #shopOv #shopBody,body.kdd-on #shopOv .ksf-top{scroll-padding-top:52
   window.qtMg=function(r){ const s=+r.r||0, b=+r.b||0; if(!b||!s) return '<i>Buy लिखें तो मुनाफ़ा दिखेगा</i>'; const pr=(s-b)*(+r.q||1), pc=Math.round((s-b)/s*100); return `मुनाफ़ा <b class="${pr<0?'r':''}">${money(pr)}</b> · ${pc}%`; };
   window.qtBuyLn=function(r){ if(r.b==null||r.b===''){ const p=prodBy(r.n); if(p) r.b=posBuy(p); }
     return `<div class="q9pl"><label>Buy ₹<input class="q9bb" type="number" inputmode="numeric" value="${r.b??''}" placeholder="0" oninput="qtLive()"></label><span class="q9mg">${qtMg(r)}</span></div><div style="font-size:10px;color:#a89a7a;font-weight:700;margin-top:3px">🔒 Buy दाम सिर्फ़ आपको दिखता है, ग्राहक को नहीं</div>`; };
+})();
+</script>
+
+<style id="v318-css">
+/* ===== v318: transparent category dock + chhote gol icon; dukaan me "इस दुकान में खास" (ads) patti ===== */
+.bottom-dock .cat-row,#catRow,#nfCatRow{background:transparent!important;box-shadow:none!important;border-top:0!important;gap:9px!important;padding-top:6px!important;padding-bottom:6px!important}
+.bottom-dock .cat-item .cat-circle{width:40px!important;height:40px!important;font-size:16px!important;background:rgba(255,246,232,.78)!important;backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);border:1px solid rgba(238,106,13,.18)!important;box-shadow:0 3px 10px rgba(60,35,10,.14)!important}
+.bottom-dock .cat-item .cat-circle svg{width:19px!important;height:19px!important}
+.bottom-dock .cat-item.selected .cat-circle{background:rgba(255,255,255,.95)!important;border:2px solid #F6B93B!important;transform:scale(1.08)!important}
+.bottom-dock .cat-item.cat-all .cat-circle{background:linear-gradient(135deg,#FA8C33,#EE6A0D)!important;border:0!important}
+.bottom-dock .cat-label{text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 8px rgba(255,255,255,.9)}
+/* shop page ad strip */
+.kz-ad{background:linear-gradient(135deg,#F07A1A,#E8600C);margin:10px 0 12px;padding:12px 0 14px}
+.kz-ad .h{display:flex;align-items:center;gap:8px;padding:0 14px 10px;color:#fff}
+.kz-ad .h b{font:800 17px Poppins,'Noto Sans Devanagari';white-space:nowrap}
+.kz-ad .h small{flex:1;min-width:0;font:600 11px Poppins,'Noto Sans Devanagari';opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kz-ad .h button{flex:none;width:36px;height:36px;border-radius:11px;border:0;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.kz-ad .h button.w{background:#fff;color:#E8600C}
+.kz-ad .h button svg{width:18px;height:18px}
+.kz-ad .l{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 14px}
+.kz-ad .l::-webkit-scrollbar{display:none}
+.kz-ad.g2 .l{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+.kz-ad .c{flex:0 0 44%;scroll-snap-align:start;background:#fff;border-radius:16px;overflow:hidden;cursor:pointer;position:relative;box-shadow:0 6px 16px rgba(120,40,0,.25)}
+.kz-ad .c .im{height:150px;display:grid;place-items:center;font-size:56px;overflow:hidden}
+.kz-ad .c .im img{width:100%;height:100%;object-fit:cover}
+.kz-ad .c em{position:absolute;top:8px;right:8px;background:#E8600C;color:#fff;font:800 11px Poppins;font-style:normal;border-radius:99px;padding:3px 9px}
+.kz-ad .c i{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#FFD27A;font:800 9.5px Poppins;font-style:normal;border-radius:6px;padding:2px 6px;letter-spacing:.04em}
+.kz-ad .c .t{padding:8px 10px 10px}
+.kz-ad .c .t b{display:block;font:700 13.5px Poppins,'Noto Sans Devanagari';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1d1408}
+.kz-ad .c .t span{font:800 16px Poppins;color:#1d1408}
+.kz-ad .c .t s{font:600 11.5px Poppins;color:#9a8a6a;margin-right:4px}
+.kz-ad .c.pr{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(255,255,255,.14);border:2px dashed rgba(255,255,255,.7);box-shadow:none;color:#fff;padding:12px;min-height:200px}
+.kz-ad .c.pr b{font:800 14px Poppins,'Noto Sans Devanagari';margin-top:6px}.kz-ad .c.pr small{font:600 11px Poppins,'Noto Sans Devanagari';opacity:.9;margin-top:3px}
+.kz-ad .c.pr span{font-size:30px}
+</style>
+<script id="v318">
+(function(){
+  const $=id=>document.getElementById(id);
+  let G2=false;
+  const gridI='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>';
+  const rowI='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="5" width="9" height="14" rx="2"/><rect x="13" y="5" width="9" height="14" rx="2"/></svg>';
+  const megI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  const num=t=>+String(t||'').replace(/[^\d.]/g,'')||0;
+  const isMine=()=>{ try{ return typeof MY_SHOP!=='undefined'&&shCur===MY_SHOP; }catch(e){ return false; } };
+  function items(){ const g=$('slGrid'); if(!g) return []; return [...g.querySelectorAll('.sl-p')].slice(0,6).map((el,k)=>{ const im=el.querySelector('img'); const pt=el.querySelector('.sl-pt'); const nm=(el.querySelector('.sl-pb b')||{}).textContent||''; const pr=(el.querySelector('.sl-pb span')||{}).textContent||'';
+      let img=im?im.src:''; if(!img&&pt){ const m=(pt.style.backgroundImage||getComputedStyle(pt).backgroundImage||'').match(/url\(["']?(.*?)["']?\)/); if(m) img=m[1]; }
+      const mrp=((el.querySelector('.mz-pr s')||{}).textContent||'').trim(), off=((el.querySelector('.mz-pr em')||{}).textContent||'').trim();
+      return {k,img,emo:pt&&!img?(pt.childNodes[0]||{}).textContent||'🛍️':'',bg:pt?pt.style.background:'',nm,pr,mrp,off}; }).filter(x=>x.nm); }
+  function render(){ const w=$('bpWrap'); if(!w) return; let a=$('kzAd'); const L=items(); if(!L.length){ if(a) a.remove(); return; }
+    if(!a){ a=document.createElement('div'); a.id='kzAd'; a.className='kz-ad'; }
+    const side=w.classList.contains('side'), cats=$('bpCats');
+    if(side||!cats){ if(a.nextSibling!==w||a.parentNode!==w.parentNode) w.parentNode.insertBefore(a,w); } else if(cats.nextSibling!==a) cats.after(a);
+    a.classList.toggle('g2',G2);
+    const ads=L.slice(0,4).map((x,n)=>{ const mrp=x.mrp, off=x.off.replace(/off/i,'OFF');
+      return `<div class="c" onclick="kzOpen(${x.k})"><div class="im" style="${x.img?'':'background:'+x.bg}">${x.img?`<img src="${x.img}" alt="" loading="lazy">`:x.emo}</div><i>AD</i>${off?`<em>${off}</em>`:''}<div class="t"><b>${x.nm}</b>${mrp?`<s>${mrp}</s>`:''}<span>${x.pr}</span></div></div>`; }).join('');
+    a.innerHTML=`<div class="h"><span style="font-size:18px">✨</span><b>इस दुकान में ख़ास</b><small>${isMine()?'⇄ दबाकर अपना प्रचार चलाएँ':'⇄ खिसकाकर देखें'}</small><button onclick="kzG()" aria-label="layout">${G2?rowI:gridI}</button><button class="w" onclick="kzAdv()" aria-label="प्रचार चलाएँ">${megI}</button></div>
+     <div class="l">${ads}${isMine()?`<div class="c pr" onclick="kzAdv()"><span>📢</span><b>अपना प्रोडक्ट यहाँ चलाएँ</b><small>₹99 से · 7 दिन</small></div>`:''}</div>`; }
+  window.kzOpen=k=>{ const el=document.querySelectorAll('#slGrid .sl-p')[k]; if(el) el.click(); };
+  window.kzG=()=>{ G2=!G2; render(); };
+  window.kzAdv=()=>{ try{ toast(isMine()?'📢 प्रचार: कौन-सा प्रोडक्ट और कितने दिन — जल्द':'📢 ये दुकान के ख़ास (प्रचार वाले) प्रोडक्ट हैं'); }catch(e){} };
+  /* bpCat ke baad (products bante hi) patti banao */
+  let t=0; const kick=()=>{ clearTimeout(t); t=setTimeout(()=>{ try{ render(); }catch(e){} },120); };
+  new MutationObserver(m=>{ if(m.some(r=>r.target&&r.target.id==='slGrid')) kick(); }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
