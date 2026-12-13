@@ -20124,9 +20124,9 @@ const lt=r=>(+r.q||0)*(+r.r||0);
 const qtCalc=Q=>{ const sub=Q.rows.reduce((a,r)=>a+lt(r),0), d=Math.min(+Q.disc||0,sub), g=Math.round((sub-d)*Q.gst/100); return {sub,d,g,t:sub-d+g,n:Q.rows.filter(r=>r.n&&lt(r)>0).length,q:Q.rows.filter(r=>r.n).reduce((a,r)=>a+(+r.q||0),0)}; };
 const qtTot=()=>qtCalc(QT);
 window.cxQuote=function(edit){ const o=O(); try{ qvStop(1); }catch(e){} if(!edit||!QT||QT.mode==='ord') QT={rows:[{n:o.n,q:1,r:o.price||0,img:''}],disc:0,gst:+SHOPX.g0||0,valid:3,note:'',edit:null}; qtR(); };
-function qtVals(){ document.querySelectorAll('#cxQOv .q9r').forEach(row=>{ const r=QT.rows[+row.dataset.k]; if(!r) return; r.n=row.querySelector('.n').value; r.q=row.querySelector('.q').value; r.r=row.querySelector('.r').value; }); const d=document.getElementById('qtD'); if(d) QT.disc=d.value; const n=document.getElementById('qtN'); if(n) QT.note=n.value; const g=id=>document.getElementById(id); if(g('aoN')) QT.cn=g('aoN').value; if(g('aoP')) QT.cp=g('aoP').value; if(g('aoA')) QT.adv=g('aoA').value; if(g('aoD')&&g('aoD').value) QT.due=g('aoD').value; if(g('aoS')) QT.sup=g('aoS').value; }
-function qtRow(r,k){ return `<div class="q9r" data-k="${k}"><div class="q9a"><label class="q9im ${r.img?'has':''}" style="${r.img?`background-image:url('${r.img}')`:''}"><input type="file" accept="image/*" hidden onchange="qtImg(this,${k})">${r.img?`<b onclick="event.preventDefault();event.stopPropagation();qtImgX(${k})">✕</b>`:'<span>📷</span><small>Photo</small>'}</label><input class="n" value="${esc(r.n)}" placeholder="Item / kaam ka naam" oninput="qtLive()"><button class="q9x" onclick="qtDel(${k})" aria-label="Hatayein">🗑</button></div>
-  <div class="q9b"><div class="q9st"><button onclick="qtQ(${k},-1)">−</button><input class="q" type="number" inputmode="numeric" value="${r.q}" oninput="qtLive()"><button onclick="qtQ(${k},1)">＋</button></div><span class="x">×</span><div class="q9rt"><span>₹</span><input class="r" type="number" inputmode="numeric" value="${r.r}" placeholder="Rate" oninput="qtLive()"></div><span class="x">=</span><b class="lt">${inr(lt(r))}</b></div>${(()=>{ const s=QT.mode==='ord'?null:stockByName(r.n); const w=s!=null&&(+r.q||0)>s; return `<div class="q9w" style="${w?'':'display:none'}">${w?'⚠️ Stock me sirf '+s+' hai':''}</div>`; })()}</div>`; }
+function qtVals(){ document.querySelectorAll('#cxQOv .q9r').forEach(row=>{ const r=QT.rows[+row.dataset.k]; if(!r) return; r.n=row.querySelector('.n').value; r.q=row.querySelector('.q').value; r.r=row.querySelector('.r').value; const z=row.querySelector('.q9sz'); if(z) r.sz=z.value; const bb=row.querySelector('.q9bb'); if(bb) r.b=bb.value; }); const d=document.getElementById('qtD'); if(d) QT.disc=d.value; const n=document.getElementById('qtN'); if(n) QT.note=n.value; const g=id=>document.getElementById(id); if(g('aoN')) QT.cn=g('aoN').value; if(g('aoP')) QT.cp=g('aoP').value; if(g('aoA')) QT.adv=g('aoA').value; if(g('aoD')&&g('aoD').value) QT.due=g('aoD').value; if(g('aoS')) QT.sup=g('aoS').value; }
+function qtRow(r,k){ return `<div class="q9r" data-k="${k}"><div class="q9a"><label class="q9im ${r.img?'has':''}" style="${r.img?`background-image:url('${r.img}')`:''}"><input type="file" accept="image/*" hidden onchange="qtImg(this,${k})">${r.img?`<b onclick="event.preventDefault();event.stopPropagation();qtImgX(${k})">✕</b>`:'<span>📷</span><small>Photo</small>'}</label><input class="n" value="${esc(r.n)}" placeholder="Item / kaam ka naam" oninput="qtLive()">${qtSzSel(r)}<button class="q9x q9xc" onclick="qtDel(${k})" aria-label="Hatayein">✕</button></div>
+  <div class="q9b"><div class="q9st"><button onclick="qtQ(${k},-1)">−</button><input class="q" type="number" inputmode="numeric" value="${r.q}" oninput="qtLive()"><button onclick="qtQ(${k},1)">＋</button></div><span class="x">×</span><div class="q9rt"><span>₹</span><input class="r" type="number" inputmode="numeric" value="${r.r}" placeholder="Sell" oninput="qtLive()"></div><span class="x">=</span><b class="lt">${inr(lt(r))}</b></div>${QT.mode==='ord'?'':qtBuyLn(r)}${(()=>{ const s=QT.mode==='ord'?null:stockByName(r.n); const w=s!=null&&(+r.q||0)>s; return `<div class="q9w" style="${w?'':'display:none'}">${w?'⚠️ Stock me sirf '+s+' hai':''}</div>`; })()}</div>`; }
 function qtR(){ const T=qtTot(), ord=QT.mode==='ord';
   const items=`<div class="cs9-l">ITEMS / ${ord?'SAMAAN':'KAAM'} <i>${QT.rows.length} line</i></div>${QT.rows.map(qtRow).join('')}
     <div class="q9add"><button class="cs9-add" onclick="qtAdd()">＋ Item</button><button class="cs9-add" onclick="cxCat()">📦 Dukaan se</button><button class="cs9-add v" onclick="qvStart()">🎙️ Bolkar</button></div>`;
@@ -20141,7 +20141,7 @@ function qtR(){ const T=qtTot(), ord=QT.mode==='ord';
 const qtBtnT=T=>QT.mode==='ord'?(QT.ordId?'✓ Order update karein':'📦 Order lein'+(+QT.adv?' · '+inr(+QT.adv)+' advance':'')):(QT.edit?'✓ Badla hua bhejein':'🧾 Bhejein')+' · '+inr(T.t);
 window.qtSet=(k,v)=>{ qtVals(); QT[k]=v; qtR(); };
 window.pySet=v=>{ pyV(); PY.m=v; cxPay(); };
-window.qtLive=()=>{ qtVals(); const T=qtTot(); document.querySelectorAll('#cxQOv .q9r').forEach(row=>{ const r=QT.rows[+row.dataset.k]; if(r) row.querySelector('.lt').textContent=inr(lt(r)); const w=row.querySelector('.q9w'); if(w){ const s=QT.mode==='ord'?null:stockByName(r.n); w.textContent=s!=null&&(+r.q||0)>s?'⚠️ Stock me sirf '+s+' hai':''; w.style.display=w.textContent?'':'none'; } });
+window.qtLive=()=>{ qtVals(); const T=qtTot(); document.querySelectorAll('#cxQOv .q9r').forEach(row=>{ const r=QT.rows[+row.dataset.k]; if(r){ row.querySelector('.lt').textContent=inr(lt(r)); const m=row.querySelector('.q9mg'); if(m) m.innerHTML=qtMg(r); } const w=row.querySelector('.q9w'); if(w){ const s=QT.mode==='ord'?null:stockByName(r.n); w.textContent=s!=null&&(+r.q||0)>s?'⚠️ Stock me sirf '+s+' hai':''; w.style.display=w.textContent?'':'none'; } });
   const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; }; set('qtS',inr(T.sub)); set('qtC',T.n+' item · '+T.q+' pcs'); set('qtG','+'+inr(T.g)); set('qtT',inr(T.t)); set('qtBtn',qtBtnT(T)); set('aoAd','−'+inr(+QT.adv||0)); set('aoBl',inr(Math.max(0,T.t-(+QT.adv||0)))); const gr=document.getElementById('qtGr'); if(gr) gr.style.display=T.g?'':'none'; };
 window.qtQ=(k,d)=>{ qtVals(); const r=QT.rows[k]; r.q=Math.max(1,(+r.q||0)+d); const row=document.querySelector(`#cxQOv .q9r[data-k="${k}"] .q`); if(row) row.value=r.q; qtLive(); };
 window.qtAdd=()=>{ qtVals(); QT.rows.push({n:'',q:1,r:'',img:''}); qtR(); setTimeout(()=>{ const I=document.querySelectorAll('#cxQOv .q9r'); const x=I[I.length-1]; if(x){ x.scrollIntoView({block:'center',behavior:'smooth'}); x.querySelector('.n').focus(); } },60); };
@@ -20150,8 +20150,8 @@ window.qtImg=function(inp,k){ const f=(inp.files||[])[0]; if(!f) return; qtVals(
 window.qtImgX=k=>{ qtVals(); QT.rows[k].img=''; qtR(); };
 function qtHtml(Q,no,st){ const T=qtCalc(Q);
   const till=new Date(Date.now()+Q.valid*864e5).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
-  return `<div class="cc9"><div class="cc9-h"><em>🧾</em><span>Quotation ${no}</span><small class="${st==='ok'?'ok':''}">${st==='ok'?'✓ ACCEPTED':'⏳ PENDING'}</small></div><div class="cc9-b">${Q.rows.filter(r=>r.n).map(r=>`<div class="cc9-li">${r.img?`<img src="${r.img}" alt="">`:'<i>📦</i>'}<div><b>${esc(r.n)}</b><small>${+r.q||0} × ${inr(r.r)}</small></div><b>${inr(lt(r))}</b></div>`).join('')}<div class="cc9-r"><span>Subtotal · ${T.q} pcs</span><b>${inr(T.sub)}</b></div>${T.d?`<div class="cc9-r"><span>Discount</span><b>−${inr(T.d)}</b></div>`:''}${T.g?`<div class="cc9-r"><span>GST ${Q.gst}%</span><b>+${inr(T.g)}</b></div>`:''}<div class="cc9-t"><span>Kul</span><span>${inr(T.t)}</span></div><p>Valid ${till} tak${Q.note?' · '+esc(Q.note):''}</p>${st==='ok'?`<div class="cc9-a"><span>🧾 Invoice ban gaya</span></div>`:`<div class="cc9-a"><span class="p">✓ Accept karein</span><span>💬 Baat karein</span></div>`}</div></div>`; }
-window.qtSend=function(){ qtVals(); if(QT.mode==='ord') return aoSave(); if(!QT.rows.some(r=>r.n&&(+r.r||0)>0)){ toast('Item ka naam aur rate likhein'); return; } const l=L(), Q=JSON.parse(JSON.stringify(QT));
+  return `<div class="cc9"><div class="cc9-h"><em>🧾</em><span>Quotation ${no}</span><small class="${st==='ok'?'ok':''}">${st==='ok'?'✓ ACCEPTED':'⏳ PENDING'}</small></div><div class="cc9-b">${Q.rows.filter(r=>r.n).map(r=>`<div class="cc9-li">${r.img?`<img src="${r.img}" alt="">`:'<i>📦</i>'}<div><b>${esc(r.n)}${r.sz?' · '+esc(r.sz):''}</b><small>${+r.q||0} × ${inr(r.r)}</small></div><b>${inr(lt(r))}</b></div>`).join('')}<div class="cc9-r"><span>Subtotal · ${T.q} pcs</span><b>${inr(T.sub)}</b></div>${T.d?`<div class="cc9-r"><span>Discount</span><b>−${inr(T.d)}</b></div>`:''}${T.g?`<div class="cc9-r"><span>GST ${Q.gst}%</span><b>+${inr(T.g)}</b></div>`:''}<div class="cc9-t"><span>Kul</span><span>${inr(T.t)}</span></div><p>Valid ${till} tak${Q.note?' · '+esc(Q.note):''}</p>${st==='ok'?`<div class="cc9-a"><span>🧾 Invoice ban gaya</span></div>`:`<div class="cc9-a"><span class="p">✓ Accept karein</span><span>💬 Baat karein</span></div>`}</div></div>`; }
+window.qtSend=function(){ qtVals(); if(QT.mode==='ord') return aoSave(); if(!QT.rows.some(r=>r.n&&(+r.r||0)>0)){ toast('Item ka naam aur rate likhein'); return; } const l=L(), Q=JSON.parse(JSON.stringify(QT)); Q.rows.forEach(r=>{ delete r.b; });
   if(QT.edit){ const m=l.msgs.find(x=>x.id===QT.edit); if(m){ (m.hist=m.hist||[]).push({t:Date.now(),old:m.txt,act:'edit'}); Q.no=m.data.no; m.data=Q; m.txt=qtHtml(Q,Q.no,'p'); m.ed=1; m.st=null; close('cxQOv'); prog(l,m); sdShRender(); sdChatBottom(); toast('✓ Quotation badli — customer dobara dekhega');
     setTimeout(()=>{ if(!m.del) acceptQ(l,m); },3500); return; } }
   Q.no='#Q-'+String(Date.now()).slice(-4); close('cxQOv');
@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=316;
+window.KO_V=317;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -33055,5 +33055,120 @@ body.kdd-on #shopOv #shopBody,body.kdd-on #shopOv .ksf-top{scroll-padding-top:52
   window.kvOpen=function(k){ build(); VW=k||'shop'; cur=V[VW].start; hintT=0; ov.classList.add('on'); try{ history.pushState({kv:1},''); }catch(e){} show(); };
   function close(fromPop){ ov.classList.remove('on'); IMG=null; pimg.removeAttribute('src'); if(!fromPop){ try{ if(history.state&&history.state.kv) history.back(); }catch(e){} } }
   window.kvClose=()=>close(false);
+})();
+</script>
+
+<style id="v317-css">
+/* ===== v317: POS quick edit (⋮), inventory card corner toggle + caret, bill row size + buy/sell ===== */
+#sdPos .sd-pi .pi-dot{position:absolute;top:6px;right:6px;z-index:3;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);display:grid;place-items:center;cursor:pointer;padding:0}
+#sdPos .sd-pi .pi-dot svg{width:16px;height:16px}
+#qeOv{position:fixed;inset:0;z-index:100600;background:rgba(20,14,6,.5);display:flex;align-items:flex-end;justify-content:center}
+#qeOv .qe{width:100%;max-width:520px;background:#FFFCF6;border-radius:24px 24px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto;animation:qeUp .28s ease}
+@keyframes qeUp{from{transform:translateY(40%);opacity:.3}}
+#qeOv .qe-h{display:flex;gap:10px;align-items:center}
+#qeOv .qe-h .im{width:52px;height:60px;border-radius:12px;overflow:hidden;background:#f3ecda;flex:none;display:grid;place-items:center;font-size:24px}#qeOv .qe-h .im img{width:100%;height:100%;object-fit:cover}
+#qeOv .qe-h b{display:block;font-size:15px;line-height:1.25}#qeOv .qe-h small{font-size:12px;font-weight:700;color:#8a8070}
+#qeOv .qe-h .x{margin-left:auto;width:38px;height:38px;border-radius:12px;border:0;background:#F3EBDD;font-size:16px;cursor:pointer;flex:none}
+#qeOv .qe-l{font-size:11.5px;font-weight:800;color:#8a7a5a;letter-spacing:.04em;margin:14px 2px 6px;display:flex;justify-content:space-between}
+#qeOv .qe-p{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#qeOv .qe-p label{background:#fff;border:1.5px solid #EDE2CB;border-radius:14px;padding:7px 9px}
+#qeOv .qe-p label.s{border-color:#EE6A0D}
+#qeOv .qe-p small{display:block;font-size:11px;font-weight:800;color:#8a7a5a}
+#qeOv .qe-p span{display:flex;align-items:center;font-weight:900;font-size:16px}
+#qeOv .qe-p input{width:100%;min-width:0;border:0;outline:none;background:none;font:900 16px Poppins,system-ui;color:#17130f;padding:2px 0 0 2px}
+#qeOv .qe-m{display:flex;gap:8px;margin-top:8px}
+#qeOv .qe-m div{flex:1;background:#EEF8F1;border-radius:12px;padding:7px 10px;font-size:11.5px;font-weight:800;color:#0a6a40}
+#qeOv .qe-m div b{display:block;font-size:15px}
+#qeOv .qe-m div.r{background:#FDECEA;color:#a3281b}
+#qeOv .qe-s{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#qeOv .qe-s>div{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #EDE2CB;border-radius:14px;padding:6px}
+#qeOv .qe-s>div.z{border-color:#f3c4bd;background:#fff8f7}
+#qeOv .qe-s em{font-style:normal;font-weight:900;font-size:13px;background:#F3EBDD;border-radius:9px;padding:6px 8px;min-width:34px;text-align:center}
+#qeOv .qe-s button{width:32px;height:32px;border-radius:50%;border:1.5px solid #E5D6B2;background:#fff;font:900 17px Poppins;cursor:pointer;flex:none}
+#qeOv .qe-s input{width:100%;min-width:0;text-align:center;border:0;outline:none;font:900 17px Poppins;background:none}
+#qeOv .qe-on{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid #EDE2CB;border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:800;font-size:13.5px}
+#qeOv .qe-on small{display:block;font-size:11.5px;color:#8a8070;font-weight:700}
+#qeOv .qe-b{display:flex;gap:8px;margin-top:14px}
+#qeOv .qe-b button{flex:1;border:0;border-radius:14px;padding:13px;font:800 14px Poppins,'Noto Sans Devanagari';cursor:pointer;background:#F3EBDD;color:#17130f}
+#qeOv .qe-b button.o{flex:1.6;background:#17130f;color:#F5D58A}
+/* inventory card: toggle in corner, caret */
+#sdSh .cv-c{position:relative}
+#sdSh .cv-h{align-items:flex-start}
+#sdSh .cv-h .rt{gap:6px;align-self:stretch}
+#sdSh .cv-h .rt .cv-tg{order:-1}
+#sdSh .cv-h .rt .cv-car{margin-top:auto;width:30px;height:30px;border-radius:50%;background:#F5EFDF;display:grid;place-items:center;transition:transform .3s}
+#sdSh .cv-h .rt .cv-car svg{width:16px;height:16px}
+#sdSh .cv-c.open .cv-h .rt .cv-car{transform:rotate(180deg);background:#17130f;color:#F5D58A}
+#sdSh .cv-tr .cv-sw{display:none!important}
+#sdSh .cv9-g{align-items:center}
+#sdSh .cv9-g .cv-up{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1.5px solid #E5D6B2;background:#fff;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+#sdSh .cv9-g .cv-up svg{width:18px;height:18px}
+/* bill row: size instead of delete, small corner x, buy/sell */
+#cxQOv .q9r{position:relative}
+#cxQOv .q9xc{position:absolute;top:-8px;right:-6px;width:24px!important;height:24px!important;border-radius:50%!important;background:#fff!important;border:1.5px solid #F1C9C2!important;color:#c0392b;font-size:11px!important;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.1);z-index:2;padding:0}
+#cxQOv .q9sz{flex:none;border:1.5px solid #EE6A0D;background:#FFF6EE;color:#C2540A;border-radius:10px;font:800 13px Poppins,system-ui;padding:6px 4px;max-width:72px;outline:none;cursor:pointer}
+#cxQOv .q9sz.e{border-color:#E7DCC6;background:#fff;color:#8a8070}
+#cxQOv .q9pl{display:flex;align-items:center;gap:8px;margin-top:7px;padding-top:7px;border-top:1px dashed #EFE3CC;font-size:11.5px;font-weight:800;color:#8a7a5a}
+#cxQOv .q9pl label{display:flex;align-items:center;gap:3px;background:#F7F2E7;border-radius:9px;padding:3px 8px}
+#cxQOv .q9pl input{width:62px;border:0;background:none;outline:none;font:800 13px Poppins;color:#17130f}
+#cxQOv .q9mg{margin-left:auto;text-align:right}
+#cxQOv .q9mg b{color:#0a7a4a}#cxQOv .q9mg b.r{color:#c0392b}
+#cxQOv .q9pl i{font-style:normal;font-size:10px;color:#a89a7a}
+</style>
+<script id="v317">
+(function(){
+  const $=id=>document.getElementById(id);
+  const num=v=>{ try{ return pxN(v); }catch(e){ return +String(v||'').replace(/[^\d.]/g,'')||0; } };
+  const money=n=>{ try{ return inr(n); }catch(e){ return '₹'+n; } };
+  const setPx=(old,v)=>(typeof old==='string'&&old.trim().startsWith('₹'))?'₹'+v:String(v);
+  const dots='<svg viewBox="0 0 24 24" fill="#17130f"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
+  const car='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  /* ---------- 1) POS tile: ⋮ quick edit ---------- */
+  try{ const _g=sdPosGrid; sdPosGrid=function(){ const r=_g.apply(this,arguments); try{ document.querySelectorAll('#sdPos .sd-pi').forEach(t=>{ if(t.querySelector('.pi-dot')) return; const j=t.dataset.j; if(j==null) return; t.insertAdjacentHTML('beforeend',`<button class="pi-dot" aria-label="Jaldi badlein" onclick="event.stopPropagation();posQE(${j})">${dots}</button>`); }); }catch(e){} return r; }; window.sdPosGrid=sdPosGrid; sdPosGrid(); }catch(e){}
+  let QE=null;
+  window.posQE=function(j){ const p=posP()[j]; if(!p) return; const X=p[6]||{}; const S=posSizes(p);
+    QE={j,sell:posPrice(p),buy:posBuy(p),mrp:num(p[5]),on:!posOut(p),sz:S.length?S.map(o=>({l:o.l,n:+o.s||0})):null,q:+p[4]||0}; draw(); };
+  function mg(){ const s=+QE.sell||0,b=+QE.buy||0; return {pct:s?Math.round((s-b)/s*100):0,pr:s-b}; }
+  function tot(){ return QE.sz?QE.sz.reduce((a,o)=>a+(+o.n||0),0):(+QE.q||0); }
+  function draw(){ const p=posP()[QE.j]; let o=$('qeOv'); if(!o){ o=document.createElement('div'); o.id='qeOv'; o.onclick=e=>{ if(e.target===o) qeClose(); }; document.body.appendChild(o); }
+    const m=mg(), T=tot();
+    const sz=QE.sz?QE.sz.map((o,k)=>`<div class="${o.n<=0?'z':''}"><em>${o.l}</em><button onclick="qeAdj(${k},-1)">−</button><input type="number" inputmode="numeric" value="${o.n}" oninput="qeSet(${k},this.value)"><button onclick="qeAdj(${k},1)">＋</button></div>`).join('')
+      :`<div style="grid-column:1/-1"><em>Qty</em><button onclick="qeAdj(-1,-1)">−</button><input type="number" inputmode="numeric" value="${QE.q}" oninput="qeSet(-1,this.value)"><button onclick="qeAdj(-1,1)">＋</button></div>`;
+    o.innerHTML=`<div class="qe"><div class="qe-h"><div class="im">${p[3]?`<img src="${p[3]}" alt="">`:p[0]}</div><div><b>${p[1]}</b><small>${posCat(p)} · जल्दी बदलें</small></div><button class="x" onclick="qeClose()" aria-label="बंद">✕</button></div>
+     <div class="qe-l"><span>💰 दाम</span></div>
+     <div class="qe-p"><label><small>Buy (ख़रीद)</small><span>₹<input type="number" inputmode="numeric" value="${QE.buy}" oninput="qeV('buy',this.value)"></span></label><label class="s"><small>Sell (बिक्री)</small><span>₹<input type="number" inputmode="numeric" value="${QE.sell}" oninput="qeV('sell',this.value)"></span></label><label><small>MRP</small><span>₹<input type="number" inputmode="numeric" value="${QE.mrp||''}" placeholder="—" oninput="qeV('mrp',this.value)"></span></label></div>
+     <div class="qe-m" id="qeM"><div class="${m.pr<0?'r':''}">Margin<b>${m.pct}%</b></div><div class="${m.pr<0?'r':''}">हर पीस पर मुनाफ़ा<b>${money(m.pr)}</b></div><div style="background:#F5EFDF;color:#6b5a3a">Stock value<b id="qeSV">${money(T*(+QE.buy||0))}</b></div></div>
+     <div class="qe-l"><span>📦 कितने पीस हैं</span><span id="qeT">कुल ${T} pcs</span></div>
+     <div class="qe-s">${sz}</div>
+     <div class="qe-on"><div>${QE.on?'🟢 ON — बिक रहा है':'🔴 OFF — हर जगह Out of stock'}<small>ग्राहक को दिखे या नहीं</small></div><div class="cv-tg ${QE.on?'on':''}" onclick="QE_on()"><i></i></div></div>
+     <div class="qe-b"><button onclick="qeClose();pqOpen(${QE.j})">✏️ पूरा Edit</button><button class="o" onclick="qeSave()">✓ Save करें</button></div></div>`; }
+  window.QE_on=()=>{ QE.on=!QE.on; draw(); };
+  window.qeV=(k,v)=>{ QE[k]=v; const m=mg(), b=$('qeM'); if(b){ const d=b.children; d[0].className=d[1].className=m.pr<0?'r':''; d[0].querySelector('b').textContent=m.pct+'%'; d[1].querySelector('b').textContent=money(m.pr); $('qeSV').textContent=money(tot()*(+QE.buy||0)); } };
+  window.qeAdj=(k,d)=>{ if(k<0) QE.q=Math.max(0,(+QE.q||0)+d); else QE.sz[k].n=Math.max(0,(+QE.sz[k].n||0)+d); draw(); };
+  window.qeSet=(k,v)=>{ v=Math.max(0,Math.round(+v||0)); if(k<0) QE.q=v; else QE.sz[k].n=v; $('qeT').textContent='कुल '+tot()+' pcs'; $('qeSV').textContent=money(tot()*(+QE.buy||0)); };
+  window.qeClose=()=>{ const o=$('qeOv'); if(o) o.remove(); };
+  window.qeSave=function(){ const j=QE.j, p=posP()[j]; if(!p) return; const sell=Math.round(+QE.sell||0), buy=Math.round(+QE.buy||0);
+    if(sell<=0){ toast('Sell दाम लिखें'); return; }
+    p[2]=setPx(p[2],sell); const X=p[6]=p[6]||{}; X.buy=String(buy); try{ if(typeof POSBUY==='object') POSBUY[p[1]]=buy; }catch(e){}
+    if(+QE.mrp>0) p[5]=setPx(p[5]||'₹',Math.round(+QE.mrp));
+    try{ if(QE.sz){ posSizes(p).forEach((o,k)=>{ const n=+QE.sz[k].n||0, cur=+o.s||0; if(n!==cur) posVApply(p,o,n,n-cur); }); } else { const n=+QE.q||0, cur=+p[4]||0; if(n!==cur) posVApply(p,null,n,n-cur); } }catch(e){}
+    if(QE.on===posOut(p)) posTog(j);
+    try{ posSync(p); }catch(e){} try{ posRefreshAll(); }catch(e){} try{ if(typeof INVSHOW!=='undefined'&&INVSHOW) cvRe(); }catch(e){}
+    qeClose(); toast('✓ '+p[1].split(' – ')[0]+' अपडेट हो गया'); };
+  /* ---------- 2) Inventory card: caret + toggle corner ---------- */
+  try{ const _c=cvCard; cvCard=function(p,i){ let h=_c.apply(this,arguments);
+      h=h.replace(/(<div class="rt">[\s\S]*?<div class="cv-tg[^"]*" onclick="event\.stopPropagation\(\);posTog\(\d+\)"><i><\/i><\/div>)/,`$1<span class="cv-car" aria-hidden="true">${car}</span>`);
+      h=h.replace(/(<div class="cv9-g">[\s\S]*?\+ Photo<\/label>)/,`$1<button class="cv-up" aria-label="बंद करें" onclick="event.stopPropagation();cvX(${i})" style="transform:rotate(180deg)">${car}</button>`);
+      return h; }; window.cvCard=cvCard; }catch(e){}
+  /* ---------- 3) Bill row helpers ---------- */
+  const DEF=['S','M','L','XL','XXL','Free'];
+  const prodBy=n=>{ try{ const P=posP()||[]; const b=String(n||'').trim().toLowerCase(); return P.find(x=>x[1].toLowerCase()===b)||null; }catch(e){ return null; } };
+  window.qtSzSel=function(r){ const p=prodBy(r.n); const L=p&&posSizes(p).length?posSizes(p).map(o=>o.l):DEF; const cur=r.sz||'';
+    const opts=['<option value="">Size</option>'].concat(L.map(l=>{ const st=p?(()=>{ const o=posSizes(p).find(o=>o.l===l); return o?' ('+(+o.s||0)+')':''; })():''; return `<option value="${l}" ${cur===l?'selected':''}>${l}${st}</option>`; }));
+    if(cur&&!L.includes(cur)) opts.push(`<option selected>${cur}</option>`);
+    return `<select class="q9sz ${cur?'':'e'}" aria-label="Size" onchange="this.classList.toggle('e',!this.value);qtLive()">${opts.join('')}</select>`; };
+  window.qtMg=function(r){ const s=+r.r||0, b=+r.b||0; if(!b||!s) return '<i>Buy लिखें तो मुनाफ़ा दिखेगा</i>'; const pr=(s-b)*(+r.q||1), pc=Math.round((s-b)/s*100); return `मुनाफ़ा <b class="${pr<0?'r':''}">${money(pr)}</b> · ${pc}%`; };
+  window.qtBuyLn=function(r){ if(r.b==null||r.b===''){ const p=prodBy(r.n); if(p) r.b=posBuy(p); }
+    return `<div class="q9pl"><label>Buy ₹<input class="q9bb" type="number" inputmode="numeric" value="${r.b??''}" placeholder="0" oninput="qtLive()"></label><span class="q9mg">${qtMg(r)}</span></div><div style="font-size:10px;color:#a89a7a;font-weight:700;margin-top:3px">🔒 Buy दाम सिर्फ़ आपको दिखता है, ग्राहक को नहीं</div>`; };
 })();
 </script>
