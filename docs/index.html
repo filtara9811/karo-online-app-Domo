@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=327;
+window.KO_V=328;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -34233,5 +34233,137 @@ body:has(#sdOv.nvh) #o2B{transform:translateY(140px);opacity:0}
         sh.querySelectorAll('.inv-cl .inv-cc').forEach(c=>{ if(c.parentNode.classList.contains('o7-w')) return; const nm=c.querySelector('.nm'); const w=document.createElement('div'); w.className='o7-w'; c.parentNode.insertBefore(w,c); w.appendChild(c); if(nm) w.appendChild(nm); });
         const sb=sh.querySelector('.o6-sb'); if(sb){ const L=staffL(), cur=(BILLS[BCUR]&&BILLS[BCUR].staff)||'Ashu', i=Math.max(0,L.findIndex(s=>s.n===cur)); sb.innerHTML=`${av(L[i]||{n:cur},i)}<span>${E(cur)} ▾</span>`; }
       }catch(e){} return r; }; window.posCart=posCart; }catch(e){}
+})();
+</script>
+<style id="v328-css">
+/* ===== v328: rang hataya, patli scanner line + pause, neeche summary chip + Bill Now beech me, customer profile + OCR, sujhav, staff mode, offline ===== */
+.o5-r .t .vv button.c{display:none!important}
+.o5-sb{padding:7px 12px!important;border-radius:99px!important;font-size:12.5px!important;margin:0 0 8px!important;background:#2a2622!important}
+.o5-sc{height:118px!important;margin:0 0 6px!important}
+.o5-sc .pz{position:absolute;top:8px;right:46px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:13px;cursor:pointer}
+.o5-sc.paused video{filter:grayscale(1) brightness(.5)}
+.o5-sc.paused .ln{display:none}
+.o5-mi{margin:0 0 8px!important}.o5-mi input{padding:7px 10px!important}
+/* neeche: summary chip + Bill Now */
+#sdSh.o5 .inv-cs{padding-bottom:8px!important;margin-bottom:8px!important}
+#sdSh.o5 .inv-pay{display:flex!important;gap:10px!important}
+#sdSh.o5 .inv-pay .l{display:flex!important;flex-direction:column;gap:4px;min-width:0;flex:1}
+#sdSh.o5 .o7-w:has(.inv-cc.on){display:none!important}
+#sdSh.o5 .o6-sb .av{width:32px!important;height:32px!important;font-size:13px!important}
+#sdSh.o5 .inv-ca{width:34px!important;height:34px!important;font-size:17px!important}
+#sdSh.o5 .inv-cs{padding-bottom:6px!important;margin-bottom:6px!important;align-items:center!important}
+.o8-sum>div{min-width:0}.o8-sum small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.o8-sum{display:flex;align-items:center;gap:8px}
+.o8-sum .th{display:flex}.o8-sum .th img,.o8-sum .th i{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid #141210;margin-left:-11px;background:#4a433b;display:grid;place-items:center;font-style:normal}
+.o8-sum .th :first-child{margin-left:0}
+.o8-sum b{display:block!important;font:900 17px Poppins!important;color:#fff!important;line-height:1.1}
+.o8-sum small{display:block!important;font:600 11px Poppins!important;color:rgba(255,255,255,.7)!important}
+#sdSh.o5 .inv-pay .l>b,#sdSh.o5 .inv-pay .l>small{display:none!important}
+#sdSh.o5 .inv-pay .o6-pb{align-self:flex-start;margin:0!important;padding:4px 9px!important;font-size:11.5px!important}
+#sdSh.o5 .inv-go{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+/* customer details */
+.o8-pf{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 0 10px;position:relative}
+.o8-pf .ph{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#F5D58A,#C9A04A);display:grid;place-items:center;color:#17130f;font:900 32px Poppins;overflow:hidden;cursor:pointer;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.15);position:relative}
+.o8-pf .ph img{width:100%;height:100%;object-fit:cover}
+.o8-pf .ph i{position:absolute;right:2px;bottom:2px;width:26px;height:26px;border-radius:50%;background:#17130f;color:#fff;font-size:12px;display:grid;place-items:center;font-style:normal}
+.o8-pf b{font:800 15px Poppins}.o8-pf small{font:700 12px Poppins,'Noto Sans Devanagari';color:#8a7a5a}
+.o8-pm{display:flex;gap:8px}.o8-pm label{border:1.5px solid #E7DCC6;background:#fff;border-radius:99px;padding:6px 12px;font:800 12px Poppins;cursor:pointer}
+.o8-dc{display:flex;gap:8px;margin:4px 0 10px}
+.o8-dc label{flex:1;border:1.5px dashed #C9B68C;background:#FFF8EE;border-radius:12px;padding:9px 6px;text-align:center;font:800 12px Poppins,'Noto Sans Devanagari';cursor:pointer}
+.o8-dc label small{display:block;font:600 10px Poppins;color:#8a7a5a;margin-top:2px}
+.o8-oc{font:700 12px Poppins,'Noto Sans Devanagari';color:#C2540A;margin:-4px 0 8px;text-align:center}
+.o8-sg{display:flex;flex-direction:column;gap:6px;margin:-4px 0 8px}
+.o8-sg div,.cnm-r{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #EFE3CC;border-radius:12px;padding:7px 9px;cursor:pointer}
+.o8-sg .av,.cnm-r .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 14px Poppins;flex:none;overflow:hidden;background:#7c5cff}
+.o8-sg .av img,.cnm-r .av img{width:100%;height:100%;object-fit:cover}
+.o8-sg b{display:block;font:800 13.5px Poppins}.o8-sg small{font:600 11.5px Poppins;color:#8a7a5a}
+.cnm-nw{font:700 12px Poppins,'Noto Sans Devanagari';color:#0a7a4a;padding:4px 2px}
+/* staff mode */
+body.ko-stf .q5-p label:first-child,body.ko-stf .q5-st div:nth-child(4),body.ko-stf .q5-st2,body.ko-stf #o2Sh .sm,body.ko-stf .hs-w .hs-pl,body.ko-stf [onclick*="pnl"],body.ko-stf .o5-r .t .m .pe{pointer-events:none}
+body.ko-stf .q5-p label:first-child,body.ko-stf .q5-st div:nth-child(4),body.ko-stf .q5-st2{display:none!important}
+.o8-stb{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top,0px));z-index:100995;background:#17130f;color:#F5D58A;border-radius:99px;padding:5px 12px;font:800 11.5px Poppins;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+.o8-pin{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.o8-pin input{width:46px;height:54px;text-align:center;font:900 24px Poppins;border:2px solid #E7DCC6;border-radius:12px;outline:none}
+/* offline */
+.o8-off{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:100996;background:#B42318;color:#fff;border-radius:99px;padding:7px 14px;font:800 12px Poppins,'Noto Sans Devanagari';box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:nowrap}
+.o8-off.ok{background:#16A34A}
+</style>
+<script id="v328">
+(function(){
+  const $=id=>document.getElementById(id), E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const T=m=>{ try{ toast(m); }catch(e){} }, money=n=>{ try{ return inr(Math.round(n)); }catch(e){ return '₹'+Math.round(n); } };
+  const LS=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k)||'null')??d; }catch(e){ return d; } }, SS=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const G=['#7c5cff','#16a34a','#e11d48','#0284c7','#d97706','#0d9488'], gc=s=>G[[...String(s||'?')].reduce((a,c)=>a+c.charCodeAt(0),0)%6];
+  const CPH=m=>(LS('ko_cph',{})[m])||'';
+  const spend=c=>(c&&c.h||[]).reduce((s,x)=>s+(+x.a||0),0);
+  /* ---------- 1) scanner: patli line + pause ---------- */
+  let PAUSE=false;
+  function fixScan(){ const sc=document.querySelector('#o5Scn .o5-sc'); if(!sc) { const sb=document.querySelector('#o5Scn .o5-sb'); if(sb) sb.innerHTML='📷 Scanner kholein <span>›</span>'; return; }
+    if(!sc.querySelector('.pz')){ sc.insertAdjacentHTML('beforeend',`<button class="pz" onclick="o8Pz()" aria-label="Rokein">${PAUSE?'▶':'⏸'}</button>`); }
+    sc.classList.toggle('paused',PAUSE); const v=sc.querySelector('video'); if(v){ if(PAUSE) v.pause(); else if(v.paused) v.play().catch(()=>{}); } const tx=sc.querySelector('.tx'); if(tx) tx.textContent=PAUSE?'⏸ Ruka hua — ▶ dabakar dobara chalayein':'Barcode frame me rakhein · item apne-aap judega'; }
+  window.o8Pz=function(){ PAUSE=!PAUSE; const b=document.querySelector('#o5Scn .pz'); if(b) b.textContent=PAUSE?'▶':'⏸'; fixScan(); };
+  try{ const _a=o5Add; o5Add=function(code,auto){ if(auto&&PAUSE) return; return _a.apply(this,arguments); }; window.o5Add=o5Add; }catch(e){}
+  /* ---------- 2) neeche summary chip ---------- */
+  function foot(){ const sh=$('sdSh'); if(!sh||!sh.classList.contains('o5')) return; const l=sh.querySelector('.inv-pay .l'); if(!l||l.querySelector('.o8-sum')) return; const ks=Object.keys(sdCart), q=ks.reduce((s,k)=>s+(+sdCart[k]||0),0), C=posCalc();
+    const ims=ks.slice(0,3).map(k=>{ const p=posByName(k); return p&&p[3]?`<img src="${p[3]}" alt="">`:'<i>🛍️</i>'; }).join('');
+    l.insertAdjacentHTML('afterbegin',`<div class="o8-sum"><span class="th">${ims}</span><div><b>${money(C.grand)}</b><small>${ks.length} itm · ${q} qty · ${E(bLabel(BCUR))}</small></div></div>`); }
+  try{ const _pc=posCart; posCart=function(){ const r=_pc.apply(this,arguments); try{ foot(); fixScan(); }catch(e){} return r; }; window.posCart=posCart; }catch(e){}
+  /* ---------- 3) customer details: profile + OCR + sujhav ---------- */
+  function ocrLib(){ return new Promise((res,rej)=>{ if(window.Tesseract) return res(); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload=()=>res(); s.onerror=()=>rej(new Error('lib')); document.head.appendChild(s); }); }
+  async function ocr(file){ await ocrLib(); const w=await Tesseract.createWorker('eng',1,{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int'}); const {data}=await w.recognize(file); await w.terminate(); return data.text||''; }
+  function parse(t,kind){ const L=t.split(/\n+/).map(x=>x.replace(/[|_~`]/g,' ').replace(/\s+/g,' ').trim()).filter(x=>x.length>1);
+    const mob=(t.replace(/[\s-]/g,'').match(/(?:\+?91)?([6-9]\d{9})/)||[])[1]||'';
+    let name='', addr='';
+    if(kind==='aadhaar'){ const i=L.findIndex(x=>/government of india|भारत सरकार/i.test(x)); const cand=L.slice(i+1).find(x=>/^[A-Za-z][A-Za-z .]{2,40}$/.test(x)&&!/DOB|year|male|female|india/i.test(x)); name=cand||''; const ai=L.findIndex(x=>/address|पता/i.test(x)); if(ai>=0) addr=L.slice(ai,ai+3).join(', ').replace(/^address:?\s*/i,''); }
+    else { name=(L.find(x=>/^[A-Za-z][A-Za-z .&]{2,30}$/.test(x)&&!/www|@|\.com|mobile|phone|tel|gst/i.test(x))||''); const ad=L.filter(x=>/road|rd\.?|bazar|bazaar|market|street|nagar|delhi|sector|lane|gali|shop|no\.|\d{6}/i.test(x)); addr=ad.slice(0,2).join(', '); }
+    return {name:name.trim(),mob,addr:addr.trim()}; }
+  window.o8Doc=async function(inp,kind){ const f=inp.files&&inp.files[0]; if(!f) return; const m=$('o8Oc'); if(m) m.textContent='🔍 '+(kind==='aadhaar'?'Aadhaar':'Visiting card')+' padh rahe hain… (pehli baar 10–20 sec)';
+    try{ const t=await ocr(f); const r=parse(t,kind); const set=(id,v)=>{ const e=$(id); if(e&&v&&!e.value) e.value=v; };
+      set('ncN',r.name); if(kind!=='aadhaar') set('ncM',r.mob); set('ncA',r.addr); try{ ncHit(); }catch(e){} o8NcSug();
+      if(m) m.textContent=(r.name||r.mob||r.addr)?'✓ Bhar diya — ek baar jaanch lein'+(kind==='aadhaar'?' · 🔒 Aadhaar number save nahi hota':''):'⚠️ Saaf nahi padha — haath se bhar dijiye'; }
+    catch(e){ if(m) m.textContent='⚠️ Padh nahi paaye (internet chahiye) — haath se bhar dijiye'; } inp.value=''; };
+  window.o8Ph=function(inp){ const f=inp.files&&inp.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const img=new Image(); img.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=160; const x=c.getContext('2d'), s=Math.min(img.width,img.height); x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160); window._o6cph=c.toDataURL('image/jpeg',.82); const ph=document.querySelector('.o8-pf .ph'); if(ph) ph.innerHTML=`<img src="${window._o6cph}" alt=""><i>✎</i>`; }; img.src=rd.result; }; rd.readAsDataURL(f); inp.value=''; };
+  window.o8PhMenu=function(){ const m=document.querySelector('.o8-pm'); if(m) m.style.display=m.style.display==='flex'?'none':'flex'; };
+  function prof(){ const box=document.querySelector('#ivNc .iv-nc'); if(!box) return; const old=box.querySelector('.o6-cp'); if(old) old.remove(); if(box.querySelector('.o8-pf')) return;
+    const m=($('ncM')||{}).value||'', c=m.length===10?CUSTS.find(x=>x.m===m):null, nm=($('ncN')||{}).value||'', ph=CPH(m);
+    box.querySelector('.h').insertAdjacentHTML('afterend',`<div class="o8-pf"><div class="ph" onclick="o8PhMenu()">${ph?`<img src="${ph}" alt="">`:E((nm||'?')[0].toUpperCase())}<i>📷</i></div><div class="o8-pm" style="display:none"><label>📷 Camera<input type="file" accept="image/*" capture="user" hidden onchange="o8Ph(this)"></label><label>🖼️ Gallery<input type="file" accept="image/*" hidden onchange="o8Ph(this)"></label></div><b id="o8Pn">${E(nm||'Naya grahak')}</b><small id="o8Ps">${c?`${c.h.length} bill · ${money(spend(c))} ki kharidari${c.due?' · baaki ₹'+c.due:''}`:'Pehli baar'}</small></div>
+      <div class="o8-dc"><label>🪪 Visiting card<small>photo se bhar jaye</small><input type="file" accept="image/*" hidden onchange="o8Doc(this,'card')"></label><label>🆔 Aadhaar<small>naam + pata</small><input type="file" accept="image/*" hidden onchange="o8Doc(this,'aadhaar')"></label></div><div class="o8-oc" id="o8Oc"></div>`);
+    const n=$('ncN'); if(n&&!n._o8){ n._o8=1; n.addEventListener('input',()=>{ const p=$('o8Pn'); if(p) p.textContent=n.value||'Naya grahak'; const a=document.querySelector('.o8-pf .ph'); if(a&&!a.querySelector('img')) a.firstChild.textContent=(n.value||'?')[0].toUpperCase(); o8NcSug(); }); n.insertAdjacentHTML('afterend','<div class="o8-sg" id="o8Sg"></div>'); }
+    const mi=$('ncM'); if(mi&&!mi._o8){ mi._o8=1; mi.addEventListener('input',()=>{ const v=mi.value, cc=v.length===10?CUSTS.find(x=>x.m===v):null; const s=$('o8Ps'); if(s) s.textContent=cc?`${cc.h.length} bill · ${money(spend(cc))} ki kharidari`:'Pehli baar'; const p=CPH(v), a=document.querySelector('.o8-pf .ph'); if(p&&a) a.innerHTML=`<img src="${p}" alt=""><i>📷</i>`; }); } }
+  window.o8NcSug=function(){ const n=(($('ncN')||{}).value||'').trim().toLowerCase(), el=$('o8Sg'); if(!el) return; if(n.length<1){ el.innerHTML=''; return; }
+    const L=CUSTS.filter(c=>c.n.toLowerCase().includes(n)&&c.m!==(($('ncM')||{}).value)).slice(0,3);
+    el.innerHTML=L.map(c=>`<div onclick="o8NcPick('${c.m}')"><span class="av" style="background:${gc(c.n)}">${CPH(c.m)?`<img src="${CPH(c.m)}" alt="">`:E(c.n[0])}</span><div><b>${E(c.n)}</b><small>${c.m.slice(0,2)}••••${c.m.slice(-4)} · ${c.h.length} bill · ${money(spend(c))}</small></div></div>`).join(''); };
+  window.o8NcPick=function(m){ const c=CUSTS.find(x=>x.m===m); if(!c) return; $('ncN').value=c.n; $('ncM').value=c.m; if($('ncA')&&c.addr) $('ncA').value=c.addr; if($('ncG')&&c.gst) $('ncG').value=c.gst; $('o8Sg').innerHTML=''; $('ncM').dispatchEvent(new Event('input')); try{ ncHit(); }catch(e){} const p=$('o8Pn'); if(p) p.textContent=c.n; };
+  try{ const _n=ncPop; ncPop=function(){ const r=_n.apply(this,arguments); try{ prof(); }catch(e){ console.log(e); } return r; }; window.ncPop=ncPop; }catch(e){}
+  /* ---------- 4) basket popup: behtar sujhav ---------- */
+  try{ const _s=cnmSug; cnmSug=function(){ const r=_s.apply(this,arguments); try{ const el=$('cnmS'), n=$('cnmN').value.trim(), m=$('cnmM').value.replace(/\D/g,''); if(!el) return r;
+        el.querySelectorAll('.cnm-r').forEach(row=>{ const mm=(row.getAttribute('onclick')||'').match(/'(\d{10})'/); const c=mm&&CUSTS.find(x=>x.m===mm[1]); if(!c) return; const av=row.querySelector('.av'); if(av){ av.style.background=gc(c.n); const p=CPH(c.m); if(p) av.innerHTML=`<img src="${p}" alt="">`; } const sm=row.querySelector('small'); if(sm) sm.textContent=`${c.m.slice(0,2)}••••${c.m.slice(-4)} · ${c.h.length} bill · ${money(spend(c))}`; });
+        if(!el.querySelector('.cnm-r')&&(n||m.length===10)) el.innerHTML=`<div class="cnm-nw">✚ Naya grahak — "${E(n||m)}" ke naam se basket banegi</div>`; }catch(e){} return r; }; window.cnmSug=cnmSug; }catch(e){}
+  /* ---------- 5) staff mode (PIN) ---------- */
+  const SK='ko_staff', SM='ko_stmode';
+  const staffL=()=>LS(SK,null)||[{n:'Ashu',m:'',r:'Malik'},{n:'Rahul',m:'',r:'Counter'},{n:'Sana',m:'',r:'Counter'},{n:'Imran',m:'',r:'Helper'}];
+  function applyMode(){ const s=LS(SM,null); document.body.classList.toggle('ko-stf',!!(s&&s.on&&s.who&&!/malik|owner/i.test(s.role||''))); let b=document.querySelector('.o8-stb'); if(s&&s.on&&s.who){ if(!b){ b=document.createElement('div'); b.className='o8-stb'; b.onclick=()=>o8Lock(); document.body.appendChild(b); } b.textContent='👤 '+s.who+' · staff mode 🔒'; } else if(b) b.remove(); }
+  window.o8Lock=function(){ const L=staffL(), s=LS(SM,{on:false});
+    o2Sheet(`<div class="hd"><b>🔒 Staff mode</b><button onclick="o2X()">✕</button></div><p class="nt" style="margin:8px 0">Chalu karne par staff ko kharid daam, munafa aur P&L nahi dikhega. Har staff apne PIN se khole — bill apne-aap uske naam judega.</p>
+      <div class="sf">${L.map((x,i)=>`<div onclick="o8Pin(${i})"><span class="av" style="background:${G[i%6]}">${x.ph?`<img src="${x.ph}" alt="">`:E(x.n[0])}</span><div class="t"><b>${E(x.n)}${s.on&&s.who===x.n?' ✓':''}</b><small>${E(x.r||'Staff')} · PIN ${x.pin?'••••':'abhi nahi (pehli baar banayein)'}</small></div></div>`).join('')}</div>
+      ${s.on?`<div class="bt" style="margin-top:12px"><button class="n" style="flex-basis:100%" onclick="o8Off()">🔓 Staff mode band karein (Malik PIN)</button></div>`:''}`); };
+  window.o8Pin=function(i,step){ const L=staffL(), x=L[i]; const make=!x.pin;
+    o2Sheet(`<div class="hd"><b>${make?'Naya PIN banayein':'PIN daalein'} · ${E(x.n)}</b><button onclick="o8Lock()">‹</button></div><div class="o8-pin">${[0,1,2,3].map(k=>`<input inputmode="numeric" maxlength="1" oninput="this.value=this.value.replace(/\\D/g,'');if(this.value&&this.nextElementSibling)this.nextElementSibling.focus();if(${k}===3)o8PinGo(${i})">`).join('')}</div><p class="nt">${make?'4 ank ka PIN chuniye — yaad rakhiye':'4 ank ka PIN'}</p>`); setTimeout(()=>{ const f=document.querySelector('.o8-pin input'); if(f) f.focus(); },100); };
+  window.o8PinGo=function(i){ const v=[...document.querySelectorAll('.o8-pin input')].map(x=>x.value).join(''); if(v.length<4) return; const L=staffL(), x=L[i];
+    if(!x.pin){ x.pin=v; SS(SK,L); } else if(x.pin!==v){ T('❌ Galat PIN'); document.querySelectorAll('.o8-pin input').forEach(e=>e.value=''); document.querySelector('.o8-pin input').focus(); return; }
+    if(window._o8off){ window._o8off=0; if(!/malik|owner/i.test(x.r||'')){ T('Sirf Malik band kar sakta hai'); o2X(); return; } SS(SM,{on:false}); applyMode(); o2X(); T('🔓 Staff mode band'); return; }
+    SS(SM,{on:true,who:x.n,role:x.r||''}); try{ if(BILLS[BCUR]) BILLS[BCUR].staff=x.n; }catch(e){} applyMode(); o2X(); T('✓ '+x.n+' — staff mode chalu'); };
+  window.o8Off=function(){ const L=staffL(), i=L.findIndex(x=>/malik|owner/i.test(x.r||'')); if(i<0){ SS(SM,{on:false}); applyMode(); o2X(); return; } window._o8off=1; o8Pin(i); };
+  try{ const _st=o6Staff; o6Staff=function(){ const r=_st.apply(this,arguments); try{ const s=document.querySelector('#o2Sh .s'); if(s&&!s.querySelector('.o8-sm')) s.insertAdjacentHTML('beforeend',`<button class="o8-sm" onclick="o8Lock()" style="width:100%;margin-top:10px;border:0;border-radius:13px;padding:12px;background:#17130f;color:#F5D58A;font:800 13.5px Poppins;cursor:pointer">🔒 Staff mode / PIN</button>`); }catch(e){} return r; }; window.o6Staff=o6Staff; }catch(e){}
+  try{ const _nb=posCart; posCart=function(){ const s=LS(SM,null); if(s&&s.on&&s.who&&BILLS[BCUR]&&!BILLS[BCUR].staff) BILLS[BCUR].staff=s.who; return _nb.apply(this,arguments); }; window.posCart=posCart; }catch(e){}
+  applyMode();
+  /* ---------- 6) bill list me unit / aadha-aadha / udhaar likha jaye ---------- */
+  try{ const _pf=posFinalize; posFinalize=function(){ const b=BILLS[BCUR]||{}, un=Object.assign({},b.un||{}), pl=window.POSPAYL, px=window.POSPAYX, n0=sdBills.length; const r=_pf.apply(this,arguments);
+      try{ if(sdBills.length>n0&&sdBills[0]){ let t=String(sdBills[0][1]||''); Object.entries(un).forEach(([k,u])=>{ if(u&&u!=='Pcs') t=t.replace(k+' ×',k+' ('+u+') ×'); }); if(px==='Split'&&pl) t+=' · '+pl; sdBills[0][1]=t; window.POSPAYL=''; } }catch(e){} return r; }; window.posFinalize=posFinalize; }catch(e){}
+  /* ---------- 7) offline: app phone me save + patti ---------- */
+  try{ if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
+  function net(){ let b=document.querySelector('.o8-off'); if(!navigator.onLine){ if(!b){ b=document.createElement('div'); b.className='o8-off'; document.body.appendChild(b); } b.className='o8-off'; b.textContent='📴 Offline — billing chalu hai, bill phone me save'; }
+    else if(b){ b.className='o8-off ok'; b.textContent='✓ Internet wapas aa gaya'; setTimeout(()=>b.remove(),2500); } }
+  addEventListener('online',net); addEventListener('offline',net); if(!navigator.onLine) net();
 })();
 </script>
