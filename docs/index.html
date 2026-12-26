@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=325;
+window.KO_V=326;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -33928,5 +33928,199 @@ body:has(#sdOv.nvh) #o2B{transform:translateY(140px);opacity:0}
     const go=sh.querySelector('.inv-go'); if(go) go.innerHTML='Bill Now'; }
   try{ const _cl=sdShClose; sdShClose=function(){ scStop(); if(SC.box) SC.box.innerHTML=''; const sh=$('sdSh'); if(sh) sh.classList.remove('o5'); return _cl.apply(this,arguments); }; window.sdShClose=sdShClose; }catch(e){}
   try{ const _sh=sdShell; sdShell=function(){ const sh=$('sdSh'); if(sh) sh.classList.remove('o5'); if(POSCTX!=='cart'){ scStop(); if(SC.box) SC.box.innerHTML=''; } return _sh.apply(this,arguments); }; window.sdShell=sdShell; }catch(e){}
+})();
+</script>
+<style id="v326-css">
+/* ===== v326: bill page smart — grahak chips, qty/daam tap, staff & payment sheets, unit/rang, bahar ke barcode, scanner gun; ⋮ popup value + multi-size barcode ===== */
+.o5-r{margin-bottom:6px!important;padding:7px!important}
+#o5Rows{margin-bottom:6px}
+.o5-r .t .m .pe{border-bottom:1.5px dashed #C2540A;color:#C2540A;cursor:pointer}
+.o5-r .t .m input{width:70px;border:1.5px solid #EE6A0D;border-radius:8px;padding:2px 6px;font:800 13px Poppins;outline:none}
+.o5-r .t .vv{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.o5-r .t .vv select,.o5-r .t .vv button{border:0;background:#8f8a80;color:#fff;border-radius:8px;padding:3px 7px;font:800 11.5px Poppins;outline:none;cursor:pointer;margin:0}
+.o5-r .t .vv button.c{background:#EFE6D3;color:#5b4a30}
+.o5-r .st span{cursor:pointer;border-bottom:1.5px dashed #bbb;padding:0 3px}
+.o5-qp{position:fixed;z-index:100960;background:#fff;border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.25);padding:10px;width:230px}
+.o5-qp b{display:block;font:800 11.5px Poppins;color:#8a7a5a;margin-bottom:8px}
+.o5-qp .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.o5-qp .g button{border:1.5px solid #E7DCC6;background:#fff;border-radius:10px;padding:9px 0;font:800 14px Poppins;cursor:pointer}
+.o5-qp .g button.on{background:#17130f;color:#F5D58A;border-color:#17130f}
+.o5-qp .c{display:flex;gap:6px;margin-top:8px}.o5-qp .c input{flex:1;min-width:0;border:1.5px solid #E7DCC6;border-radius:10px;padding:8px;font:800 14px Poppins;outline:none}.o5-qp .c button{border:0;border-radius:10px;background:#17130f;color:#F5D58A;padding:0 12px;font:800 13px Poppins;cursor:pointer}
+/* grahak chips like POS mini bar */
+#sdSh.o5 .inv-cc{flex-direction:column!important;align-items:flex-start!important;gap:0!important;padding:6px 26px 6px 6px!important;border-radius:18px!important;min-width:150px;position:relative}
+#sdSh.o5 .inv-cc::before{display:none!important}
+#sdSh.o5 .inv-cc .o6{display:flex;align-items:center;gap:8px}
+#sdSh.o5 .inv-cc .o6 .th{display:flex}
+#sdSh.o5 .inv-cc .o6 .th img,#sdSh.o5 .inv-cc .o6 .th i{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #141210;margin-left:-12px;background:#4a433b;display:grid;place-items:center;font-style:normal;font-size:15px}
+#sdSh.o5 .inv-cc .o6 .th :first-child{margin-left:0}
+#sdSh.o5 .inv-cc .o6 b{display:block;font:900 15px Poppins!important;color:#fff!important}
+#sdSh.o5 .inv-cc .o6 small{display:block;font:600 10.5px Poppins!important;color:rgba(255,255,255,.75)!important}
+#sdSh.o5 .inv-cc .nm{font:700 11.5px Poppins;color:rgba(255,255,255,.85);margin:3px 0 0 4px}
+#sdSh.o5 .inv-cc>u{position:absolute;top:6px;right:8px}
+/* staff + pay buttons */
+.o6-sb,.o6-pb{display:flex;align-items:center;gap:7px;border:0;background:#2a2622;color:#F5D58A;border-radius:12px;padding:6px 10px 6px 6px;font:800 12.5px Poppins;cursor:pointer}
+.o6-sb .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 12px Poppins}
+.o6-pb{padding:6px 10px;margin-top:4px}
+#o2Sh .sf{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#o2Sh .sf>div{display:flex;align-items:center;gap:10px;border:1.5px solid #EAE0CB;background:#fff;border-radius:16px;padding:10px;cursor:pointer}
+#o2Sh .sf>div.on{border-color:#16A34A;background:#F0FBF4}
+#o2Sh .sf .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 18px Poppins;flex:none;overflow:hidden}
+#o2Sh .sf .av img{width:100%;height:100%;object-fit:cover}
+#o2Sh .sf .t{flex:1;min-width:0}#o2Sh .sf .t b{display:block;font:800 15px Poppins}#o2Sh .sf .t small{font:600 12px Poppins;color:#7a6e58}
+#o2Sh .sf .ed{width:34px;height:34px;border-radius:10px;border:0;background:#F3EBDD;cursor:pointer}
+#o2Sh .pm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#o2Sh .pm button{border:1.5px solid #EAE0CB;background:#fff;border-radius:16px;padding:12px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:800 12.5px Poppins,'Noto Sans Devanagari'}
+#o2Sh .pm button span{font-size:26px}
+#o2Sh .pm button.on{border-color:#16A34A;background:#F0FBF4}
+#o2Sh .spl{grid-template-columns:minmax(0,1fr);margin-top:12px;background:#fff;border:1.5px solid #EAE0CB;border-radius:14px;padding:10px;display:grid;gap:8px}
+#o2Sh .spl label{display:flex;align-items:center;gap:8px;font:800 13px Poppins}#o2Sh .spl input{flex:1;min-width:0;border:1.5px solid #E7DCC6;border-radius:10px;padding:8px;font:800 15px Poppins;outline:none}
+#o2Sh .spl .qk{display:flex;gap:6px}#o2Sh .spl .qk button{flex:1;border:1.5px solid #E7DCC6;background:#FFF8EE;border-radius:10px;padding:7px;font:800 12px Poppins;cursor:pointer}
+#o2Sh .qrb{margin-top:12px;text-align:center;background:#fff;border:1.5px solid #EAE0CB;border-radius:16px;padding:14px}
+#o2Sh .qrb b{display:block;font:900 22px Poppins;margin-top:6px}#o2Sh .qrb small{font:600 12px Poppins;color:#7a6e58}
+/* ⋮ popup extra */
+.q5-st2{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px;background:#F7F2E7;border-radius:12px;overflow:hidden}
+.q5-st2 div{padding:6px 4px;text-align:center;font:700 10px Poppins;color:#8a7a5a;border-right:1px solid #EDE2CB;border-top:1px solid #EDE2CB}
+.q5-st2 div:nth-child(3n){border-right:0}.q5-st2 b{display:block;font:800 13px Poppins;color:#17130f}.q5-st2 b.g{color:#0a7a4a}
+.q5-bl{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.q5-bl>div{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:5px 6px}
+.q5-bl img{width:34px;height:40px;border-radius:8px;object-fit:cover;background:#F3EBDD}
+.q5-bl em{font:900 12px Poppins;font-style:normal;background:#F3EBDD;border-radius:8px;padding:4px 7px;min-width:24px;text-align:center}
+.q5-bl small{flex:1;font:600 11px Poppins;color:#8a7a5a}
+.q5-bl button{width:28px;height:28px;border-radius:50%;border:0;background:#F7F2E7;font:900 15px Poppins;cursor:pointer}
+.q5-bl input{width:46px;padding:0;text-align:center;border:0;outline:none;font:900 15px Poppins;background:none}
+.q5-bq{display:flex;gap:6px;margin-top:6px}.q5-bq button{flex:1;border:1.5px solid #E7DCC6;background:#fff;border-radius:99px;padding:5px;font:800 11.5px Poppins;cursor:pointer}
+/* customer details: bill ki photo */
+.o6-cp{display:flex;align-items:center;gap:8px;margin:2px 0 10px;overflow-x:auto;scrollbar-width:none}
+.o6-cp img{width:48px;height:56px;border-radius:10px;object-fit:cover;flex:none;border:1.5px solid #EFE3CC}
+.o6-cp .ph{width:56px;height:56px;border-radius:50%;flex:none;border:2px dashed #C9B68C;display:grid;place-items:center;font-size:22px;cursor:pointer;overflow:hidden;background:#FFF8EE}
+.o6-cp .ph img{width:100%;height:100%;border:0;border-radius:50%}
+.o6-cp small{font:700 11px Poppins,'Noto Sans Devanagari';color:#8a7a5a;flex:none;max-width:70px}
+</style>
+<script id="v326">
+(function(){
+  const $=id=>document.getElementById(id), E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const T=m=>{ try{ toast(m); }catch(e){} }, money=n=>{ try{ return inr(n); }catch(e){ return '₹'+n; } };
+  const LS=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k)||'null')??d; }catch(e){ return d; } }, SS=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const G=['#7c5cff','#16a34a','#e11d48','#0284c7','#d97706','#0d9488'];
+  const B=()=>BILLS[BCUR];
+  /* ---------- bill ke har item: unit, rang ---------- */
+  const UN=['Pcs','MTR','Set','Jodi','Dozen'];
+  function meta(){ const b=B(); b.un=b.un||{}; b.col=b.col||{}; return b; }
+  window.o6Un=(k,v)=>{ meta().un[k]=v; posCart(); };
+  window.o6Col=k=>{ const b=meta(); const v=prompt('Rang likhein (jaise Red, Blue)',b.col[k]||''); if(v===null) return; b.col[k]=v.trim(); posCart(); };
+  /* ---------- qty tap → 1/2/4/6/8/10/custom ---------- */
+  window.o6Qty=function(el,k){ let p=document.querySelector('.o5-qp'); if(p) p.remove(); const q=sdCart[k]||1, un=(meta().un[k]||'Pcs');
+    p=document.createElement('div'); p.className='o5-qp'; p.innerHTML=`<b>KITNE ${E(un.toUpperCase())}?</b><div class="g">${[1,2,3,4,5,6,8,10].map(n=>`<button class="${q===n?'on':''}" onclick="o6QSet('${E(k).replace(/'/g,"\\'")}',${n})">${n}</button>`).join('')}</div><div class="c"><input id="o6Qc" type="number" inputmode="decimal" step="0.5" placeholder="${un==='MTR'?'jaise 2.5':'ginti'}"><button onclick="o6QSet('${E(k).replace(/'/g,"\\'")}',+document.getElementById('o6Qc').value)">OK</button></div>`;
+    document.body.appendChild(p); const r=el.getBoundingClientRect(); p.style.top=Math.min(innerHeight-p.offsetHeight-10,r.bottom+6)+'px'; p.style.left=Math.max(8,Math.min(innerWidth-238,r.left-150))+'px';
+    setTimeout(()=>{ const off=e=>{ if(!p.contains(e.target)){ p.remove(); document.removeEventListener('pointerdown',off,true); } }; document.addEventListener('pointerdown',off,true); },10); };
+  window.o6QSet=function(k,n){ const p0=document.querySelector('.o5-qp'); if(p0) p0.remove(); n=Math.round((+n||0)*100)/100; if(n<=0){ delete sdCart[k]; } else { const p=posByName(k), [,sz]=posSplit(k); const st=sz?posSzStk(p,sz):posStk(p); if(n>st&&(meta().un[k]||'Pcs')==='Pcs'){ T('Stock sirf '+st+' hai'); n=st; } sdCart[k]=n; } try{ sdPosGrid(); sdCartUi(); }catch(e){} posCart(); };
+  /* ---------- daam tap → edit (kam karne ke liye) ---------- */
+  window.o6Pr=function(el,k){ const p=posByName(k), pr=posPrice(p), A=bAdj(), cur=pr-(+A.io[k]||0); el.outerHTML=`<input type="number" inputmode="numeric" value="${cur}" onblur="o6PrSet('${E(k).replace(/'/g,"\\'")}',this.value)" onkeydown="if(event.key==='Enter')this.blur()">`; setTimeout(()=>{ const i=document.querySelector('.o5-r .t .m input'); if(i){ i.focus(); i.select(); } },30); };
+  window.o6PrSet=function(k,v){ const p=posByName(k), pr=posPrice(p); v=+v||pr; if(v>pr){ T('Bill me daam '+money(pr)+' se zyada nahi — product ka Sell daam badlein (⋮)'); v=pr; } try{ adjIo(k,v>=pr?'':String(pr-v)); }catch(e){ bAdj().io[k]=v>=pr?undefined:pr-v; posCart(); } };
+  /* ---------- staff sheet ---------- */
+  const SK='ko_staff';
+  const staffL=()=>LS(SK,null)||[{n:'Ashu',m:'',r:'Malik'},{n:'Rahul',m:'',r:'Counter'},{n:'Sana',m:'',r:'Counter'},{n:'Imran',m:'',r:'Helper'}];
+  function staffHis(n){ let c=0,a=0; try{ sdBills.forEach(x=>{ if(x&&x.staff===n){ c++; a+=+x[2]||0; } }); }catch(e){} return {c,a}; }
+  try{ const _pf=posFinalize; posFinalize=function(){ const st=(BILLS[BCUR]&&BILLS[BCUR].staff)||'Ashu', n0=sdBills.length; const r=_pf.apply(this,arguments); try{ if(sdBills.length>n0&&sdBills[0]) sdBills[0].staff=st; }catch(e){} return r; }; window.posFinalize=posFinalize; }catch(e){}
+  const av=(s,i,cls)=>`<span class="${cls||'av'}" style="background:${G[i%6]}">${s.ph?`<img src="${s.ph}" alt="">`:E((s.n||'?')[0])}</span>`;
+  window.o6Staff=function(){ const L=staffL(), cur=B().staff||'Ashu';
+    o2Sheet(`<div class="hd"><b>👥 Staff — bill kaun bana raha hai?</b><button onclick="o2X()">✕</button></div><div class="sf">${L.map((s,i)=>{ const h=staffHis(s.n); return `<div class="${s.n===cur?'on':''}" onclick="o6StSet('${E(s.n)}')">${av(s,i)}<div class="t"><b>${E(s.n)}${s.n===cur?' ✓':''}</b><small>${E(s.r||'Staff')}${s.m?' · '+E(s.m):''} · aaj ${h.c} bill · ${money(h.a)}</small></div><button class="ed" onclick="event.stopPropagation();o6StEd(${i})" aria-label="Badlein">✎</button></div>`; }).join('')}
+      <div onclick="o6StEd(-1)" style="justify-content:center;border-style:dashed;font:800 14px Poppins;color:#C2540A">＋ Naya staff jodein</div></div>`); };
+  window.o6StSet=n=>{ try{ invStaff(n); }catch(e){ B().staff=n; } o2X(); posCart(); };
+  window.o6StEd=function(i){ const L=staffL(), s=i>=0?L[i]:{n:'',m:'',r:'Counter'};
+    o2Sheet(`<div class="hd"><b>✎ ${i>=0?'Staff badlein':'Naya staff'}</b><button onclick="o6Staff()">‹</button></div><div class="spl">
+      <div style="display:flex;align-items:center;gap:12px"><label style="cursor:pointer">${av(s,Math.max(0,i),'av" style="width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 20px Poppins;overflow:hidden;background:'+G[Math.max(0,i)%6])}<input type="file" accept="image/*" capture="user" hidden onchange="o6StPh(this,${i})"></label><small style="font:700 12px Poppins;color:#8a7a5a">📷 Photo badalne ke liye dabaiye</small></div>
+      <label>Naam <input id="o6Sn" value="${E(s.n)}"></label><label>Mobile <input id="o6Sm" inputmode="numeric" maxlength="10" value="${E(s.m)}"></label><label>Kaam <input id="o6Sr" value="${E(s.r)}" placeholder="Counter / Helper"></label></div>
+      <div class="bt" style="margin-top:12px">${i>=0?`<button onclick="o6StDel(${i})">🗑 Hatayein</button>`:''}<button class="n" onclick="o6StSave(${i})">✓ Save</button></div>`); window._o6ph=s.ph||''; };
+  window.o6StPh=function(inp,i){ const f=inp.files&&inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=120; const x=c.getContext('2d'); const s=Math.min(img.width,img.height); x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,120,120); window._o6ph=c.toDataURL('image/jpeg',.8); const a=inp.parentNode.querySelector('span'); if(a) a.innerHTML=`<img src="${window._o6ph}" style="width:100%;height:100%;object-fit:cover">`; }; img.src=r.result; }; r.readAsDataURL(f); };
+  window.o6StSave=function(i){ const L=staffL(), n=$('o6Sn').value.trim(); if(!n){ T('Naam likhein'); return; } const s={n,m:$('o6Sm').value.replace(/\D/g,''),r:$('o6Sr').value.trim(),ph:window._o6ph||''}; if(i>=0) L[i]=s; else L.push(s); SS(SK,L); o6Staff(); };
+  window.o6StDel=function(i){ const L=staffL(); if(L.length<=1){ T('Kam se kam 1 staff chahiye'); return; } L.splice(i,1); SS(SK,L); o6Staff(); };
+  /* ---------- payment sheet: Cash / UPI / Udhaar / Card / Aadha-aadha / QR ---------- */
+  const upi=()=>{ try{ return (typeof SHOP!=='undefined'&&SHOP.upi)||JSON.parse(localStorage.getItem('1qr_upi')||'{}').id||'ashugarments@okaxis'; }catch(e){ return 'ashugarments@okaxis'; } };
+  const PM=[['Cash','💵','Cash'],['UPI','📲','UPI'],['Udhaar','📒','Udhaar'],['Card','💳','Card'],['Split','🌗','Aadha-aadha'],['QR','▦','QR banayein']];
+  window.o6Pay=function(sel){ const C=posCalc(), tot=Math.round(C.grand); const cur=sel||window.POSPAYX||POSPAY||'Cash'; window.POSPAYX=cur; const sp=window.POSSPLIT||{a:'Cash',b:'UPI',x:Math.round(tot/2)};
+    let ex='';
+    if(cur==='Split') ex=`<div class="spl"><div class="qk"><button onclick="o6SpQ(.5)">50-50</button><button onclick="o6SpQ(.3)">30-70</button><button onclick="o6SpQ(.7)">70-30</button></div>
+      <label>💵 Cash <input id="o6Sa" type="number" inputmode="numeric" value="${sp.x}" oninput="o6SpIn(this.value,${tot})"></label><label>📲 UPI <input id="o6Sb" type="number" inputmode="numeric" value="${tot-sp.x}" oninput="o6SpIn(${tot}-this.value,${tot})"></label><small style="font:700 12px Poppins;color:#8a7a5a">Kul ${money(tot)} · dono milakar poora hona chahiye</small></div>`;
+    if(cur==='QR'||cur==='UPI') ex+=`<div class="qrb" id="o6Qr">QR ban raha hai…</div>`;
+    o2Sheet(`<div class="hd"><b>💰 Payment · ${money(tot)}</b><button onclick="o2X()">✕</button></div><div class="pm">${PM.map(m=>`<button class="${cur===m[0]?'on':''}" onclick="o6Pay('${m[0]}')"><span>${m[1]}</span>${m[2]}</button>`).join('')}</div>${ex}
+      <div class="bt" style="margin-top:14px"><button class="g" style="flex-basis:100%" onclick="o6PayOk()">✓ ${cur==='QR'||cur==='UPI'?'Paisa aa gaya — ':''}${cur==='Split'?'Aadha-aadha':(PM.find(m=>m[0]===cur)||[])[2]} pakka</button></div>`);
+    if(cur==='QR'||cur==='UPI'){ try{ const svg=QRG.svg(`upi://pay?pa=${encodeURIComponent(upi())}&pn=${encodeURIComponent(window.SHN||'Dukaan')}&am=${cur==='Split'?tot-sp.x:tot}&cu=INR&tn=${encodeURIComponent('Bill '+bLabel(BCUR))}`,{quiet:1}).replace('<svg','<svg width="200" height="200"'); const q=$('o6Qr'); if(q) q.innerHTML=`${svg}<b>${money(tot)}</b><small>Grahak scan karke pay kare · ${E(upi())}</small>`; }catch(e){} } };
+  window.o6SpQ=f=>{ const t=Math.round(posCalc().grand); window.POSSPLIT={a:'Cash',b:'UPI',x:Math.round(t*f)}; o6Pay('Split'); };
+  window.o6SpIn=(v,t)=>{ v=Math.max(0,Math.min(t,Math.round(+v||0))); window.POSSPLIT={a:'Cash',b:'UPI',x:v}; const a=$('o6Sa'), b=$('o6Sb'); if(a&&document.activeElement!==a) a.value=v; if(b&&document.activeElement!==b) b.value=t-v; };
+  window.o6PayOk=function(){ const c=window.POSPAYX||'Cash'; POSPAY=c==='Split'||c==='QR'||c==='Card'?(c==='QR'?'UPI':c==='Card'?'UPI':'Cash'):c; window.POSPAYL=c==='Split'?`Cash ${money(window.POSSPLIT.x)} + UPI ${money(Math.round(posCalc().grand)-window.POSSPLIT.x)}`:(PM.find(m=>m[0]===c)||[])[2]; o2X(); posCart(); };
+  /* ---------- bahar ke barcode: ek baar jodo, hamesha pehchano ---------- */
+  const XK='ko_extbc';
+  try{ const _m=posCodeMap; posCodeMap=function(){ const m=_m.apply(this,arguments); const X=LS(XK,{}), P=posP(); Object.entries(X).forEach(([c,v])=>{ const p=P.find(x=>x[1]===v.n); if(p) m[c]={p,sz:v.sz||null}; }); return m; }; window.posCodeMap=posCodeMap; }catch(e){}
+  window.o6Map=function(code){ const P=posP();
+    o2Sheet(`<div class="hd"><b>❓ Naya barcode · ${E(code)}</b><button onclick="o2X()">✕</button></div><p class="nt" style="margin:10px 0">Ye kis product ka hai? Ek baar chun lijiye — agli baar apne-aap pehchanega.</p>
+      <div class="sf">${P.slice(0,40).map((p,j)=>{ const S=posSizes(p); return `<div onclick="${S.length?`o6MapSz('${E(code)}',${j})`:`o6MapSet('${E(code)}',${j},'')`}"><span class="av" style="border-radius:12px;background:#F3EBDD">${p[3]?`<img src="${p[3]}" alt="">`:''}</span><div class="t"><b style="font-size:13.5px">${E(p[1])}</b><small>${money(posPrice(p))}${S.length?' · '+S.map(o=>o.l).join('/'):''}</small></div></div>`; }).join('')}</div>`); };
+  window.o6MapSz=function(code,j){ const p=posP()[j]; o2Sheet(`<div class="hd"><b>Kaunsa size? · ${E(p[1].split(' – ')[0])}</b><button onclick="o6Map('${E(code)}')">‹</button></div><div class="pm">${posSizes(p).map(o=>`<button onclick="o6MapSet('${E(code)}',${j},'${E(o.l)}')"><span style="font:900 20px Poppins">${E(o.l)}</span>${+o.s||0} pcs</button>`).join('')}</div>`); };
+  window.o6MapSet=function(code,j,sz){ const X=LS(XK,{}); X[code]={n:posP()[j][1],sz}; SS(XK,X); o2X(); T('✓ Barcode jud gaya — ab hamesha pehchanega'); o5Add(code); };
+  try{ const _a=o5Add; o5Add=function(code,auto){ const c=String(code||'').replace(/\s/g,''); if(c&&!posCodeMap()[c]){ if(auto){ if(o5Add._l===c&&Date.now()-o5Add._t<4000) return; o5Add._l=c; o5Add._t=Date.now(); } try{ posBeep(0); }catch(e){} o6Map(c); return; } return _a.apply(this,arguments); }; window.o5Add=o5Add; }catch(e){}
+  /* ---------- Bluetooth / USB scanner gun (keyboard jaisa) ---------- */
+  let buf='', bt=0;
+  document.addEventListener('keydown',e=>{ const sh=$('sdShOv'); if(!sh||!sh.classList.contains('on')||!$('sdSh').classList.contains('o5')) return; const tg=e.target; if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA')&&tg.id!=='o5C') return;
+    const now=Date.now(); if(now-bt>80) buf=''; bt=now;
+    if(e.key==='Enter'){ if(buf.length>=6){ e.preventDefault(); const c=buf; buf=''; o5Add(c); } return; }
+    if(/^[0-9A-Za-z]$/.test(e.key)) buf+=e.key; },true);
+  /* ---------- bill page paint ---------- */
+  try{ const _pc=posCart; posCart=function(){ const r=_pc.apply(this,arguments); try{ paint(); }catch(e){ console.log('o6',e); } return r; }; window.posCart=posCart; }catch(e){}
+  function paint(){ const sh=$('sdSh'); if(!sh||!sh.classList.contains('o5')) return; const b=meta(), A=bAdj(), C=posCalc();
+    // rows: price tap, qty tap, unit, rang
+    sh.querySelectorAll('#o5Rows .o5-r').forEach((r,i)=>{ const L=C.lines[i]; if(!L) return; const k=L.k, kq=E(k).replace(/'/g,"\\'"), un=b.un[k]||'Pcs', u=L.u;
+      const m=r.querySelector('.t .m'); if(m) m.innerHTML=`<span class="pe" onclick="o6Pr(this,'${kq}')">₹${u}</span>${L.d>0?` <s style="font-size:11px">₹${L.pr}</s>`:''} × ${L.q}${un!=='Pcs'?' '+E(un):''} = <b>${money(u*L.q)}</b>`;
+      const sel=r.querySelector('.t select'); const vv=document.createElement('div'); vv.className='vv'; if(sel) vv.appendChild(sel);
+      vv.insertAdjacentHTML('beforeend',`<select onchange="o6Un('${kq}',this.value)">${UN.map(x=>`<option ${x===un?'selected':''}>${x}</option>`).join('')}</select><button class="c" onclick="o6Col('${kq}')">🎨 ${E(b.col[k]||'Rang')}</button>`);
+      r.querySelector('.t').appendChild(vv);
+      const q=r.querySelector('.st span'); if(q){ q.textContent=L.q; q.setAttribute('onclick',`o6Qty(this,'${kq}')`); } });
+    // grahak chips like POS mini bar
+    sh.querySelectorAll('.inv-cc').forEach((c,i)=>{ const it=i===BCUR?sdCart:bItems(i), ks=Object.keys(it); const q=ks.reduce((s,k)=>s+(+it[k]||0),0); const amt=i===BCUR?C.grand:billGrand(i); const ims=ks.slice(0,3).map(k=>{ const p=posByName(k); return p&&p[3]?`<img src="${p[3]}" alt="">`:'<i>👤</i>'; }).join('')||'<i>👤</i>';
+      const x=c.querySelector('u'); c.innerHTML=`<div class="o6"><span class="th">${ims}</span><div><b>${money(amt)}</b><small>${ks.length} itm · ${q} qty</small></div></div><div class="nm">${E(bLabel(i))}</div>`; if(x) c.appendChild(x); });
+    // staff + payment buttons
+    const cs=sh.querySelector('.inv-cs select'); if(cs){ const L=staffL(), cur=B().staff||'Ashu', i=Math.max(0,L.findIndex(s=>s.n===cur)), s=L[i]||{n:cur}; cs.outerHTML=`<button class="o6-sb" onclick="o6Staff()">${av(s,i)}${E(cur)} ▾</button>`; }
+    const ps=sh.querySelector('.inv-pay .l select'); if(ps){ const c=window.POSPAYX||POSPAY, m=PM.find(x=>x[0]===c)||PM[0]; ps.outerHTML=`<button class="o6-pb" onclick="o6Pay()">${m[1]} ${E(c==='Split'?(window.POSPAYL||'Aadha-aadha'):m[2])} ▾</button>`; } }
+  /* ---------- customer details: bill ki photo + grahak photo ---------- */
+  try{ const _n=ncPop; ncPop=function(){ const r=_n.apply(this,arguments); try{ const h=document.querySelector('#ivNc .iv-nc .h'); if(h){ const ims=Object.keys(sdCart).map(k=>{ const p=posByName(k); return p&&p[3]?`<img src="${p[3]}" alt="">`:''; }).join('');
+        const m=($('ncM')||{}).value||''; const ph=(LS('ko_cph',{})[m])||'';
+        h.insertAdjacentHTML('afterend',`<div class="o6-cp"><label class="ph">${ph?`<img src="${ph}" alt="">`:'📷'}<input type="file" accept="image/*" capture="user" hidden onchange="o6CPh(this)"></label><small>Grahak ki photo (zaroori nahi)</small>${ims}</div>`); } }catch(e){} return r; }; window.ncPop=ncPop; }catch(e){}
+  window.o6CPh=function(inp){ const f=inp.files&&inp.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{ const img=new Image(); img.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=140; const x=c.getContext('2d'), s=Math.min(img.width,img.height); x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,140,140); window._o6cph=c.toDataURL('image/jpeg',.8); inp.parentNode.querySelector('img')?inp.parentNode.querySelector('img').src=window._o6cph:inp.parentNode.insertAdjacentHTML('afterbegin',`<img src="${window._o6cph}" alt="">`); const t=inp.parentNode.childNodes[0]; if(t&&t.nodeType===3) t.remove(); }; img.src=rd.result; }; rd.readAsDataURL(f); };
+  try{ const _s=ncSave; ncSave=function(){ try{ const m=($('ncM')||{}).value; if(window._o6cph&&m&&m.length===10){ const P=LS('ko_cph',{}); P[m]=window._o6cph; SS('ko_cph',P); window._o6cph=''; } }catch(e){} return _s.apply(this,arguments); }; window.ncSave=ncSave; }catch(e){}
+  /* ---------- ⋮ popup: zyada hisaab + har size ka barcode (photo ke saath) ---------- */
+  try{ const _qe=posQE; posQE=function(j){ const r=_qe.apply(this,arguments); try{ enh(j); }catch(e){ console.log(e); } return r; }; window.posQE=posQE; }catch(e){}
+  document.addEventListener('click',e=>{ if(!e.target.closest||!e.target.closest('#qeOv')) return; setTimeout(()=>{ const o=$('qeOv'); if(o&&!o.querySelector('#q5St2')&&window._o6j!=null) try{ enh(window._o6j); }catch(_){} },0); },true);
+  let BQ={};
+  function enh(j){ window._o6j=j; const o=$('qeOv'); if(!o) return; const p=posP()[j]; const S=posSizes(p);
+    const st=o.querySelector('#q5St'); if(st&&!o.querySelector('.q5-st2')){ st.insertAdjacentHTML('afterend','<div class="q5-st2" id="q5St2"></div>'); }
+    upd2(j);
+    o.querySelectorAll('.q5-p input,.q5-sz input,.q5-sz button').forEach(x=>{ x.addEventListener('input',()=>upd2(j)); });
+    const bc=o.querySelector('.q5-bc'); if(!bc) return; if(BQ._j!==j){ BQ={_j:j}; (S.length?S.map(x=>x.l):['']).forEach(l=>BQ[l]=0); if(S.length) BQ[S[0].l]=5; else BQ['']=5; }
+    const L=S.length?S:[{l:'',s:posTot(p)}];
+    bc.innerHTML=`<div class="q5-l" style="margin-top:0"><span>▮▮ BARCODE PRINT · ${Object.keys(BQ).filter(k=>k!=='_j').reduce((a,k)=>a+BQ[k],0)} labels</span><u style="text-decoration:none;color:#C2540A;cursor:pointer" onclick="qeClose();posLab(${j})">Zyada style ›</u></div>
+      <div class="q5-bq"><button onclick="o6Bq(${j},5)">Har size 5</button><button onclick="o6Bq(${j},'s')">Stock jitne</button><button onclick="o6Bq(${j},0)">Sab 0</button></div>
+      <div class="q5-bl">${L.map(x=>`<div>${p[3]?`<img src="${p[3]}" alt="">`:''}<em>${E(x.l||'Qty')}</em><small>stock ${+x.s||0}</small><button onclick="o6Bs(${j},'${E(x.l)}',-1)">−</button><input type="number" inputmode="numeric" value="${BQ[x.l]||0}" onchange="o6Bs(${j},'${E(x.l)}',0,this.value)"><button onclick="o6Bs(${j},'${E(x.l)}',1)">+</button></div>`).join('')}</div>
+      <div class="bt"><button class="n" onclick="o6Bc(${j},'pdf')">📄 PDF</button><button onclick="o6Bc(${j},'save')">⬇️ Photo</button><button onclick="o6Bc(${j},'share')">💬 WhatsApp</button></div>`; }
+  function upd2(j){ const e=$('q5St2'); if(!e) return; const sell=+((document.querySelectorAll('#qeOv .q5-p input')[1]||{}).value)||posPrice(posP()[j]), buy=+((document.querySelectorAll('#qeOv .q5-p input')[0]||{}).value)||posBuy(posP()[j]);
+    const t=[...document.querySelectorAll('#qeOv .q5-sz input')].reduce((a,i)=>a+(+i.value||0),0);
+    e.innerHTML=`<div><b>${money(t*buy)}</b>Kharid value</div><div><b>${money(t*sell)}</b>Bikri value</div><div><b class="g">${money(t*(sell-buy))}</b>Kul munafa</div>`; }
+  window.o6Bq=(j,v)=>{ const p=posP()[j], S=posSizes(p); Object.keys(BQ).forEach(k=>{ if(k==='_j') return; BQ[k]=v==='s'?(k?posSzStk(p,k):posTot(p)):v; }); enh(j); };
+  window.o6Bs=(j,l,d,v)=>{ BQ[l]=Math.max(0,Math.min(300,v!==undefined?Math.round(+v||0):(BQ[l]||0)+d)); enh(j); };
+  async function sheetCanvas(j){ const p=posP()[j], list=[]; Object.keys(BQ).forEach(k=>{ if(k==='_j') return; for(let n=0;n<BQ[k];n++) list.push(k); }); if(!list.length) throw new Error('0');
+    const pimg=p[3]?await new Promise(res=>{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>res(im); im.onerror=()=>res(null); im.src=p[3]; }):null;
+    const C=3, W=520, H=300, rows=Math.ceil(list.length/C), cv=document.createElement('canvas'); cv.width=C*W; cv.height=rows*H; const x=cv.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,cv.width,cv.height);
+    const bars={}; for(const k of new Set(list)){ let svg=posEAN(posVcode(p,k).slice(0,12)).svg; const im=new Image(); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); await im.decode(); bars[k]=im; }
+    list.forEach((k,i)=>{ const ox=(i%C)*W, oy=Math.floor(i/C)*H; x.strokeStyle='#aaa'; x.setLineDash([8,6]); x.strokeRect(ox+6,oy+6,W-12,H-12); x.setLineDash([]);
+      if(pimg){ try{ x.drawImage(pimg,ox+18,oy+18,110,130); }catch(e){} }
+      x.fillStyle='#111'; x.font='bold 26px Arial'; x.fillText(String(p[1].split(' – ')[0]).slice(0,22),ox+142,oy+50); x.font='22px Arial'; x.fillStyle='#444'; x.fillText((p[1].split(' – ')[1]||'').slice(0,24),ox+142,oy+82);
+      if(k){ x.fillStyle='#17130f'; x.fillRect(ox+142,oy+98,70,40); x.fillStyle='#F5D58A'; x.font='bold 26px Arial'; x.textAlign='center'; x.fillText(k,ox+177,oy+128); x.textAlign='left'; }
+      x.fillStyle='#111'; x.font='bold 30px Arial'; x.fillText('₹'+posPrice(p),ox+(k?226:142),oy+130);
+      const bi=bars[k]; if(bi) x.drawImage(bi,ox+60,oy+160,W-120,120); });
+    return cv; }
+  window.o6Bc=async function(j,act){ const p=posP()[j]; try{ T('Barcode ban rahe hain…'); const c=await sheetCanvas(j), R=window.RPtools; let blob,name; const id=String(p[1]).split(' – ')[0].replace(/\W+/g,'').slice(0,16);
+      if(act==='pdf'){ blob=await R.makePdf([c]); name='barcode-'+id+'.pdf'; } else { blob=await R.blobOf(c,'image/png'); name='barcode-'+id+'.png'; }
+      const n=Object.keys(BQ).filter(k=>k!=='_j').reduce((a,k)=>a+BQ[k],0);
+      if(window.karoSaveBlob) await karoSaveBlob(blob,name,p[1]+' · '+n+' barcode',act==='share'?'share':'save'); else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+      T('✓ '+n+' barcode '+(act==='share'?'share ke liye taiyaar':'save ho gaye'));
+    }catch(e){ T(e.message==='0'?'Kam se kam 1 label ki ginti daalein':'Barcode nahi bane — dobara try karein'); console.log(e); } };
 })();
 </script>
