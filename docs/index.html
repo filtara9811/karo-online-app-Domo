@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=320;
+window.KO_V=321;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -33405,7 +33405,84 @@ body.kdd-on #shopOv #shopBody,body.kdd-on #shopOv .ksf-top{scroll-padding-top:52
     else if(o.st==='rej'||o.cancel){ const S=FL(o); steps=S.slice(0,3).map(s=>({i:s[0],l:s[1],c:'x'})); steps.push({i:'✕',l:o.cancel?'Cancelled':'Rejected',t:o.rej||o.cancel||'',c:'xx'}); lb='✕ Cancel'; cls='x'; }
     else { const S=omFlat(o), N=S.length; steps=S.map((s,j)=>({i:j<o.cur?'✓':s[0],l:s[1],t:j<o.cur?(o.tl&&o.tl[j])||'':j===o.cur?'Abhi':'',c:j<o.cur?(j===N-1?'d end':'d'):j===o.cur?'c':''}));
       if(o.cur>=N){ lb='✓ Online'; cls='g'; } }
-    return `<div class="om-c o2 ${hl} ${ex?'ex':''}" id="omc_${i}" onclick="omEx('${idq}')"><div class="o2-t">${img(lb,cls)}<div class="o2-tx"><b>#${E(String(o.id).replace(/^#/,''))}</b><div class="it">${first.q||1} × ${E(first.n)}${more}</div><small>${omAgo(o.ts)}${o.dl?' · '+(o.dl==='pick'?'Pickup':'Delivery'):''}</small></div><div class="o2-r"><b>${omInr(o.amt)}</b><span>${E(o.pay==='COD'?'💵 COD':o.pay)}</span></div></div>${tl(steps)}${na}${cu(o.c,'📍 '+E(o.ad||'')+(o.km?' · '+o.km+' km':''),h)}${xp}</div>`; };
+    return `<div class="om-c o2 ${hl} ${ex?'ex':''}" id="omc_${i}" onclick="omEx('${idq}')"><div class="o2-t">${img(lb,cls)}<div class="o2-tx"><b>#${E(String(o.id).replace(/^#/,''))}</b><div class="it">${first.q||1} × ${E(first.n)}${more}</div><small>${omAgo(o.ts)}${o.dl?' · '+(o.dl==='pick'?'Pickup':'Delivery'):''}</small></div><div class="o2-r"><b>${omInr(o.amt)}</b><span>${E(o.pay==='COD'?'💵 COD':o.pay)}</span></div></div>${tl(steps)}${na||(o.st==='rej'||o.cancel?'':o2Act(o,i))}${cu(o.c,'📍 '+E(o.ad||'')+(o.km?' · '+o.km+' km':''),h)}${xp}</div>`; };
   try{ if(typeof omRender==='function') omRender(); }catch(e){}
+})();
+</script>
+<style id="v321-css">
+/* ===== v321: patle steps, chhoti photo, har step ka agla button ===== */
+.o2 .o2-im{width:66px!important;height:74px!important;border-radius:14px!important;font-size:28px!important}
+.o2 .o2-im .lb{font-size:9.5px!important;padding:2px 1px!important}
+.o2 .o2-tl{margin:10px -2px 0!important}
+.o2 .o2-s{min-width:38px!important}
+.o2 .o2-s i{width:22px!important;height:22px!important;border-width:1.5px!important;font-size:10px!important}
+.o2 .o2-s.c i{box-shadow:0 0 0 3px rgba(37,99,235,.12)!important}
+.o2 .o2-s:not(:last-child)::after{top:10.5px!important;height:1.5px!important;left:calc(50% + 12px)!important;right:calc(-50% + 12px)!important}
+.o2 .o2-s.c:not(:last-child)::before{content:'›';position:absolute;top:1px;left:calc(100% - 4px);font:800 13px Poppins;color:#2563EB;z-index:2;animation:o2a 1.2s infinite}
+@keyframes o2a{50%{transform:translateX(3px);opacity:.5}}
+.o2 .o2-s em{font-size:8.5px!important;margin-top:3px!important;max-width:50px!important}
+.o2 .o2-s u{font-size:8.5px!important}
+.o2-ac{display:flex;gap:8px;margin-top:10px}
+.o2-ac button{flex:1;border:0;border-radius:13px;padding:11px 8px;font:800 13px Poppins,'Noto Sans Devanagari';cursor:pointer;background:#F3EBDD;color:#3b2e18;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.o2-ac button.n{flex:1.25;background:#C2540A;color:#fff}
+.o2-ac button.n b{font-size:16px;line-height:1}
+.o2-ac button.g{background:#16A34A;color:#fff}
+#o2Sh{position:fixed;inset:0;z-index:100800;background:rgba(20,14,6,.55);display:flex;align-items:flex-end;justify-content:center}
+#o2Sh .s{width:100%;max-width:520px;background:#FFFCF7;border-radius:22px 22px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;animation:qeUp .25s ease}
+#o2Sh .hd{display:flex;align-items:center;justify-content:space-between}#o2Sh .hd b{font:800 17px Poppins,'Noto Sans Devanagari'}#o2Sh .hd button{width:38px;height:38px;border-radius:12px;border:0;background:#F3EBDD;cursor:pointer}
+#o2Sh .pv{margin:12px 0;border:1.5px dashed #CDBF9F;border-radius:14px;background:#fff;padding:8px;display:grid;place-items:center}
+#o2Sh .pv svg,#o2Sh .pv img{max-width:100%;height:auto;display:block}
+#o2Sh .nt{font:600 12px Poppins,'Noto Sans Devanagari';color:#7a6e58;text-align:center;margin:-4px 0 10px}
+#o2Sh .bt{display:flex;gap:8px;flex-wrap:wrap}#o2Sh .bt button{flex:1 1 40%;border:0;border-radius:13px;padding:12px;font:800 13.5px Poppins,'Noto Sans Devanagari';background:#F3EBDD;cursor:pointer}#o2Sh .bt button.n{background:#17130f;color:#F5D58A}#o2Sh .bt button.g{background:#16A34A;color:#fff}
+</style>
+<script id="v321">
+(function(){
+  const E=s=>{ try{ return xEsc(s); }catch(e){ return String(s||''); } };
+  const mask=m=>{ m=String(m||'').replace(/\D/g,''); return m.length>=10?m.slice(-10,-8)+'••••'+m.slice(-4,-2)+'••':'—'; };
+  window.o2Act=function(o,i){ let S; try{ S=omFlat(o); }catch(e){ return ''; } const N=S.length;
+    const nx=(t)=>`<button class="n" onclick="event.stopPropagation();omQ(${i},${o.cur})">${t} <b>›</b></button>`;
+    if(o.cur>=N) return `<div class="o2-ac"><button onclick="event.stopPropagation();o2Inv(${i})">🧾 Invoice</button><button onclick="event.stopPropagation();o2Lbl(${i})">🏷️ Label</button></div>`;
+    const k=S[o.cur][2];
+    const M={acc:[`<button onclick="event.stopPropagation();o2Inv(${i})">🧾 Invoice</button>`,nx('✓ Accept')],
+      pack:[`<button onclick="event.stopPropagation();o2Lbl(${i})">🏷️ Label · Invoice</button>`,nx('✓ Packing ho gaya')],
+      rdy:[`<button onclick="event.stopPropagation();o2QR(${i})">▦ Pickup QR</button>`,nx('✓ Ready')],
+      pick:[`<button onclick="event.stopPropagation();o2QR(${i})">▦ Pickup QR</button>`,nx('✓ Pickup ho gaya')],
+      way:[`<button onclick="event.stopPropagation();omDir(${i})">📍 Track</button>`,nx('✓ Deliver ho gaya')],
+      dlv:[`<button onclick="event.stopPropagation();o2Inv(${i})">🧾 Invoice</button>`,nx(o.dl==='pick'?'✓ Grahak ne le liya':'✓ Deliver ho gaya')],
+      rev:[`<button onclick="event.stopPropagation();toast('⭐ Review link ${E(o.c)} ko bheja (demo)')">⭐ Review maangein</button>`,nx('✓ Poora')]};
+    const b=M[k]||[`<button onclick="event.stopPropagation();o2Inv(${i})">🧾 Invoice</button>`,nx('✓ '+E(S[o.cur][1]))];
+    return `<div class="o2-ac">${b.join('')}</div>`; };
+  function sheet(h){ let o=document.getElementById('o2Sh'); if(o) o.remove(); o=document.createElement('div'); o.id='o2Sh'; o.onclick=e=>{ if(e.target===o) o.remove(); }; o.innerHTML=`<div class="s">${h}</div>`; document.body.appendChild(o); }
+  window.o2X=()=>{ const o=document.getElementById('o2Sh'); if(o) o.remove(); };
+  window.o2Inv=function(i){ try{ OM.sel={k:'o',i}; omInv('pdf'); }catch(e){ toast('Invoice available nahi'); } };
+  function shopNm(){ try{ return (typeof sdName!=='undefined'&&sdName)||'Meri dukaan'; }catch(e){ return 'Meri dukaan'; } }
+  function qr(t,px){ try{ return QRG.svg(t,{quiet:2}).replace('<svg',`<svg width="${px}" height="${px}"`); }catch(e){ return ''; } }
+  function labelSVG(o){ const W=600,H=400, it=String(o.it||'').slice(0,60), q=qr('KO|'+o.id+'|'+(o.amt||0),150).replace(/^<svg/,'<svg x="420" y="20"');
+    const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const bars=[...String(o.id)].map((c,j)=>{ const w=1+(c.charCodeAt(0)%3); return `<rect x="${30+j*22}" y="300" width="${w*3}" height="60" fill="#000"/><rect x="${41+j*22}" y="300" width="${(4-w)*2}" height="60" fill="#000"/>`; }).join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff" stroke="#000" stroke-width="4"/>
+      <text x="30" y="48" font-family="Arial" font-size="26" font-weight="700">${esc(o.pay==='COD'?'COD ₹'+o.amt:'PREPAID')}</text>
+      <text x="30" y="80" font-family="Arial" font-size="16">Order ${esc(o.id)} · ${esc(o.dl==='pick'?'Pickup':'Delivery')}</text>
+      <line x1="20" y1="100" x2="400" y2="100" stroke="#000" stroke-width="2"/>
+      <text x="30" y="128" font-family="Arial" font-size="14" fill="#444">TO (Grahak)</text>
+      <text x="30" y="156" font-family="Arial" font-size="22" font-weight="700">${esc(o.c)}</text>
+      <text x="30" y="182" font-family="Arial" font-size="16">${esc(o.ad||'')}${o.km?' · '+o.km+' km':''}</text>
+      ${o.mob?`<text x="30" y="206" font-family="Arial" font-size="16">📱 ${esc(mask(o.mob))}</text>`:''}
+      <text x="30" y="240" font-family="Arial" font-size="14" fill="#444">FROM: ${esc(shopNm())}</text>
+      <text x="30" y="266" font-family="Arial" font-size="14">${esc(it)}</text>
+      ${q}${bars}<text x="30" y="385" font-family="Arial" font-size="16" letter-spacing="4">${esc(o.id)}</text>
+      <text x="${W-20}" y="385" text-anchor="end" font-family="Arial" font-size="12" fill="#666">Karo Online · Filipra Pvt Ltd</text></svg>`; }
+  async function svgToPng(svg,name){ const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); await img.decode();
+    const c=document.createElement('canvas'); c.width=img.width*2; c.height=img.height*2; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+    const a=document.createElement('a'); a.href=c.toDataURL('image/png'); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+  window.o2Lbl=function(i){ const o=SD_ORD[i]; if(!o) return; const svg=labelSVG(o); window._o2svg=svg;
+    sheet(`<div class="hd"><b>🏷️ Label & Invoice · ${E(o.id)}</b><button onclick="o2X()">✕</button></div><div class="pv">${svg}</div><p class="nt">Label print karke packet par chipkaiye · rider QR scan karega</p>
+     <div class="bt"><button class="n" onclick="o2LblDl(${i})">⬇️ Label download</button><button onclick="o2Inv(${i})">🧾 Invoice PDF</button><button onclick="o2LblShare(${i})">💬 WhatsApp</button><button class="g" onclick="o2X();omQ(${i},SD_ORD[${i}].cur)">✓ Packing ho gaya</button></div>`); };
+  window.o2LblDl=async i=>{ try{ await svgToPng(window._o2svg,'label-'+String(SD_ORD[i].id).replace(/\W+/g,'')+'.png'); toast('⬇️ Label download ho gaya'); }catch(e){ toast('Download nahi hua'); } };
+  window.o2LblShare=i=>{ const o=SD_ORD[i]; try{ open('https://wa.me/?text='+encodeURIComponent('Order '+o.id+' packing ho gaya · '+o.it+' · '+(o.pay==='COD'?'COD ₹'+o.amt:'Paid')),'_blank'); }catch(e){} };
+  window.o2QR=function(i){ const o=SD_ORD[i]; if(!o) return; let S=[]; try{ S=omFlat(o); }catch(e){}
+    sheet(`<div class="hd"><b>▦ Pickup QR · ${E(o.id)}</b><button onclick="o2X()">✕</button></div><div class="pv" style="padding:16px">${qr('KO-PICK|'+o.id+'|'+shopNm(),220)}<div style="font:800 18px Poppins;letter-spacing:3px;margin-top:8px">${E(o.id)}</div></div>
+     <p class="nt">Rider ya grahak ye QR scan kare → pickup apne-aap pakka · ${E(o.it||'')}</p>
+     <div class="bt"><button onclick="o2Lbl(${i})">🏷️ Label dobara</button><button class="g" onclick="o2X();omQ(${i},SD_ORD[${i}].cur)">✓ ${E((S[o.cur]||[,'Pickup'])[1])} ho gaya</button></div>`); };
 })();
 </script>
