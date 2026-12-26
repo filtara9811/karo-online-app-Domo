@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=324;
+window.KO_V=325;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -33755,5 +33755,178 @@ body:has(#sdOv.nvh) #o2B{transform:translateY(140px);opacity:0}
       const nt=`<div class="om-lb">GRAHAK KO MESSAGE (zaroori nahi)</div><div class="om-nt"><div class="qc">${QN.map(q=>`<button onclick="OM.ask.note=${JSON.stringify(q).replace(/"/g,'&quot;')};omAskR()">${q}</button>`).join('')}</div><textarea placeholder="Apni taraf se kuch likhein…" oninput="OM.ask.note=this.value">${E(A.note||'')}</textarea></div>`;
       pa.insertAdjacentHTML('beforebegin',dpRow+nt); }catch(e){} return r; }; window.omAskR=omAskR; }catch(e){}
   try{ const _ok=omAccOk; omAccOk=function(){ const A=OM.ask, i=A&&A.i; const r=_ok.apply(this,arguments); try{ const o=SD_ORD[i]; if(o){ if(A.note&&A.note.trim()) o.msgs.push({me:true,txt:A.note.trim(),tm:tkNow()}); if(A.dl==='home'&&A.dp){ o.dp=A.dp; if(A.dp==='sr'||A.dp==='pt') o.awb='KO'+String(Date.now()).slice(-7); } try{ omList(); }catch(e){} } }catch(e){} return r; }; window.omAccOk=omAccOk; }catch(e){}
+})();
+</script>
+<style id="v325-css">
+/* ===== v325: POS tiles saaf, ⋮ popup patla + barcode, naya bill page + live scanner ===== */
+#sdPos{gap:6px!important}
+#sdPos .sd-pi{padding:5px 5px 8px!important;border-radius:16px!important;min-height:0!important;min-width:0!important;overflow:hidden;justify-content:flex-start!important;gap:0!important;height:auto!important}
+#sdPos{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:start!important}
+#sdPos .sd-pi .e{position:relative!important;margin-bottom:5px!important}
+#sdPos .sd-pi>b{height:auto!important;min-height:0!important;max-height:none!important;display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12.5px!important;line-height:1.25!important;margin:0 2px!important;-webkit-line-clamp:unset!important}
+#sdPos .sd-pi>small{display:block!important;font-size:12px!important;margin:2px 2px 0!important;padding:0!important;position:static!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sdPos .sd-pi .pi-add{position:absolute!important;right:5px!important;bottom:5px!important;left:auto!important;top:auto!important;transform:none!important;width:30px!important;height:30px!important;min-width:0!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;font:900 18px/1 Poppins!important;box-shadow:0 3px 8px rgba(0,0,0,.22)!important;margin:0!important}
+#sdPos .sd-pi .pi-dot{width:24px!important;height:24px!important;top:8px!important;right:8px!important;background:rgba(255,255,255,.78)!important;box-shadow:none!important}
+#sdPos .sd-pi .pi-dot svg{width:13px!important;height:13px!important}
+#posCats button[data-c] img{width:24px;height:24px;border-radius:50%;object-fit:cover;margin:-4px 6px -4px -8px;vertical-align:middle;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+/* quick edit compact */
+#qeOv .qe{padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))!important}
+.q5-st{display:flex;gap:0;margin-top:10px;background:#F7F2E7;border-radius:12px;overflow:hidden}
+.q5-st div{flex:1;padding:7px 4px;text-align:center;font:700 10px Poppins,'Noto Sans Devanagari';color:#8a7a5a;border-right:1px solid #EDE2CB}
+.q5-st div:last-child{border:0}.q5-st b{display:block;font:800 13.5px Poppins;color:#17130f}.q5-st b.g{color:#0a7a4a}.q5-st b.r{color:#c0392b}
+.q5-p{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.q5-p label{background:#fff;border:1.5px solid #EDE2CB;border-radius:11px;padding:4px 8px}
+.q5-p label.s{border-color:#EE6A0D}
+.q5-p small{display:block;font:800 9.5px Poppins;color:#8a7a5a;letter-spacing:.03em}
+.q5-p span{display:flex;align-items:center;font:900 14px Poppins}
+.q5-p input{width:100%;min-width:0;border:0;outline:none;background:none;font:900 14px Poppins;color:#17130f;padding:1px 0 0 2px}
+.q5-l{font:800 10.5px Poppins;letter-spacing:.05em;color:#8a7a5a;margin:12px 2px 6px;display:flex;justify-content:space-between;align-items:center}
+.q5-sz{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.q5-sz::-webkit-scrollbar{display:none}
+.q5-sz>div{flex:none;display:flex;align-items:center;gap:2px;background:#fff;border:1.5px solid #EDE2CB;border-radius:99px;padding:3px}
+.q5-sz>div.z{border-color:#f3c4bd;background:#fff8f7}
+.q5-sz em{font:900 11.5px Poppins;font-style:normal;background:#F3EBDD;border-radius:99px;padding:4px 7px;min-width:20px;text-align:center}
+.q5-sz button{width:24px;height:24px;border-radius:50%;border:0;background:#F7F2E7;font:900 14px Poppins;cursor:pointer;padding:0}
+.q5-sz input{width:30px;text-align:center;border:0;outline:none;font:900 14px Poppins;background:none;padding:0}
+.q5-on{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font:800 12.5px Poppins,'Noto Sans Devanagari'}
+.q5-bc{margin-top:10px;background:#FBF8F1;border:1.5px dashed #E2D4B5;border-radius:14px;padding:10px}
+.q5-bc .r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.q5-bc select,.q5-bc input{border:1.5px solid #E7DCC6;border-radius:10px;padding:7px 8px;font:800 13px Poppins;background:#fff;outline:none}
+.q5-bc input{width:56px;text-align:center}
+.q5-bc .pv{display:flex;align-items:center;gap:8px;margin-top:8px;background:#fff;border-radius:10px;padding:6px 8px}
+.q5-bc .pv svg{height:40px;width:auto}
+.q5-bc .pv div{font:700 11px Poppins;color:#5b4a30;line-height:1.3}
+.q5-bc .bt{display:flex;gap:6px;margin-top:8px}.q5-bc .bt button{flex:1;border:0;border-radius:11px;padding:10px 4px;font:800 12.5px Poppins,'Noto Sans Devanagari';background:#F3EBDD;cursor:pointer}.q5-bc .bt button.n{background:#17130f;color:#F5D58A}
+.q5-ft{display:flex;gap:8px;margin-top:12px}.q5-ft button{flex:1;border:0;border-radius:13px;padding:12px;font:800 13.5px Poppins,'Noto Sans Devanagari';background:#F3EBDD;cursor:pointer}.q5-ft button.o{flex:1.6;background:#17130f;color:#F5D58A}
+/* naya bill page */
+#sdSh.o5 .sx-hd h3{display:flex;flex-direction:column;line-height:1.15}
+#sdSh.o5 .sx-hd h3 small{font:600 12px Poppins,'Noto Sans Devanagari';color:#8a7a5a}
+#sdSh.o5 .inv-hd,#sdSh.o5 .scn-fab,#sdSh.o5 .inv-del{display:none!important}
+.o5-sc{position:relative;margin:2px 0 10px;border-radius:16px;overflow:hidden;background:#111;height:150px}
+.o5-sc video{width:100%;height:100%;object-fit:cover;display:block}
+.o5-sc .fr{position:absolute;left:14%;right:14%;top:28%;bottom:28%;border:2px solid rgba(255,255,255,.85);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.28)}
+.o5-sc .ln{position:absolute;left:16%;right:16%;top:50%;height:2px;background:#EE6A0D;box-shadow:0 0 8px #EE6A0D;animation:o5l 1.6s ease-in-out infinite}
+@keyframes o5l{50%{transform:translateY(22px)}}
+.o5-sc .tx{position:absolute;left:10px;bottom:8px;color:#fff;font:700 11.5px Poppins,'Noto Sans Devanagari';text-shadow:0 1px 3px #000}
+.o5-sc .cl{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;cursor:pointer}
+.o5-sc .ms{position:absolute;inset:0;display:grid;place-items:center;color:#ddd;font:700 12.5px Poppins,'Noto Sans Devanagari';text-align:center;padding:16px}
+.o5-sc .ok{position:absolute;top:8px;left:8px;right:48px;background:rgba(10,122,74,.92);color:#fff;border-radius:10px;padding:6px 10px;font:800 12px Poppins,'Noto Sans Devanagari';opacity:0;transition:opacity .2s}
+.o5-sc .ok.on{opacity:1}.o5-sc .ok.bad{background:rgba(192,57,43,.92)}
+.o5-sb{display:flex;align-items:center;gap:8px;margin:2px 0 10px;background:#17130f;color:#F5D58A;border:0;border-radius:14px;padding:11px 14px;width:100%;font:800 13.5px Poppins,'Noto Sans Devanagari';cursor:pointer}
+.o5-sb span{margin-left:auto;font-size:18px}
+.o5-mi{display:flex;gap:6px;margin:-2px 0 10px}.o5-mi input{flex:1;min-width:0;border:1.5px solid #E7DCC6;border-radius:11px;padding:9px 10px;font:700 13px Poppins;outline:none}.o5-mi button{border:0;border-radius:11px;background:#F3EBDD;padding:0 14px;font:800 13px Poppins;cursor:pointer}
+.o5-r{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #EFE6D3;border-radius:16px;padding:8px;margin-bottom:8px;position:relative}
+.o5-r .im{width:56px;height:56px;border-radius:12px;overflow:hidden;flex:none;background:#F7F1E4;display:grid;place-items:center;font-size:24px;cursor:pointer}
+.o5-r .im img{width:100%;height:100%;object-fit:cover}
+.o5-r .t{flex:1;min-width:0}
+.o5-r .t b{display:block;font:800 13.5px Poppins,'Noto Sans Devanagari';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o5-r .t .m{font:600 12px Poppins;color:#8a7a5a;margin-top:2px}
+.o5-r .t .m b{display:inline;font-size:12px;color:#17130f}
+.o5-r .t select{margin-top:4px;border:0;background:#8f8a80;color:#fff;border-radius:8px;padding:3px 6px;font:800 11.5px Poppins;outline:none}
+.o5-r .st{display:flex;align-items:center;gap:6px;flex:none}
+.o5-r .st button{width:32px;height:32px;border-radius:10px;border:0;background:#F3EBDD;font:900 17px Poppins;cursor:pointer;padding:0}
+.o5-r .st span{min-width:20px;text-align:center;font:900 15px Poppins}
+.o5-r .x{position:absolute;top:-6px;right:-4px;width:22px;height:22px;border-radius:50%;border:1.5px solid #F1C9C2;background:#fff;color:#c0392b;font:900 10px Poppins;cursor:pointer;padding:0}
+#sdSh.o5 .inv-ft{background:#141210!important;border-radius:22px 22px 0 0!important;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))!important;margin:0 -16px -16px!important;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+#sdSh.o5 .inv-cs{background:none!important;padding:0 0 10px!important;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:10px!important}
+#sdSh.o5 .inv-cs select{background:#2a2622!important;color:#F5D58A!important;border:0!important}
+#sdSh.o5 .inv-cc{background:#2a2622!important;color:#fff!important;border:1.5px solid #3a342e!important;border-radius:99px!important;padding:5px 12px 5px 5px!important;display:flex!important;align-items:center;gap:8px}
+#sdSh.o5 .inv-cc::before{content:'👤';width:30px;height:30px;border-radius:50%;background:#4a433b;display:grid;place-items:center;font-size:15px;flex:none}
+#sdSh.o5 .inv-cc.on{background:#16A34A!important;border-color:#16A34A!important}
+#sdSh.o5 .inv-cc b{color:#fff!important;font-size:12.5px!important}#sdSh.o5 .inv-cc small{color:rgba(255,255,255,.8)!important}
+#sdSh.o5 .inv-ca{background:#2a2622!important;color:#F5D58A!important}
+#sdSh.o5 .inv-pay{background:none!important;padding:0!important}
+#sdSh.o5 .inv-pay .l b{color:#fff!important}#sdSh.o5 .inv-pay .l small{color:#a39a86!important}
+#sdSh.o5 .inv-pay .l select{background:#2a2622!important;color:#F5D58A!important;border:0!important}
+#sdSh.o5 .inv-go{background:#16A34A!important;color:#fff!important;font:900 19px Poppins!important;border-radius:16px!important;flex:1.4}
+#sdSh.o5 .inv-go i{display:none}
+</style>
+<script id="v325">
+(function(){
+  const $=id=>document.getElementById(id), E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const T=m=>{ try{ toast(m); }catch(e){} }, money=n=>{ try{ return inr(n); }catch(e){ return '₹'+n; } };
+  /* ---------- 1) POS tiles ---------- */
+  function tiles(){ try{ document.querySelectorAll('#sdPos .sd-pi').forEach(t=>{ const a=t.querySelector(':scope>.pi-add'), e=t.querySelector('.e'); if(a&&e){ a.textContent='+'; e.appendChild(a); } });
+      const P=posP(); document.querySelectorAll('#posCats button[data-c]').forEach(b=>{ const c=b.dataset.c; if(c==='All'||b.querySelector('img')) return; const p=P.find(x=>posCat(x)===c&&x[3]); if(p) b.insertAdjacentHTML('afterbegin',`<img src="${p[3]}" alt="">`); }); }catch(e){} }
+  try{ const _g=sdPosGrid; sdPosGrid=function(){ const r=_g.apply(this,arguments); tiles(); return r; }; window.sdPosGrid=sdPosGrid; tiles(); }catch(e){}
+  /* ---------- 2) ⋮ popup: patla + barcode ---------- */
+  let QE=null;
+  const num=v=>{ try{ return pxN(v); }catch(e){ return +String(v||'').replace(/[^\d.]/g,'')||0; } };
+  const setPx=(old,v)=>(typeof old==='string'&&old.trim().startsWith('₹'))?'₹'+v:String(v);
+  window.posQE=function(j){ const p=posP()[j]; if(!p) return; const S=posSizes(p);
+    QE={j,sell:posPrice(p),buy:posBuy(p),mrp:num(p[5]),on:!posOut(p),sz:S.length?S.map(o=>({l:o.l,n:+o.s||0})):null,q:+p[4]||0,bq:5,bs:S.length?S[0].l:''}; draw(); };
+  const tot=()=>QE.sz?QE.sz.reduce((a,o)=>a+(+o.n||0),0):(+QE.q||0);
+  function stats(){ const s=+QE.sell||0,b=+QE.buy||0,m=s?Math.round((s-b)/s*100):0, t=tot();
+    return `<div><b>${t}</b>Stock pcs</div><div><b>${QE.on?t:0}</b>Available</div><div><b>${money(t*b)}</b>Value</div><div><b class="${m<10?'r':'g'}">${m}%</b>Margin</div>`; }
+  function bcPrev(p){ let svg=''; try{ svg=posEAN(posVcode(p,QE.bs||'').slice(0,12)).svg; }catch(e){} return `${svg}<div><b>${E(p[1].split(' – ')[0])}</b><br>${QE.bs?'Size '+E(QE.bs)+' · ':''}₹${QE.sell}</div>`; }
+  function draw(){ const p=posP()[QE.j]; let o=$('qeOv'); if(!o){ o=document.createElement('div'); o.id='qeOv'; o.onclick=e=>{ if(e.target===o) qeClose(); }; document.body.appendChild(o); }
+    const sz=QE.sz?QE.sz.map((x,k)=>`<div class="${x.n<=0?'z':''}"><em>${E(x.l)}</em><button onclick="qeAdj(${k},-1)">−</button><input type="number" inputmode="numeric" value="${x.n}" oninput="qeSet(${k},this.value)"><button onclick="qeAdj(${k},1)">+</button></div>`).join('')
+      :`<div><em>Qty</em><button onclick="qeAdj(-1,-1)">−</button><input type="number" inputmode="numeric" value="${QE.q}" oninput="qeSet(-1,this.value)"><button onclick="qeAdj(-1,1)">+</button></div>`;
+    o.innerHTML=`<div class="qe"><div class="qe-h"><div class="im" style="width:44px;height:50px">${p[3]?`<img src="${p[3]}" alt="">`:p[0]}</div><div style="min-width:0"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px">${E(p[1])}</b><small>${E(posCat(p))} · jaldi badlein</small></div><button class="x" onclick="qeClose()" aria-label="Band">✕</button></div>
+     <div class="q5-st" id="q5St">${stats()}</div>
+     <div class="q5-p"><label><small>BUY</small><span>₹<input type="number" inputmode="numeric" value="${QE.buy}" oninput="qeV('buy',this.value)"></span></label><label class="s"><small>SELL</small><span>₹<input type="number" inputmode="numeric" value="${QE.sell}" oninput="qeV('sell',this.value)"></span></label><label><small>MRP</small><span>₹<input type="number" inputmode="numeric" value="${QE.mrp||''}" placeholder="—" oninput="qeV('mrp',this.value)"></span></label></div>
+     <div class="q5-l"><span>📦 SIZE-WISE PCS</span></div><div class="q5-sz">${sz}</div>
+     <div class="q5-on"><span>${QE.on?'🟢 ON — bik raha hai':'🔴 OFF — Out of stock'}</span><div class="cv-tg ${QE.on?'on':''}" onclick="QE_on()"><i></i></div></div>
+     <div class="q5-bc"><div class="q5-l" style="margin-top:0"><span>▮▮ BARCODE PRINT</span><u style="text-decoration:none;color:#C2540A;cursor:pointer" onclick="qeClose();posLab(${QE.j})">Zyada style ›</u></div>
+      <div class="r">${QE.sz?`<select onchange="QE.bs=this.value;q5Bp()">${QE.sz.map(x=>`<option ${QE.bs===x.l?'selected':''}>${E(x.l)}</option>`).join('')}</select>`:''}<span style="font:700 12px Poppins">×</span><input type="number" inputmode="numeric" value="${QE.bq}" oninput="QE.bq=Math.max(1,Math.min(200,+this.value||1))"><span style="font:700 12px Poppins;color:#8a7a5a">labels</span></div>
+      <div class="pv" id="q5Bp">${bcPrev(p)}</div>
+      <div class="bt"><button class="n" onclick="q5Bc('save')">⬇️ Download</button><button onclick="q5Bc('pdf')">📄 PDF</button><button onclick="q5Bc('share')">💬 WhatsApp</button></div></div>
+     <div class="q5-ft"><button onclick="qeClose();pqOpen(${QE.j})">✏️ Poora Edit</button><button class="o" onclick="qeSave()">✓ Save karein</button></div></div>`; }
+  window.q5Bp=()=>{ const e=$('q5Bp'); if(e) e.innerHTML=bcPrev(posP()[QE.j]); };
+  window.QE_on=()=>{ QE.on=!QE.on; draw(); };
+  window.qeV=(k,v)=>{ QE[k]=v; const s=$('q5St'); if(s) s.innerHTML=stats(); };
+  window.qeAdj=(k,d)=>{ if(k<0) QE.q=Math.max(0,(+QE.q||0)+d); else QE.sz[k].n=Math.max(0,(+QE.sz[k].n||0)+d); draw(); };
+  window.qeSet=(k,v)=>{ v=Math.max(0,Math.round(+v||0)); if(k<0) QE.q=v; else QE.sz[k].n=v; const s=$('q5St'); if(s) s.innerHTML=stats(); };
+  window.qeClose=()=>{ const o=$('qeOv'); if(o) o.remove(); };
+  window.qeSave=function(){ const j=QE.j, p=posP()[j]; if(!p) return; const sell=Math.round(+QE.sell||0), buy=Math.round(+QE.buy||0); if(sell<=0){ T('Sell daam likhein'); return; }
+    p[2]=setPx(p[2],sell); const X=p[6]=p[6]||{}; X.buy=String(buy); if(+QE.mrp>0) p[5]=setPx(p[5]||'₹',Math.round(+QE.mrp));
+    try{ if(QE.sz){ posSizes(p).forEach((o,k)=>{ const n=+QE.sz[k].n||0, c=+o.s||0; if(n!==c) posVApply(p,o,n,n-c); }); } else { const n=+QE.q||0, c=+p[4]||0; if(n!==c) posVApply(p,null,n,n-c); } }catch(e){}
+    if(QE.on===posOut(p)) posTog(j); try{ posSync(p); }catch(e){} try{ posRefreshAll(); }catch(e){} qeClose(); T('✓ '+p[1].split(' – ')[0]+' update ho gaya'); };
+  async function bcSheet(){ const p=posP()[QE.j], n=QE.bq, code=posVcode(p,QE.bs||''); let bar=posEAN(code.slice(0,12)).svg; const vb=(bar.match(/viewBox="([^"]+)"/)||[])[1]||'-8 -4 111 76'; const inner=bar.replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
+    const C=3, W=260, H=150, rows=Math.ceil(n/C), nm=E(p[1].split(' – ')[0]).slice(0,26), sub=(QE.bs?'Size '+E(QE.bs)+' · ':'')+'₹'+QE.sell;
+    let cells=''; for(let k=0;k<n;k++){ const x=(k%C)*W, y=Math.floor(k/C)*H; cells+=`<g transform="translate(${x},${y})"><rect x="4" y="4" width="${W-8}" height="${H-8}" rx="8" fill="#fff" stroke="#999" stroke-dasharray="4 3"/><text x="${W/2}" y="26" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700">${nm}</text><text x="${W/2}" y="44" text-anchor="middle" font-family="Arial" font-size="13">${sub}</text><svg x="40" y="50" width="${W-80}" height="90" viewBox="${vb}">${inner}</svg></g>`; }
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${C*W}" height="${rows*H}" viewBox="0 0 ${C*W} ${rows*H}"><rect width="100%" height="100%" fill="#fff"/>${cells}</svg>`;
+    const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); await img.decode(); const c=document.createElement('canvas'); c.width=C*W*2; c.height=rows*H*2; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); return c; }
+  window.q5Bc=async function(act){ const p=posP()[QE.j]; const id=String(p[1]).split(' – ')[0].replace(/\W+/g,'').slice(0,16); try{ T('Barcode ban rahe hain…'); const c=await bcSheet(), R=window.RPtools; let blob,name;
+      if(act==='pdf'){ blob=await R.makePdf([c]); name='barcode-'+id+'.pdf'; } else { blob=await R.blobOf(c,'image/png'); name='barcode-'+id+'.png'; }
+      const txt=p[1]+(QE.bs?' · '+QE.bs:'')+' · '+QE.bq+' barcode';
+      if(window.karoSaveBlob) await karoSaveBlob(blob,name,txt,act==='share'?'share':'save'); else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+      T('✓ '+QE.bq+' barcode '+(act==='share'?'share ke liye taiyaar':'save ho gaye'));
+    }catch(e){ T('Barcode nahi bane — dobara try karein'); console.log(e); } };
+  /* ---------- 3) naya bill page + live scanner ---------- */
+  const SC={on:true,stream:null,det:null,box:null,last:'',lt:0,loop:0};
+  function scBox(){ if(SC.box) return SC.box; const d=document.createElement('div'); d.id='o5Scn'; SC.box=d; return d; }
+  function scPaint(){ const d=scBox();
+    if(!SC.on){ d.innerHTML=`<button class="o5-sb" onclick="o5Sc(true)">📷 Scanner kholein — barcode se item jodein <span>›</span></button>`; return; }
+    const ov=d.querySelector('video'); if(ov){ if(ov.paused) ov.play().catch(()=>{}); return; }
+    { d.innerHTML=`<div class="o5-sc"><video playsinline muted autoplay></video><div class="fr"></div><i class="ln"></i><div class="ok" id="o5Ok"></div><span class="tx">Barcode frame me rakhein · item apne-aap judega</span><button class="cl" onclick="o5Sc(false)" aria-label="Scanner band">✕</button></div><div class="o5-mi"><input id="o5C" inputmode="numeric" placeholder="Ya barcode number likhein"><button onclick="o5Add(document.getElementById('o5C').value)">Jodein</button></div>`; scStart(); } }
+  async function scStart(){ const v=SC.box&&SC.box.querySelector('video'); if(!v) return;
+    try{ if(!SC.stream) SC.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}); v.srcObject=SC.stream; await v.play().catch(()=>{});
+      if('BarcodeDetector' in window){ if(!SC.det) SC.det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','upc_a','qr_code']}); cancelAnimationFrame(SC.loop); const tick=async()=>{ if(!SC.on||!SC.stream) return; const vv=SC.box&&SC.box.querySelector('video'); try{ if(vv&&vv.readyState>=2){ const r=await SC.det.detect(vv); if(r&&r[0]) o5Add(r[0].rawValue,true); } }catch(e){} SC.loop=setTimeout(tick,280); }; tick(); }
+      else msg('Is phone me auto-scan nahi chalta — number neeche likhein'); }
+    catch(e){ msg('📷 Camera nahi khula — permission dein, ya number neeche likhein'); } }
+  function msg(t){ const s=SC.box&&SC.box.querySelector('.o5-sc'); if(s&&!s.querySelector('.ms')) s.insertAdjacentHTML('beforeend',`<div class="ms">${t}</div>`); }
+  function scStop(){ clearTimeout(SC.loop); if(SC.stream){ SC.stream.getTracks().forEach(t=>t.stop()); SC.stream=null; } if(SC.box){ const v=SC.box.querySelector('video'); if(v) v.srcObject=null; } }
+  window.o5Sc=function(on){ SC.on=on; if(!on){ scStop(); SC.box.innerHTML=''; } scPaint(); };
+  function flash(t,bad){ const o=$('o5Ok'); if(!o){ T(t); return; } o.textContent=t; o.className='ok on'+(bad?' bad':''); clearTimeout(flash.t); flash.t=setTimeout(()=>{ o.className='ok'; },1400); }
+  window.o5Add=function(code,auto){ code=String(code||'').replace(/\s/g,''); if(!code) return; const now=Date.now(); if(auto&&code===SC.last&&now-SC.lt<1800) return; SC.last=code; SC.lt=now;
+    const hit=posCodeMap()[code]; if(!hit){ try{ posBeep(0); }catch(e){} flash('❌ Ye barcode kisi product ka nahi',1); return; }
+    const {p,sz}=hit, key=sz?p[1]+' · '+sz:p[1], nm=p[1].split(' – ')[0]+(sz?' · '+sz:'');
+    if(posOut(p)){ try{ posBeep(0); }catch(e){} flash('🔴 '+nm+' — OFF hai',1); return; }
+    const st=sz?posSzStk(p,sz):posStk(p), q=sdCart[key]||0; if(st-q<=0){ try{ posBeep(0); }catch(e){} flash('🔴 '+nm+' — stock khatam',1); return; }
+    sdCart[key]=q+1; try{ posBeep(1); }catch(e){} try{ sdPosGrid(); sdCartUi(); }catch(e){} posCart(); flash('✓ '+nm+' jud gaya · '+money(posPrice(p))); const i=$('o5C'); if(i) i.value=''; };
+  window.o5X=function(k){ delete sdCart[k]; try{ sdPosGrid(); sdCartUi(); }catch(e){} posCart(); };
+  window.o5Sz=function(k,nz){ const [b]=posSplit(k), nk=nz?b+' · '+nz:b; if(nk===k) return; const p=posByName(k); const st=nz?posSzStk(p,nz):posStk(p); const q=sdCart[k]; const have=sdCart[nk]||0; if(st-have<q){ T('Size '+nz+' me itna stock nahi ('+st+')'); posCart(); return; } delete sdCart[k]; sdCart[nk]=have+q; try{ sdPosGrid(); sdCartUi(); }catch(e){} posCart(); };
+  try{ const _pc=posCart; posCart=function(){ const r=_pc.apply(this,arguments); try{ paint(); }catch(e){ console.log('o5',e); } return r; }; window.posCart=posCart; }catch(e){}
+  function paint(){ const sh=$('sdSh'), bd=sh&&sh.querySelector('.sx-bd'); if(!bd||POSCTX!=='cart'||!Object.keys(sdCart).length) return; sh.classList.add('o5');
+    const C=posCalc(); const h3=sh.querySelector('.sx-hd h3'); if(h3) h3.innerHTML=`${E(bLabel(BCUR))} · ${C.units} saamaan<small>${E(window.SHN||'Ashu Garments')}</small>`;
+    const rows=[...bd.querySelectorAll('.pc-row')]; if(rows.length){ const html=C.lines.map(L=>{ const [b,s]=posSplit(L.k), p=L.p, j=posP().indexOf(p), S=posSizes(p); const kq=E(L.k).replace(/'/g,"\\'");
+        const sel=S.length?`<select onchange="o5Sz('${kq}',this.value)">${S.map(o=>`<option value="${E(o.l)}" ${o.l===s?'selected':''}>${E(o.l)} (${+o.s||0})</option>`).join('')}</select>`:'';
+        return `<div class="o5-r"><div class="im" onclick="posQE(${j})">${p[3]?`<img src="${p[3]}" alt="">`:posIc(p)}</div><div class="t"><b>${E(b)}</b><div class="m">₹${L.pr} × ${L.q} = <b>${money(L.pr*L.q)}</b></div>${sel}</div><div class="st"><button onclick="posQ(this.dataset.n,-1)" data-n="${E(L.k)}">−</button><span>${L.q}</span><button onclick="posQ(this.dataset.n,1)" data-n="${E(L.k)}">+</button></div><button class="x" onclick="o5X('${kq}')" aria-label="Hatayein">✕</button></div>`; }).join('');
+      rows[0].insertAdjacentHTML('beforebegin',`<div id="o5Rows">${html}</div>`); rows.forEach(r=>r.remove()); }
+    const box=scBox(); bd.insertBefore(box,bd.firstChild); scPaint();
+    const go=sh.querySelector('.inv-go'); if(go) go.innerHTML='Bill Now'; }
+  try{ const _cl=sdShClose; sdShClose=function(){ scStop(); if(SC.box) SC.box.innerHTML=''; const sh=$('sdSh'); if(sh) sh.classList.remove('o5'); return _cl.apply(this,arguments); }; window.sdShClose=sdShClose; }catch(e){}
+  try{ const _sh=sdShell; sdShell=function(){ const sh=$('sdSh'); if(sh) sh.classList.remove('o5'); if(POSCTX!=='cart'){ scStop(); if(SC.box) SC.box.innerHTML=''; } return _sh.apply(this,arguments); }; window.sdShell=sdShell; }catch(e){}
 })();
 </script>
