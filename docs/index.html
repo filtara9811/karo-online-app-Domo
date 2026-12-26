@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=321;
+window.KO_V=322;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -33398,14 +33398,14 @@ body.kdd-on #shopOv #shopBody,body.kdd-on #shopOv .ksf-top{scroll-padding-top:52
     const img=(lb,cls)=>`<div class="o2-im">${im?`<img src="${im}" alt="">`:'🛍️'}${nq>1?`<span class="q">×${nq}</span>`:''}<span class="lb ${cls}">${lb}</span></div>`;
     if(r.k==='p'){ const b=r.b, ret=!!b.ret;
       const st=[{i:'🧾',l:'Bill bana',t:omAgo(b.ts),c:'d'},{i:'🏪',l:'Counter',c:'d'},{i:'₹',l:ret?'Return':'Payment',c:ret?'x':'d'},{i:ret?'↩':'✓',l:ret?'Return hua':'Done',c:ret?'xx':'d end'}];
-      return `<div class="om-c o2 ${hl} ${ex?'ex':''}" onclick="omEx('${idq}')"><div class="o2-t">${img(ret?'↩ POS':'🧾 POS',ret?'x':'pos')}<div class="o2-tx"><b>${E(b.id)}</b><div class="it">${first.q||1} × ${E(first.n)}${more}</div><small>${omAgo(b.ts)} · Dukaan se</small></div><div class="o2-r"><b>${omInr(b.total)}</b><span>${E(b.mode)}</span></div></div>${tl(st)}${cu(r.nm||'Walk-in','🏪 Counter par'+(ret?' · ↩ '+omInr(b.ret.amt):' · Paid'),h)}${xp}</div>`; }
+      return `<div class="om-c o2 ${hl} ${ex?'ex':''}" onclick="omEx('${idq}')"><div class="o2-t">${img(ret?'↩ Offline':'📴 Offline',ret?'x':'pos')}<div class="o2-tx"><b>${E(b.id)}</b><div class="it">${first.q||1} × ${E(first.n)}${more}</div><small>${omAgo(b.ts)} · Offline · Dukaan se</small>${window.o2StP?o2StP(b):''}</div><div class="o2-r"><b>${omInr(b.total)}</b><span>${E(b.mode)}</span></div></div>${tl(st)}${cu(r.nm||'Walk-in','🏪 Counter par'+(ret?' · ↩ '+omInr(b.ret.amt):' · Paid'),h)}${xp}</div>`; }
     const o=r.o, i=r.i; let steps=[], na='', lb='🌐 Online', cls='on';
     if(o.st==='new'){ const S=FL(o); steps=S.slice(0,5).map((s,j)=>({i:s[0],l:s[1],c:j===0?'c':''})); steps[0].l='Accept?'; lb='⏳ Naya'; cls='on';
       na=`<div class="om-na"><button onclick="event.stopPropagation();omAsk(${i},'rej')">Reject</button><button class="y" onclick="event.stopPropagation();omAsk(${i},'acc')">Accept</button></div>`; }
     else if(o.st==='rej'||o.cancel){ const S=FL(o); steps=S.slice(0,3).map(s=>({i:s[0],l:s[1],c:'x'})); steps.push({i:'✕',l:o.cancel?'Cancelled':'Rejected',t:o.rej||o.cancel||'',c:'xx'}); lb='✕ Cancel'; cls='x'; }
     else { const S=omFlat(o), N=S.length; steps=S.map((s,j)=>({i:j<o.cur?'✓':s[0],l:s[1],t:j<o.cur?(o.tl&&o.tl[j])||'':j===o.cur?'Abhi':'',c:j<o.cur?(j===N-1?'d end':'d'):j===o.cur?'c':''}));
       if(o.cur>=N){ lb='✓ Online'; cls='g'; } }
-    return `<div class="om-c o2 ${hl} ${ex?'ex':''}" id="omc_${i}" onclick="omEx('${idq}')"><div class="o2-t">${img(lb,cls)}<div class="o2-tx"><b>#${E(String(o.id).replace(/^#/,''))}</b><div class="it">${first.q||1} × ${E(first.n)}${more}</div><small>${omAgo(o.ts)}${o.dl?' · '+(o.dl==='pick'?'Pickup':'Delivery'):''}</small></div><div class="o2-r"><b>${omInr(o.amt)}</b><span>${E(o.pay==='COD'?'💵 COD':o.pay)}</span></div></div>${tl(steps)}${na||(o.st==='rej'||o.cancel?'':o2Act(o,i))}${cu(o.c,'📍 '+E(o.ad||'')+(o.km?' · '+o.km+' km':''),h)}${xp}</div>`; };
+    return `<div class="om-c o2 ${hl} ${ex?'ex':''}" id="omc_${i}" onclick="omEx('${idq}')"><div class="o2-t">${img(lb,cls)}<div class="o2-tx"><b>#${E(String(o.id).replace(/^#/,''))}</b><div class="it">${first.q||1} × ${E(first.n)}${more}</div><small>${omAgo(o.ts)}${o.dl?' · '+(o.dl==='pick'?'Pickup':'Delivery'):''}</small>${window.o2St?o2St(o):''}</div><div class="o2-r"><b>${omInr(o.amt)}</b><span>${E(o.pay==='COD'?'💵 COD':o.pay)}</span></div></div>${tl(steps)}${na||(o.st==='rej'||o.cancel?'':o2Act(o,i))}${cu(o.c,'📍 '+E(o.ad||'')+(o.km?' · '+o.km+' km':''),h)}${xp}</div>`; };
   try{ if(typeof omRender==='function') omRender(); }catch(e){}
 })();
 </script>
@@ -33446,7 +33446,7 @@ body.kdd-on #shopOv #shopBody,body.kdd-on #shopOv .ksf-top{scroll-padding-top:52
     const M={acc:[`<button onclick="event.stopPropagation();o2Inv(${i})">🧾 Invoice</button>`,nx('✓ Accept')],
       pack:[`<button onclick="event.stopPropagation();o2Lbl(${i})">🏷️ Label · Invoice</button>`,nx('✓ Packing ho gaya')],
       rdy:[`<button onclick="event.stopPropagation();o2QR(${i})">▦ Pickup QR</button>`,nx('✓ Ready')],
-      pick:[`<button onclick="event.stopPropagation();o2QR(${i})">▦ Pickup QR</button>`,nx('✓ Pickup ho gaya')],
+      pick:[o.dp?`<button onclick="event.stopPropagation();o2Dlv(${i})">${(O2DP[o.dp]||{}).e||'🚚'} ${E((O2DP[o.dp]||{}).s||'Delivery')}</button>`:`<button onclick="event.stopPropagation();o2Dlv(${i})">🚚 Delivery chunein</button>`,o.dp?(o.dp==='self'?`<button class="n" onclick="event.stopPropagation();omQ(${i},Math.max(o2K(${i},'dlv'),${o.cur}))">✓ Grahak ne le liya <b>›</b></button>`:`<button class="n" onclick="event.stopPropagation();o2QR(${i})">▦ Pickup QR <b>›</b></button>`):nx('✓ Pickup ho gaya')],
       way:[`<button onclick="event.stopPropagation();omDir(${i})">📍 Track</button>`,nx('✓ Deliver ho gaya')],
       dlv:[`<button onclick="event.stopPropagation();o2Inv(${i})">🧾 Invoice</button>`,nx(o.dl==='pick'?'✓ Grahak ne le liya':'✓ Deliver ho gaya')],
       rev:[`<button onclick="event.stopPropagation();toast('⭐ Review link ${E(o.c)} ko bheja (demo)')">⭐ Review maangein</button>`,nx('✓ Poora')]};
@@ -33484,5 +33484,76 @@ body.kdd-on #shopOv #shopBody,body.kdd-on #shopOv .ksf-top{scroll-padding-top:52
     sheet(`<div class="hd"><b>▦ Pickup QR · ${E(o.id)}</b><button onclick="o2X()">✕</button></div><div class="pv" style="padding:16px">${qr('KO-PICK|'+o.id+'|'+shopNm(),220)}<div style="font:800 18px Poppins;letter-spacing:3px;margin-top:8px">${E(o.id)}</div></div>
      <p class="nt">Rider ya grahak ye QR scan kare → pickup apne-aap pakka · ${E(o.it||'')}</p>
      <div class="bt"><button onclick="o2Lbl(${i})">🏷️ Label dobara</button><button class="g" onclick="o2X();omQ(${i},SD_ORD[${i}].cur)">✓ ${E((S[o.cur]||[,'Pickup'])[1])} ho gaya</button></div>`); };
+})();
+</script>
+<style id="v322-css">
+/* ===== v322: Orders safed, Offline naam, status pill, filter sheet, delivery chunna ===== */
+#sdSh.omw,#sdSh.omw .sx-hd{background:#fff!important}
+#sdSh.omw .om-c.o2{border-color:#EEE8DC;box-shadow:0 2px 10px rgba(30,20,5,.05)}
+#sdSh.omw .om-src{background:#F4F1EA}
+body:has(#sdShOv.on) #o2B{display:none!important}
+.o2-st{display:inline-flex;align-items:center;gap:5px;margin-top:5px;border-radius:99px;padding:3px 9px;font:800 11px Poppins,'Noto Sans Devanagari'}
+.o2-st.p{background:#FFF4D6;color:#9A6B00}.o2-st.r{background:#EEF4FF;color:#1D4ED8}.o2-st.s{background:#E8F7EF;color:#0B7A43}.o2-st.x{background:#FDECEA;color:#B42318}.o2-st.t{background:#FDF0E6;color:#B4540A}
+.o2-st i{width:7px;height:7px;border-radius:50%;background:currentColor;font-style:normal}
+.o2-st.r i{animation:o2b 1.2s infinite}@keyframes o2b{50%{opacity:.3}}
+#o2Sh .fl h6{margin:14px 0 8px;font:800 12px Poppins;letter-spacing:.05em;color:#8a7a5a}
+#o2Sh .fl .r{display:flex;flex-wrap:wrap;gap:8px}
+#o2Sh .fl .r button{border:1.5px solid #E7DCC6;background:#fff;border-radius:99px;padding:8px 13px;font:700 13px Poppins,'Noto Sans Devanagari';cursor:pointer;display:flex;gap:6px;align-items:center}
+#o2Sh .fl .r button u{text-decoration:none;background:#F3EBDD;border-radius:99px;padding:0 7px;font-size:11px}
+#o2Sh .fl .r button.on{border-color:#17130f;background:#17130f;color:#F5D58A}#o2Sh .fl .r button.on u{background:#F5D58A;color:#17130f}
+#o2Sh .dv{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+#o2Sh .dv button{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid #EAE0CB;background:#fff;border-radius:16px;padding:12px;cursor:pointer}
+#o2Sh .dv button.on{border-color:#C2540A;background:#FFF6EE}
+#o2Sh .dv button span{font-size:26px;width:44px;height:44px;border-radius:12px;background:#F7F1E4;display:grid;place-items:center;flex:none}
+#o2Sh .dv button div{flex:1}#o2Sh .dv b{display:block;font:800 14.5px Poppins,'Noto Sans Devanagari'}#o2Sh .dv small{font:600 12px Poppins,'Noto Sans Devanagari';color:#7a6e58}
+#o2Sh .dv em{font:800 12px Poppins;font-style:normal;color:#0B7A43;white-space:nowrap}
+#o2Sh .ok{margin-top:12px;background:#E8F7EF;border-radius:14px;padding:12px;font:700 13px Poppins,'Noto Sans Devanagari';color:#0B5E36}
+</style>
+<script id="v322">
+(function(){
+  const E=s=>{ try{ return xEsc(s); }catch(e){ return String(s||''); } };
+  const $=id=>document.getElementById(id);
+  /* ---- status pill ---- */
+  window.o2St=function(o){ let S=[]; try{ S=omFlat(o); }catch(e){}
+    if(o.st==='new') return '<span class="o2-st p"><i></i>Pending · Accept karein</span>';
+    if(o.st==='rej'||o.cancel) return `<span class="o2-st x"><i></i>${o.cancel?'Cancelled':'Rejected'}</span>`;
+    if(S.length&&o.cur>=S.length) return '<span class="o2-st s"><i></i>Successful · Poora</span>';
+    const cur=S[o.cur]; const dp=o.dp&&DP[o.dp]?' · '+DP[o.dp].s:'';
+    return `<span class="o2-st r"><i></i>Chal raha · ${E(cur?cur[1]:'')}${dp}</span>`; };
+  window.o2StP=b=>b.ret?'<span class="o2-st t"><i></i>Return hua</span>':'<span class="o2-st s"><i></i>Successful · Paid</span>';
+  /* ---- delivery partner ---- */
+  const DP={self:{e:'🙋',n:'Grahak khud lega',s:'Grahak pickup',d:'Dukaan par aakar le jayega · koi kharcha nahi',p:'₹0'},
+    own:{e:'🛵',n:'Apna delivery boy',s:'Apna rider',d:'Raju · aapka apna aadmi',p:'₹0'},
+    sr:{e:'🚚',n:'Shiprocket (courier)',s:'Shiprocket',d:'Door-to-door · 1–3 din · pure India',p:'~₹45+'},
+    pt:{e:'🏍️',n:'Porter / Rapido (aaj hi)',s:'Porter',d:'Same day · 30–60 min me rider',p:'~₹60+'}};
+  window.O2DP=DP; window.o2K=(i,k)=>{ try{ return omKey(SD_ORD[i],k); }catch(e){ return -1; } };
+  window.o2Dlv=function(i){ const o=SD_ORD[i]; if(!o) return;
+    o2Sheet(`<div class="hd"><b>🚚 Delivery kaise hogi? · ${E(o.id)}</b><button onclick="o2X()">✕</button></div>
+     <div class="dv">${Object.entries(DP).map(([k,d])=>`<button class="${o.dp===k?'on':''}" onclick="o2DlvSet(${i},'${k}')"><span>${d.e}</span><div><b>${d.n}</b><small>${d.d}</small></div><em>${d.p}</em></button>`).join('')}</div>
+     <p class="nt" style="margin-top:12px">Third-party chunne par unke paas pickup request jayegi · rider aakar QR scan karega</p>`); };
+  window.o2DlvSet=function(i,k){ const o=SD_ORD[i], d=DP[k]; o.dp=k;
+    try{ const ph=o.ph&&o.ph.find(p=>/Delivery/i.test(p.r)); if(ph){ ph.nm=k==='own'?'Raju':k==='self'?o.c:d.s+' rider'; } }catch(e){}
+    if(k==='sr'||k==='pt'){ o.awb='KO'+String(Date.now()).slice(-7);
+      o2Sheet(`<div class="hd"><b>${d.e} ${d.n}</b><button onclick="o2X()">✕</button></div><div class="ok">✅ Pickup request bhej di<br>Booking: <b>${o.awb}</b> · ${k==='pt'?'rider ~20 min me aayega':'pickup aaj shaam tak'}</div>
+       <p class="nt" style="margin-top:10px">Packet par label chipkaiye · rider aakar Pickup QR scan karega</p><div class="bt"><button onclick="o2Lbl(${i})">🏷️ Label</button><button class="n" onclick="o2QR(${i})">▦ Pickup QR dikhayein</button></div>`); }
+    else { o2X(); toast(d.e+' '+d.n+' — chun liya'); }
+    try{ omList(); }catch(e){} };
+  window.o2Sheet=function(h){ let o=$('o2Sh'); if(o) o.remove(); o=document.createElement('div'); o.id='o2Sh'; o.onclick=e=>{ if(e.target===o) o.remove(); }; o.innerHTML=`<div class="s">${h}</div>`; document.body.appendChild(o); };
+  /* ---- filter sheet ---- */
+  window.o2Flt=function(){ const R=omRows(); const q=(OM.q||'').toLowerCase();
+    const base=R.filter(r=>(OM.src==='all'||(OM.src==='on'?r.k==='o':r.k==='p'))&&(!q||(r.id+' '+r.nm+' '+r.txt).toLowerCase().includes(q)));
+    const n=k=>k==='all'?base.length:k==='done'?base.filter(r=>r.st==='done'||r.st==='ret').length:base.filter(r=>r.st===k).length;
+    const row=(key,L,cnt)=>`<div class="r">${L.map(x=>`<button class="${OM[key]===x[0]?'on':''}" onclick="OM.${key}='${x[0]}';OM.lim=25;omRender();o2Flt()">${x[1]}${cnt?`<u>${n(x[0])}</u>`:''}</button>`).join('')}</div>`;
+    o2Sheet(`<div class="hd"><b>⚙ Filter</b><button onclick="o2X()">✕</button></div><div class="fl">
+      <h6>ORDER KI STHITI</h6>${row('st',[['all','Sab'],['new','⏳ Pending'],['run','🔵 Chal rahe'],['done','✅ Successful'],['rej','✕ Cancel']],1)}
+      <h6>KAHAN SE</h6><div class="r">${[['all','Sab'],['on','🌐 Online'],['pos','📴 Offline']].map(x=>`<button class="${OM.src===x[0]?'on':''}" onclick="OM.src='${x[0]}';omRender();o2Flt()">${x[1]}</button>`).join('')}</div>
+      <h6>SAMAY</h6>${row('per',[['today','Aaj'],['7','7 din'],['30','30 din'],['all','Sab']])}
+      <h6>PAYMENT</h6>${row('pay',[['all','Sab'],['Cash','Cash'],['UPI','UPI'],['COD','COD'],['Udhaar','Udhaar']])}
+      </div><div class="bt" style="margin-top:16px"><button onclick="OM.st='all';OM.per='all';OM.pay='all';OM.src='all';omRender();o2Flt()">Sab hatayein</button><button class="n" onclick="o2X()">${omFilter(omRows()).length} order dekhein</button></div>`); };
+  /* ---- omRender ke baad: safed, Offline, filter button ---- */
+  try{ const _r=omRender; omRender=function(){ OM.flt=false; const r=_r.apply(this,arguments); try{ const sh=$('sdSh'); if(sh) sh.classList.toggle('omw',!OM.sel);
+      const b=document.querySelectorAll('#sdSh .om-src button')[2]; if(b){ const i=b.querySelector('i'); b.innerHTML='📴 Offline'; if(i) b.appendChild(i); }
+      const f=document.querySelector('#sdSh .om-sr button'); if(f) f.setAttribute('onclick','o2Flt()'); }catch(e){} return r; }; window.omRender=omRender; }catch(e){}
+  try{ const _c=sdShClose; sdShClose=function(){ const sh=$('sdSh'); if(sh) sh.classList.remove('omw'); return _c.apply(this,arguments); }; window.sdShClose=sdShClose; }catch(e){}
 })();
 </script>
