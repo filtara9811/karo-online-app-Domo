@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=323;
+window.KO_V=324;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -33655,5 +33655,105 @@ body:has(#sdShOv.on) #o2B{display:none!important}
   window.o2ApplyAuto=applyAuto;
   try{ const _q=omQ; omQ=function(){ const r=_q.apply(this,arguments); try{ applyAuto(); }catch(e){} return r; }; window.omQ=omQ; }catch(e){}
   setTimeout(applyAuto,1500);
+})();
+</script>
+<style id="v324-css">
+/* ===== v324: scroll par neeche ki patti chhupe, Label+Invoice 'Dono', invoice me UPI QR + GST, accept me message ===== */
+#sdOv .sd-nav,#sdOv #sdCart,#o2B{transition:transform .3s cubic-bezier(.2,.8,.3,1),opacity .25s}
+#sdOv.nvh .sd-nav{transform:translateY(calc(100% + 120px))}
+#sdOv.nvh #sdCart{transform:translateY(240px)}
+body:has(#sdOv.nvh) #o2B{transform:translateY(140px);opacity:0}
+#sdOv.nvh>.sd-body{margin-bottom:calc(-1 * var(--o2nb,84px))}
+.o2-tb button{font-size:13px!important;padding:10px 4px!important}
+#o2Sh .gs{margin-top:10px;border:1.5px solid #EFE3CC;border-radius:14px;background:#fff}
+#o2Sh .gs summary{padding:10px 12px;font:800 13px Poppins,'Noto Sans Devanagari';cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+#o2Sh .gs summary::-webkit-details-marker{display:none}
+#o2Sh .gs .in{padding:0 12px 12px;display:grid;gap:8px}
+#o2Sh .gs label{display:flex;align-items:center;gap:8px;font:700 12px Poppins;color:#6b5a3a}
+#o2Sh .gs input{flex:1;min-width:0;border:1.5px solid #E7DCC6;border-radius:10px;padding:8px 10px;font:700 13px Poppins;outline:none}
+#o2Sh .gs .rt{display:flex;gap:6px}#o2Sh .gs .rt button{border:1.5px solid #E7DCC6;background:#fff;border-radius:99px;padding:6px 11px;font:800 12px Poppins;cursor:pointer}
+#o2Sh .gs .rt button.on{background:#17130f;color:#F5D58A;border-color:#17130f}
+#o2Sh .gs small{font:600 11px Poppins,'Noto Sans Devanagari';color:#8a7a5a}
+.om-nt{margin-top:6px}
+.om-nt .qc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
+.om-nt .qc button{flex:none;border:1.5px solid #E7DCC6;background:#fff;border-radius:99px;padding:6px 11px;font:700 12px Poppins,'Noto Sans Devanagari';cursor:pointer}
+.om-nt textarea{width:100%;box-sizing:border-box;border:1.5px solid #E7DCC6;border-radius:12px;padding:10px;font:600 13.5px Poppins,'Noto Sans Devanagari';min-height:54px;resize:none;outline:none;background:#fff}
+</style>
+<script id="v324">
+(function(){
+  const $=id=>document.getElementById(id), E=s=>{ try{ return xEsc(s); }catch(e){ return String(s||''); } };
+  /* ---------- 1) scroll par neeche ki kaali patti andar ---------- */
+  let lastY={}, acc=0;
+  document.addEventListener('scroll',ev=>{ const ov=$('sdOv'); if(!ov||!ov.classList.contains('on')) return; const t=ev.target; if(!(t instanceof Element)||!ov.contains(t)||t.closest('#sdShOv')) return;
+    const y=t.scrollTop, k=t.id||t.className, d=y-(lastY[k]??y); lastY[k]=y; if(Math.abs(d)<2) return;
+    acc=(Math.sign(d)===Math.sign(acc))?acc+d:d;
+    if(acc>24&&y>60){ if(!ov.classList.contains('nvh')){ const b=ov.querySelector(':scope>.sd-body'); if(b) ov.style.setProperty('--o2nb',Math.max(0,ov.getBoundingClientRect().bottom-b.getBoundingClientRect().bottom)+'px'); } ov.classList.add('nvh'); } else if(acc<-14||y<20) ov.classList.remove('nvh'); },true);
+  /* ---------- 2) bill settings: GSTIN, GST %, UPI ---------- */
+  const GK='ko_gst'; const G=()=>{ try{ return Object.assign({gstin:'',rate:5},JSON.parse(localStorage.getItem(GK)||'{}')); }catch(e){ return {gstin:'',rate:5}; } };
+  const setG=o=>{ try{ localStorage.setItem(GK,JSON.stringify(Object.assign(G(),o))); }catch(e){} };
+  const upi=()=>{ try{ return (typeof SHOP!=='undefined'&&SHOP.upi)||JSON.parse(localStorage.getItem('1qr_upi')||'{}').id||'ashugarments@okaxis'; }catch(e){ return 'ashugarments@okaxis'; } };
+  const shopNm=()=>{ try{ return (typeof sdName!=='undefined'&&sdName)||'Ashu Garments'; }catch(e){ return 'Ashu Garments'; } };
+  async function qrImg(text,px){ const svg=QRG.svg(text,{quiet:1}); const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg',`<svg width="${px}" height="${px}"`)); await img.decode(); return img; }
+  /* ---------- 3) invoice canvas + neeche UPI QR aur GST ---------- */
+  async function invFull(i){ OM.sel={k:'o',i}; const st=OM.ivs; OM.ivs='std'; let cv; try{ cv=await omDraw('std'); } finally{ OM.ivs=st; OM.sel=null; }
+    const o=SD_ORD[i], g=G(), W=cv.width, s=W/1080, FH=Math.round(430*s), c=document.createElement('canvas'); c.width=W; c.height=cv.height+FH; const x=c.getContext('2d');
+    x.fillStyle='#fff'; x.fillRect(0,0,W,c.height); x.drawImage(cv,0,0);
+    const y0=cv.height, P=Math.round(48*s); x.strokeStyle='#d9cfbb'; x.setLineDash([10*s,8*s]); x.lineWidth=2*s; x.beginPath(); x.moveTo(P,y0+10*s); x.lineTo(W-P,y0+10*s); x.stroke(); x.setLineDash([]);
+    const amt=Math.round(+o.amt||0), unpaid=String(o.pay||'').toUpperCase()!=='UPI';
+    // GST block (left)
+    x.fillStyle='#17130f'; x.font=`bold ${30*s}px Arial`;
+    if(g.gstin){ const r=+g.rate||5, base=amt/(1+r/100), tax=amt-base;
+      x.fillText('TAX INVOICE · GSTIN '+g.gstin,P,y0+70*s); x.font=`${26*s}px Arial`; x.fillStyle='#444';
+      x.fillText('Taxable value: ₹'+base.toFixed(2),P,y0+115*s); x.fillText('CGST '+(r/2)+'%: ₹'+(tax/2).toFixed(2)+'   SGST '+(r/2)+'%: ₹'+(tax/2).toFixed(2),P,y0+155*s); x.fillText('(GST daam me shamil · HSN 6204)',P,y0+195*s); }
+    else { x.fillText('BILL OF SUPPLY',P,y0+70*s); x.font=`${26*s}px Arial`; x.fillStyle='#444'; x.fillText('Dukaan GST me registered nahi',P,y0+115*s); x.fillText('(isliye GST alag se nahi lagaya)',P,y0+155*s); }
+    x.fillStyle='#444'; x.font=`${24*s}px Arial`; x.fillText('Exchange: 7 din · tag ke saath',P,y0+245*s); x.fillText(shopNm()+' · Karo Online',P,y0+282*s);
+    // UPI QR (right)
+    const q=Math.round(230*s), qx=W-P-q, qy=y0+40*s;
+    if(unpaid&&amt>0){ try{ const im=await qrImg(`upi://pay?pa=${encodeURIComponent(upi())}&pn=${encodeURIComponent(shopNm())}&am=${amt}&cu=INR&tn=${encodeURIComponent('Order '+o.id)}`,q); x.drawImage(im,qx,qy,q,q); }catch(e){}
+      x.fillStyle='#17130f'; x.font=`bold ${26*s}px Arial`; x.textAlign='center'; x.fillText('Scan karke ₹'+amt.toLocaleString('en-IN')+' pay karein',qx+q/2,qy+q+36*s); x.font=`${22*s}px Arial`; x.fillStyle='#555'; x.fillText(upi(),qx+q/2,qy+q+68*s); x.textAlign='left'; }
+    else { x.fillStyle='#0B7A43'; x.font=`bold ${34*s}px Arial`; x.textAlign='center'; x.fillText('✓ PAID',qx+q/2,qy+q/2); x.textAlign='left'; }
+    return c; }
+  async function lblCanvas(o){ const svg=o2LabelSVG(o); const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); await img.decode(); const c=document.createElement('canvas'); c.width=1200; c.height=800; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,1200,800); x.drawImage(img,0,0,1200,800); return c; }
+  async function bothCanvas(i){ const o=SD_ORD[i], L=await lblCanvas(o), I=await invFull(i); const W=Math.max(L.width,I.width), lh=Math.round(L.height*W/L.width), ih=Math.round(I.height*W/I.width), cut=90;
+    const c=document.createElement('canvas'); c.width=W; c.height=lh+cut+ih; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,W,c.height);
+    x.drawImage(L,0,0,W,lh); const y=lh+cut/2; x.strokeStyle='#777'; x.lineWidth=3; x.setLineDash([18,12]); x.beginPath(); x.moveTo(90,y); x.lineTo(W-30,y); x.stroke(); x.setLineDash([]);
+    x.font='bold 46px Arial'; x.fillStyle='#333'; x.fillText('✂',22,y+16); x.font='22px Arial'; x.fillStyle='#777'; x.textAlign='right'; x.fillText('yahan se kaatein · label packet par, bill andar',W-30,y-14); x.textAlign='left';
+    x.drawImage(I,0,lh+cut,W,ih); return c; }
+  /* ---------- 4) sheet: Label | Invoice | Dono ---------- */
+  let LT='lbl';
+  function busy(msg,ok){ let b=document.querySelector('.o2-bz'); if(!msg){ if(b) b.remove(); return; } if(!b){ b=document.createElement('div'); b.className='o2-bz'; document.body.appendChild(b); } b.classList.toggle('ok',!!ok); b.innerHTML=`<div><i>${ok?'✅':''}</i>${msg}</div>`; if(ok) setTimeout(()=>busy(),1400); }
+  function gsBox(i){ const g=G(); return `<details class="gs"><summary><span>⚙️ Bill settings · ${g.gstin?'GST '+g.rate+'%':'GST nahi'} · UPI</span><span>▾</span></summary><div class="in">
+     <label>GSTIN <input placeholder="07ABCDE1234F1Z5 (ho to)" value="${E(g.gstin)}" maxlength="15" onchange="o2G({gstin:this.value.trim().toUpperCase()},${i})"></label>
+     <div class="rt">${[5,12,18].map(r=>`<button class="${g.rate==r?'on':''}" onclick="o2G({rate:${r}},${i})">GST ${r}%</button>`).join('')}</div>
+     <label>UPI ID <input value="${E(upi())}" onchange="o2U(this.value.trim(),${i})"></label>
+     <small>GSTIN na ho to bill "Bill of Supply" banega. GST rate apne CA se pakka karein.</small></div></details>`; }
+  window.o2G=(v,i)=>{ setG(v); o2Lbl(i,LT); };
+  window.o2U=(v,i)=>{ try{ if(typeof SHOP!=='undefined') SHOP.upi=v; const u=JSON.parse(localStorage.getItem('1qr_upi')||'{}'); u.id=v; localStorage.setItem('1qr_upi',JSON.stringify(u)); }catch(e){} o2Lbl(i,LT); };
+  window.o2Lbl=async function(i,tab){ const o=SD_ORD[i]; if(!o) return; LT=tab||'lbl';
+    const T={lbl:'🏷️ Label',inv:'🧾 Invoice',both:'✂️ Dono'};
+    const head=`<div class="hd"><b>${T[LT]} · ${E(o.id)}</b><button onclick="o2X()">✕</button></div><div class="o2-tb">${Object.entries(T).map(([k,v])=>`<button class="${LT===k?'on':''}" onclick="o2Lbl(${i},'${k}')">${v}</button>`).join('')}</div>`;
+    let isPack=false; try{ isPack=(omFlat(o)[o.cur]||[])[2]==='pack'; }catch(e){}
+    const btns=`<div class="bt"><button class="n" onclick="o2Dl(${i},'save')">⬇️ Download${LT==='both'?' (dono ek saath)':''}</button><button onclick="o2Dl(${i},'share')">📤 Share</button>${isPack?`<button class="g" style="flex-basis:100%" onclick="o2X();omQ(${i},SD_ORD[${i}].cur)">✓ Packing ho gaya</button>`:''}</div>`;
+    if(LT==='lbl'){ window._o2svg=o2LabelSVG(o); o2Sheet(`${head}<div class="pv">${window._o2svg}</div><p class="nt">Print karke packet par chipkaiye · rider QR scan karega</p>${btns}`); return; }
+    o2Sheet(`${head}<div class="pv ld" id="o2Iv">Ban raha hai…</div>${LT==='inv'||LT==='both'?gsBox(i):''}${btns}`);
+    try{ const cv=LT==='both'?await bothCanvas(i):await invFull(i); const e=$('o2Iv'); if(e){ e.classList.remove('ld'); e.innerHTML=`<img class="iv" src="${cv.toDataURL('image/png')}" alt="">`; } }catch(e){ const x=$('o2Iv'); if(x) x.textContent='Nahi ban paya'; console.log(e); } };
+  window.o2Dl=async function(i,act){ const o=SD_ORD[i]; if(!o) return; const id=String(o.id).replace(/\W+/g,''); const T=window.RPtools;
+    busy(act==='share'?'Share ke liye taiyaar…':'Download ho raha hai…');
+    try{ let blob,name;
+      if(LT==='lbl'){ const c=await lblCanvas(o); blob=await T.blobOf(c,'image/png'); name='label-'+id+'.png'; }
+      else if(LT==='inv'){ const c=await invFull(i); if(act==='share'){ blob=await T.blobOf(c,'image/png'); name='invoice-'+id+'.png'; } else { blob=await T.makePdf([c]); name='invoice-'+id+'.pdf'; } }
+      else { const c=await bothCanvas(i); blob=await T.blobOf(c,'image/png'); name='label-invoice-'+id+'.png'; }
+      const txt='Order '+o.id+' · '+(o.it||'');
+      if(window.karoSaveBlob) await karoSaveBlob(blob,name,txt,act); else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+      busy(act==='share'?'Share khul gaya':'Ho gaya · '+name,true);
+    }catch(e){ busy(); toast('Nahi hua — dobara try karein'); console.log(e); } };
+  /* ---------- 5) Accept popup: delivery kaun + grahak ko message ---------- */
+  const QN=['🙏 Dhanyavaad! Order taiyaar ho raha hai','📞 Ek baar call karke confirm karenge','🎁 Free gift saath me bhej rahe hain','📦 Packing achhi tarah karke bhejenge'];
+  try{ const _a=omAskR; omAskR=function(){ const r=_a.apply(this,arguments); try{ const A=OM.ask; if(!A||A.how!=='acc') return r; const pp=document.querySelector('#omPop .om-pp'), pa=pp&&pp.querySelector('.om-pa'); if(!pa) return r;
+      const DP=window.O2DP||{}; const auto=(window.o2Auto&&o2Auto())||''; if(A.dp===undefined) A.dp=auto;
+      const dpRow=A.dl==='home'?`<div class="om-lb">DELIVERY KAUN KAREGA?${auto?' <span style="color:#C2540A">· ⚡ Auto</span>':''}</div><div class="om-ch">${[['','Baad me'],['own','🛵 Apna'],['pt','🏍️ Porter'],['sr','🚚 Shiprocket']].map(x=>`<button class="${(A.dp||'')===x[0]?'on':''}" onclick="OM.ask.dp='${x[0]}';omAskR()">${x[1]}</button>`).join('')}</div>`:'';
+      const nt=`<div class="om-lb">GRAHAK KO MESSAGE (zaroori nahi)</div><div class="om-nt"><div class="qc">${QN.map(q=>`<button onclick="OM.ask.note=${JSON.stringify(q).replace(/"/g,'&quot;')};omAskR()">${q}</button>`).join('')}</div><textarea placeholder="Apni taraf se kuch likhein…" oninput="OM.ask.note=this.value">${E(A.note||'')}</textarea></div>`;
+      pa.insertAdjacentHTML('beforebegin',dpRow+nt); }catch(e){} return r; }; window.omAskR=omAskR; }catch(e){}
+  try{ const _ok=omAccOk; omAccOk=function(){ const A=OM.ask, i=A&&A.i; const r=_ok.apply(this,arguments); try{ const o=SD_ORD[i]; if(o){ if(A.note&&A.note.trim()) o.msgs.push({me:true,txt:A.note.trim(),tm:tkNow()}); if(A.dl==='home'&&A.dp){ o.dp=A.dp; if(A.dp==='sr'||A.dp==='pt') o.awb='KO'+String(Date.now()).slice(-7); } try{ omList(); }catch(e){} } }catch(e){} return r; }; window.omAccOk=omAccOk; }catch(e){}
 })();
 </script>
