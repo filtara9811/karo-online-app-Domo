@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=326;
+window.KO_V=327;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -34122,5 +34122,116 @@ body:has(#sdOv.nvh) #o2B{transform:translateY(140px);opacity:0}
       if(window.karoSaveBlob) await karoSaveBlob(blob,name,p[1]+' · '+n+' barcode',act==='share'?'share':'save'); else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
       T('✓ '+n+' barcode '+(act==='share'?'share ke liye taiyaar':'save ho gaye'));
     }catch(e){ T(e.message==='0'?'Kam se kam 1 label ki ginti daalein':'Barcode nahi bane — dobara try karein'); console.log(e); } };
+})();
+</script>
+<style id="v327-css">
+/* ===== v327: bill page patla + POS-bar jaisa, payment QR upar, POS 'Add' kinare par, staff haazri/commission, udhaar baaki + yaad ===== */
+#sdSh.o5 .inv-chips button{background:#EFEBE3!important;color:#3b2e18!important;font-weight:700!important;border:1px solid #E3DCCD!important}
+#sdSh.o5 .inv-chips button.set{background:#E3F5EC!important;color:#0a7a4a!important;border-color:#BFE6D1!important}
+/* neeche ki patti: POS mini-bar jaisi */
+#sdSh.o5 .inv-cs{display:flex!important;align-items:flex-start!important;gap:10px!important}
+#sdSh.o5 .o6-sb{flex-direction:column!important;background:none!important;padding:0!important;gap:3px!important;color:#F5D58A!important;font:700 10.5px Poppins!important;flex:none}
+#sdSh.o5 .o6-sb .av{width:40px!important;height:40px!important;font-size:15px!important;border:2px solid #F5D58A;overflow:hidden}
+#sdSh.o5 .o6-sb .av img{width:100%;height:100%;object-fit:cover}
+#sdSh.o5 .inv-cl{gap:8px!important;align-items:flex-start!important}
+.o7-w{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.o7-w .nm{font:700 11px Poppins;color:rgba(255,255,255,.85);max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sdSh.o5 .inv-cc{min-width:0!important;padding:4px 30px 4px 4px!important;border-radius:99px!important;border:1.5px solid #3a342e!important;background:#1f1c19!important}
+#sdSh.o5 .inv-cc.on{background:none!important;border:2px solid #16A34A!important;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+#sdSh.o5 .inv-cc .o6 .th img,#sdSh.o5 .inv-cc .o6 .th i{width:30px!important;height:30px!important;border-color:#1f1c19!important}
+#sdSh.o5 .inv-cc .o6 b{font-size:14px!important}
+#sdSh.o5 .inv-cc>u{top:50%!important;transform:translateY(-50%);right:8px!important;width:18px;height:18px;border-radius:50%;background:#3a342e;display:grid;place-items:center;font-size:9px;text-decoration:none;color:#fff}
+#sdSh.o5 .inv-ca{width:40px!important;height:40px!important;border-radius:50%!important;flex:none;background:#fff!important;color:#141210!important;font-size:20px!important}
+#sdSh.o5 .inv-pay{align-items:center!important}
+#sdSh.o5 .inv-go{flex:0 0 46%!important;font-size:16px!important;padding:12px 10px!important;border-radius:14px!important;min-height:0!important;height:auto!important}
+/* payment: QR upar, options neeche ek line me */
+#o2Sh .pm.row{display:flex!important;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:12px;padding-bottom:2px}
+#o2Sh .pm.row::-webkit-scrollbar{display:none}
+#o2Sh .pm.row button{flex:none;flex-direction:row!important;padding:9px 13px!important;border-radius:99px!important;font-size:13px!important;gap:6px!important}
+#o2Sh .pm.row button span{font-size:17px!important}
+#o2Sh .qrb svg{width:170px!important;height:170px!important}
+#o2Sh .ud{grid-template-columns:minmax(0,1fr);margin-top:12px;background:#FFF8E6;border:1.5px solid #F0D98A;border-radius:14px;padding:10px;display:grid;gap:8px}
+#o2Sh .ud label{display:flex;align-items:center;gap:8px;font:800 13px Poppins,'Noto Sans Devanagari'}
+#o2Sh .ud input{flex:1;min-width:0;border:1.5px solid #E7DCC6;border-radius:10px;padding:8px;font:800 15px Poppins;outline:none;background:#fff}
+#o2Sh .ud .ch{display:flex;gap:6px;flex-wrap:wrap}#o2Sh .ud .ch button{border:1.5px solid #E7DCC6;background:#fff;border-radius:99px;padding:6px 11px;font:800 12px Poppins;cursor:pointer}
+#o2Sh .ud .ch button.on{background:#17130f;color:#F5D58A;border-color:#17130f}
+#o2Sh .ud small{font:700 12px Poppins,'Noto Sans Devanagari';color:#7a5a00}
+/* POS tile: Add kinare par, halka transparent, ginti */
+#sdPos .sd-pi .pi-add{width:auto!important;height:24px!important;padding:0 10px!important;border-radius:99px!important;font:900 11.5px Poppins!important;right:0!important;bottom:-12px!important;opacity:.92;animation:none!important;background:rgba(255,211,107,.9)!important;backdrop-filter:blur(4px);border:1.5px solid #fff!important;letter-spacing:.2px}
+#sdPos .sd-pi .pi-add.has{background:rgba(22,163,74,.92)!important;color:#fff!important}
+#sdPos .sd-pi .e{overflow:visible!important}
+#sdPos .sd-pi .e img{border-radius:12px}
+#sdPos .sd-pi>b{margin-top:10px!important}
+#sdPos .sd-pi>.q{display:none!important}
+/* staff sheet extra */
+#o2Sh .sf .t small{display:block}
+#o2Sh .sf .hz{border:1.5px solid #E7DCC6;background:#fff;border-radius:99px;padding:5px 9px;font:800 11px Poppins;cursor:pointer;flex:none}
+#o2Sh .sf .hz.on{background:#16A34A;color:#fff;border-color:#16A34A}
+#o2Sh .sm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+#o2Sh .sm div{background:#F7F2E7;border-radius:12px;padding:8px;text-align:center;font:700 10.5px Poppins;color:#8a7a5a}#o2Sh .sm b{display:block;font:900 15px Poppins;color:#17130f}
+/* udhaar list + banner */
+.o7-bn{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:100990;background:#17130f;color:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:qeUp .3s ease}
+.o7-bn b{display:block;font:800 13.5px Poppins,'Noto Sans Devanagari'}.o7-bn small{font:600 11.5px Poppins,'Noto Sans Devanagari';color:#d9cdb3}
+.o7-bn button{border:0;border-radius:10px;padding:8px 10px;font:800 12px Poppins;cursor:pointer;flex:none}
+.o7-bn .y{background:#F5D58A;color:#17130f}.o7-bn .x{background:none;color:#aaa}
+#o2Sh .ul{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#o2Sh .ul>div{background:#fff;border:1.5px solid #EAE0CB;border-radius:14px;padding:10px}
+#o2Sh .ul>div.od{border-color:#F3B3B3;background:#FFF7F6}
+#o2Sh .ul .t{display:flex;justify-content:space-between;align-items:center}#o2Sh .ul .t b{font:800 14.5px Poppins}#o2Sh .ul .t em{font:900 16px Poppins;font-style:normal;color:#B42318}
+#o2Sh .ul small{display:block;font:600 12px Poppins,'Noto Sans Devanagari';color:#7a6e58;margin-top:2px}
+#o2Sh .ul .a{display:flex;gap:6px;margin-top:8px}#o2Sh .ul .a button{flex:1;border:0;border-radius:10px;padding:8px;font:800 12px Poppins,'Noto Sans Devanagari';background:#F3EBDD;cursor:pointer}#o2Sh .ul .a button.w{background:#25D366;color:#fff}
+</style>
+<script id="v327">
+(function(){
+  const $=id=>document.getElementById(id), E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const T=m=>{ try{ toast(m); }catch(e){} }, money=n=>{ try{ return inr(Math.round(n)); }catch(e){ return '₹'+Math.round(n); } };
+  const LS=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k)||'null')??d; }catch(e){ return d; } }, SS=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const day=d=>{ d=d?new Date(d):new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }, mon=d=>{ d=d?new Date(d):new Date(); return d.getFullYear()+'-'+(d.getMonth()+1); };
+  const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  /* ---------- 1) POS tile: Add + ginti ---------- */
+  function tiles(){ try{ const P=posP(); document.querySelectorAll('#sdPos .sd-pi').forEach(t=>{ const a=t.querySelector('.pi-add'), p=P[+t.dataset.j]; if(!a||!p) return; const n=Object.keys(sdCart).filter(k=>k===p[1]||k.startsWith(p[1]+' · ')).reduce((s,k)=>s+(+sdCart[k]||0),0); a.textContent=n?'✓ '+n:'+ Add'; a.classList.toggle('has',n>0); }); }catch(e){} }
+  try{ const _g=sdPosGrid; sdPosGrid=function(){ const r=_g.apply(this,arguments); tiles(); return r; }; window.sdPosGrid=sdPosGrid; }catch(e){}
+  try{ const _u=sdCartUi; sdCartUi=function(){ const r=_u.apply(this,arguments); tiles(); return r; }; window.sdCartUi=sdCartUi; }catch(e){}
+  tiles();
+  /* ---------- 2) staff: log, haazri, commission ---------- */
+  const STL='ko_stlog', ATT='ko_att', SK='ko_staff';
+  const staffL=()=>LS(SK,null)||[{n:'Ashu',m:'',r:'Malik'},{n:'Rahul',m:'',r:'Counter'},{n:'Sana',m:'',r:'Counter'},{n:'Imran',m:'',r:'Helper'}];
+  try{ const _pf=posFinalize; posFinalize=function(cust){ const st=(BILLS[BCUR]&&BILLS[BCUR].staff)||'Ashu', amt=Math.round(posCalc().grand), n0=sdBills.length, pay=window.POSPAYX||POSPAY, U=window.O7U; const r=_pf.apply(this,arguments);
+      try{ if(sdBills.length>n0){ const L=LS(STL,[]); L.push({s:st,a:amt,ts:Date.now()}); SS(STL,L.slice(-3000));
+        if(pay==='Udhaar'&&cust){ const paid=Math.max(0,Math.min(amt,+(U&&U.paid)||0)); const due=Date.now()+((U&&U.d)||4)*864e5; const Q=LS('ko_udh',[]); Q.unshift({id:sdBills[0]&&sdBills[0][0],n:cust.n||'Grahak',m:cust.m||'',t:amt,p:paid,due,ts:Date.now(),rem:!!(U?U.rem:true),done:false}); SS('ko_udh',Q); window.O7U=null; window.POSPAYX=''; T('📒 Udhaar likha: '+money(amt-paid)+' baaki · '+new Date(due).getDate()+' '+MO[new Date(due).getMonth()]+' tak'); } } }catch(e){} return r; }; window.posFinalize=posFinalize; }catch(e){}
+  function stat(n){ const L=LS(STL,[]), td=day(), mn=mon(); let tc=0,ta=0,ma=0,mc=0; L.forEach(x=>{ if(x.s!==n) return; if(day(x.ts)===td){ tc++; ta+=x.a; } if(mon(x.ts)===mn){ mc++; ma+=x.a; } }); const A=LS(ATT,{}); const hz=!!(A[td]&&A[td][n]); const days=Object.keys(A).filter(d=>d.startsWith(mn+'-')&&A[d][n]).length; return {tc,ta,ma,mc,hz,days}; }
+  const G=['#7c5cff','#16a34a','#e11d48','#0284c7','#d97706','#0d9488'];
+  const av=(s,i)=>`<span class="av" style="background:${G[i%6]}">${s.ph?`<img src="${s.ph}" alt="">`:E((s.n||'?')[0])}</span>`;
+  window.o6Staff=function(){ const L=staffL(), cur=(BILLS[BCUR]&&BILLS[BCUR].staff)||'Ashu'; let TA=0,MA=0,CM=0;
+    const rows=L.map((s,i)=>{ const h=stat(s.n), c=(+s.c||0); TA+=h.ta; MA+=h.ma; CM+=h.ma*c/100; return `<div class="${s.n===cur?'on':''}" onclick="o6StSet('${E(s.n)}')">${av(s,i)}<div class="t"><b>${E(s.n)}${s.n===cur?' ✓':''}</b><small>${E(s.r||'Staff')} · aaj ${h.tc} bill · ${money(h.ta)}</small><small>Mahina ${money(h.ma)}${c?` · ${c}% = <b style="color:#0a7a4a">${money(h.ma*c/100)}</b>`:''} · ${h.days} din haazir</small></div><button class="hz ${h.hz?'on':''}" onclick="event.stopPropagation();o7Hz('${E(s.n)}')">${h.hz?'✓ Haazir':'Haazri'}</button><button class="ed" onclick="event.stopPropagation();o6StEd(${i})" aria-label="Badlein">✎</button></div>`; }).join('');
+    o2Sheet(`<div class="hd"><b>👥 Staff — kisne kitna becha</b><button onclick="o2X()">✕</button></div><div class="sm"><div><b>${money(TA)}</b>Aaj ki bikri</div><div><b>${money(MA)}</b>Is mahine</div><div><b>${money(CM)}</b>Kul commission</div></div><div class="sf">${rows}<div onclick="o6StEd(-1)" style="justify-content:center;border-style:dashed;font:800 14px Poppins;color:#C2540A">＋ Naya staff jodein</div></div><p class="nt" style="margin-top:10px">Staff chunne par bill usi ke naam judta hai · ✎ me commission % daalein</p>`); };
+  window.o7Hz=function(n){ const A=LS(ATT,{}), d=day(); A[d]=A[d]||{}; A[d][n]=!A[d][n]; SS(ATT,A); o6Staff(); };
+  try{ const _ed=o6StEd; o6StEd=function(i){ const r=_ed.apply(this,arguments); try{ const L=staffL(), s=i>=0?L[i]:{}; const box=document.querySelector('#o2Sh .spl'); if(box) box.insertAdjacentHTML('beforeend',`<label>Commission % <input id="o7Sc" type="number" inputmode="decimal" value="${E(s.c||'')}" placeholder="jaise 2"></label>`); }catch(e){} return r; }; window.o6StEd=o6StEd; }catch(e){}
+  try{ const _sv=o6StSave; o6StSave=function(i){ const c=+(($('o7Sc')||{}).value)||0; const r=_sv.apply(this,arguments); try{ const L=staffL(); const k=i>=0?i:L.length-1; if(L[k]){ L[k].c=c; SS(SK,L); o6Staff(); } }catch(e){} return r; }; window.o6StSave=o6StSave; }catch(e){}
+  /* ---------- 3) payment: QR upar, options neeche, udhaar me aadha + kab tak ---------- */
+  window.O7U=null;
+  try{ const _p=o6Pay; o6Pay=function(sel){ const r=_p.apply(this,arguments); try{ const s=document.querySelector('#o2Sh .s'), pm=s&&s.querySelector('.pm'); if(!pm) return r; pm.classList.add('row'); const bt=s.querySelector('.bt'); s.insertBefore(pm,bt);
+        const cur=window.POSPAYX||'Cash'; if(cur==='Udhaar'){ const tot=Math.round(posCalc().grand); const U=window.O7U=window.O7U||{paid:0,d:4,rem:true};
+          pm.insertAdjacentHTML('beforebegin',`<div class="ud"><label>💵 Abhi diya <input type="number" inputmode="numeric" value="${U.paid||''}" placeholder="0" oninput="O7U.paid=Math.max(0,Math.min(${tot},+this.value||0));document.getElementById('o7Bk').textContent='${'₹'}'+(${tot}-O7U.paid).toLocaleString('en-IN')"></label>
+            <small>Baaki: <b id="o7Bk">${money(tot-(U.paid||0))}</b> · kab tak dega?</small><div class="ch">${[2,4,7,15,30].map(d=>`<button class="${U.d===d?'on':''}" onclick="O7U.d=${d};o6Pay('Udhaar')">${d} din</button>`).join('')}</div>
+            <label style="font-size:12.5px"><input type="checkbox" ${U.rem?'checked':''} onchange="O7U.rem=this.checked" style="flex:none;width:18px;height:18px"> ⏰ Samay par WhatsApp yaad dilayein</label><small>Bill ke baad grahak ka naam/mobile poochha jayega</small></div>`);
+          const b=s.querySelector('.bt button'); if(b) b.textContent='✓ Udhaar pakka — bill banayein'; }
+        if(!s.querySelector('.o7-ul')) bt.insertAdjacentHTML('afterend',`<button class="o7-ul" onclick="o7Udh()" style="width:100%;margin-top:8px;border:0;background:none;font:800 13px Poppins;color:#C2540A;cursor:pointer">📒 Sab udhaar baaki dekhein (${LS('ko_udh',[]).filter(x=>!x.done).length}) ›</button>`); }catch(e){ console.log(e); } return r; }; window.o6Pay=o6Pay; }catch(e){}
+  /* ---------- 4) udhaar baaki list + yaad ---------- */
+  const waLink=(x)=>{ const bal=x.t-x.p; const msg=`Namaste ${x.n} ji 🙏\n${window.SHN||'Ashu Garments'} se yaad dilana tha — aapka ${money(bal)} baaki hai (bill ${x.id||''}).\nKripya ${new Date(x.due).getDate()} ${MO[new Date(x.due).getMonth()]} tak de dijiye. UPI: ${(window.SHOP&&SHOP.upi)||'ashugarments@okaxis'}\nDhanyavaad!`; return 'https://wa.me/'+(x.m?'91'+String(x.m).slice(-10):'')+'?text='+encodeURIComponent(msg); };
+  window.o7Udh=function(){ const Q=LS('ko_udh',[]), now=Date.now(); const open=Q.filter(x=>!x.done); const tot=open.reduce((s,x)=>s+x.t-x.p,0);
+    o2Sheet(`<div class="hd"><b>📒 Udhaar baaki · ${money(tot)}</b><button onclick="o2X()">✕</button></div><div class="ul">${open.length?open.map(x=>{ const i=Q.indexOf(x), od=x.due<now, dd=Math.round((x.due-now)/864e5); return `<div class="${od?'od':''}"><div class="t"><b>${E(x.n)}</b><em>${money(x.t-x.p)}</em></div><small>${E(x.id||'')} · kul ${money(x.t)} · diya ${money(x.p)}${x.m?' · 📱 '+E(String(x.m).slice(0,2))+'••••'+E(String(x.m).slice(-2)):''}</small><small style="color:${od?'#B42318':'#7a6e58'}">${od?'⚠️ '+Math.abs(dd)+' din se late':'⏳ '+dd+' din baaki'} · ${new Date(x.due).getDate()} ${MO[new Date(x.due).getMonth()]}</small>
+      <div class="a"><a class="w" href="${waLink(x)}" target="_blank" style="flex:1;text-decoration:none;text-align:center;border-radius:10px;padding:8px;font:800 12px Poppins;background:#25D366;color:#fff">💬 Yaad dilayein</a><button onclick="o7Got(${i})">₹ Paisa aaya</button><button onclick="o7Ext(${i})">+2 din</button></div></div>`; }).join(''):'<p class="nt" style="padding:20px 0">Koi udhaar baaki nahi 🎉</p>'}</div>`); };
+  window.o7Got=function(i){ const Q=LS('ko_udh',[]), x=Q[i]; if(!x) return; const v=prompt('Kitna paisa aaya? (baaki '+(x.t-x.p)+')',String(x.t-x.p)); if(v===null) return; x.p=Math.min(x.t,x.p+(+v||0)); if(x.p>=x.t) x.done=true; SS('ko_udh',Q); T(x.done?'✓ Poora udhaar chuk gaya':'✓ '+money(x.t-x.p)+' baaki'); o7Udh(); };
+  window.o7Ext=function(i){ const Q=LS('ko_udh',[]); if(!Q[i]) return; Q[i].due=Math.max(Date.now(),Q[i].due)+2*864e5; SS('ko_udh',Q); o7Udh(); };
+  // har baar dukaan kholne par: late udhaar ki yaad
+  let shown=0; function nudge(){ if(shown) return; const Q=LS('ko_udh',[]).filter(x=>!x.done&&x.due<Date.now()+864e5&&x.rem!==false); if(!Q.length) return; shown=1; const tot=Q.reduce((s,x)=>s+x.t-x.p,0);
+    const b=document.createElement('div'); b.className='o7-bn'; b.innerHTML=`<div style="font-size:24px">📒</div><div style="flex:1;min-width:0"><b>${money(tot)} udhaar baaki · ${Q.length} grahak</b><small>${E(Q.map(x=>x.n).slice(0,3).join(', '))} — aaj yaad dilayein?</small></div><button class="y" onclick="this.parentNode.remove();o7Udh()">Dekhein</button><button class="x" onclick="this.parentNode.remove()">✕</button>`; document.body.appendChild(b); setTimeout(()=>b.remove(),9000); }
+  try{ const _o=openSellerDash; openSellerDash=function(){ const r=_o.apply(this,arguments); setTimeout(nudge,1500); return r; }; window.openSellerDash=openSellerDash; }catch(e){}
+  /* ---------- 5) bill page neeche ki patti: naam chip ke bahar ---------- */
+  try{ const _pc=posCart; posCart=function(){ const r=_pc.apply(this,arguments); try{ const sh=$('sdSh'); if(!sh||!sh.classList.contains('o5')) return r;
+        sh.querySelectorAll('.inv-cl .inv-cc').forEach(c=>{ if(c.parentNode.classList.contains('o7-w')) return; const nm=c.querySelector('.nm'); const w=document.createElement('div'); w.className='o7-w'; c.parentNode.insertBefore(w,c); w.appendChild(c); if(nm) w.appendChild(nm); });
+        const sb=sh.querySelector('.o6-sb'); if(sb){ const L=staffL(), cur=(BILLS[BCUR]&&BILLS[BCUR].staff)||'Ashu', i=Math.max(0,L.findIndex(s=>s.n===cur)); sb.innerHTML=`${av(L[i]||{n:cur},i)}<span>${E(cur)} ▾</span>`; }
+      }catch(e){} return r; }; window.posCart=posCart; }catch(e){}
 })();
 </script>
