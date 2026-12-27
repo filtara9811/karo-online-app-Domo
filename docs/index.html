@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=329;
+window.KO_V=330;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -27734,7 +27734,7 @@ body:has(#shopsOv.open) #sellFab{display:none!important}
     o.pin=String(1000+Math.floor(Math.random()*9000)); log(o,m==='cod'?'Order bheja · Cash on delivery':`${R(o.amt)} ka payment proof bheja`);
     try{ SD_ORD.unshift({id:o.id,c:'Aap (customer)',it:items+' · '+MODES[m].t+(o.proofs.length?' · 📸 '+o.proofs.length+' screenshot':o.utr?' · UTR '+o.utr:'')+' · 🔑 PIN '+o.pin,amt:o.tot,ad:'Bara Hindu Rao',tm:'abhi',st:'new'}); }catch(e){}
     OTS.unshift(o); save(); closeSm('pwInfo');
-    try{ if(window.koRpc){ const S=SHOPS[si]||[]; koRpc('ko_lead_create',{p:{kind:'order',customer_name:(typeof PCD!=='undefined'&&PCD.name)||'Customer',customer_phone:((typeof PCD!=='undefined'&&PCD.phone)||'').replace(/\D/g,'').slice(-10),service:'🛒 '+(CART[0]?CART[0].name:'Order'),category:S[2]||'',icon:o.em||'🛒',need:`ORDER ${o.id} · ${items} · ₹${o.tot} · ${MODES[m].t}${o.mode==='cod'?'':' · proof bheja'} · PIN ${o.pin}`,area:'Bara Hindu Rao, Delhi'}}).then(j=>{ o.lead=j&&j.id; log(o,'📡 Dukaan ke app me ghanti bheji'+(j&&j.vendors?' ('+j.vendors+' online)':'')); save(); }).catch(e=>console.warn('order lead',e)); } }catch(e){} try{ ctPay=m==='full'?'full':'half'; ctCheckout(); }catch(e){}
+    try{ if(window.koRpc){ const S=SHOPS[si]||[]; koRpc('ko_lead_create',{p:{kind:'order',shop_code:(window.koShopCode?koShopCode(si):''),customer_name:(typeof PCD!=='undefined'&&PCD.name)||'Customer',customer_phone:((typeof PCD!=='undefined'&&PCD.phone)||'').replace(/\D/g,'').slice(-10),service:'🛒 '+(CART[0]?CART[0].name:'Order'),category:S[2]||'',icon:o.em||'🛒',need:`ORDER ${o.id} · ${items} · ₹${o.tot} · ${MODES[m].t}${o.mode==='cod'?'':' · proof bheja'} · PIN ${o.pin}`,area:'Bara Hindu Rao, Delhi'}}).then(j=>{ o.lead=j&&j.id; log(o,'📡 Dukaan ke app me ghanti bheji'+(j&&j.vendors?' ('+j.vendors+' online)':'')); save(); }).catch(e=>console.warn('order lead',e)); } }catch(e){} try{ ctPay=m==='full'?'full':'half'; ctCheckout(); }catch(e){}
     setTimeout(()=>{ try{ if(m==='cod'&&REQS[0]) REQS[0].kind='💵 Cash on delivery'; }catch(e){} },300);
     setTimeout(()=>o2Open(o.id),1700); }
   /* purane v265 flow se aaye order ko bhi le lo */
@@ -28281,7 +28281,7 @@ window.koVcRefer=function(){ const S=SHOPS[VI]; const u=koShopLink(VI,myRef());
   const t=`🎁 *${S[0]}* — Karo Online par\n${S[2]} · ⭐ ${S[4]} · Sadar Bazar, Delhi\n\nMere link se dukaan kholein, order par reward milega 👇\n${u}`;
   const a=document.createElement('a'); a.href='https://wa.me/?text='+encodeURIComponent(t); a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
   toast('🎁 Aapka referral link: '+myRef()); };
-window.koVcCall=function(){ toast('📲 Call request bhej di — '+owner(VI)+' aapko call karenge'); try{ koRpc&&koRpc('ko_lead_create',{p:{kind:'call',shop:SHOPS[VI][0],note:'Call request'}}); }catch(e){} };
+window.koVcCall=function(){ toast('📲 Call request bhej di — '+owner(VI)+' aapko call karenge'); try{ koRpc&&koRpc('ko_lead_create',{p:{kind:'call',shop_code:(window.koShopCode?koShopCode(VI):''),service:'📞 Call request',customer_name:(typeof PCD!=='undefined'&&PCD.name)||'Grahak',customer_phone:((typeof PCD!=='undefined'&&PCD.phone)||'').replace(/\D/g,'').slice(-10),need:'Call request · '+SHOPS[VI][0],category:SHOPS[VI][2]||''}}); }catch(e){} };
 window.koVcProfile=function(){ closeSm('kvcOv'); setTimeout(()=>{ const b=[...document.querySelectorAll('#shopBody button, #shopBody .bp-tab, #shopBody [role=tab]')].find(x=>/^\s*About\s*$/i.test(x.textContent)); if(b){ b.click(); b.scrollIntoView({behavior:'smooth',block:'start'}); } },250); };
 
 /* ===== ?ref=CODE: kisne refer kiya ===== */
@@ -30338,7 +30338,7 @@ body.kdd-ed #shopBody .se-bar button{padding:8px 11px;font-size:12.5px;margin-le
   const GR=['linear-gradient(135deg,#ffe7c2,#f4b261)','linear-gradient(135deg,#dbe7ff,#8fb1f0)','linear-gradient(135deg,#d9f5e5,#7fd1a3)','linear-gradient(135deg,#f9d5e5,#f4a6c0)','linear-gradient(135deg,#e6dbf7,#b7a1e3)'];
   const mine=()=>{ const S=sess(); return S&&S.shop&&S.shop.shop_name; };
   function liveAdd(L){ let n=0; (L||[]).forEach((s,k)=>{ if(!s||!s.shop_name) return; if(s.shop_name===mine()) return; if(SHOPS.some(x=>x[0]===s.shop_name)) return; const cat=PROD[s.cat]?s.cat:'Clothing';
-      const i=SHOPS.length; SHOPS.push([s.shop_name,s.icon||'🛍️',cat,'0.8 km','5.0','0',GR[i%GR.length],s.open===false?0:1,{city:s.city||'Delhi',area:s.area||'',addr:s.address||s.area||'',km:0.8,phone:'',ko_live:1,wholesale:!!s.wholesale}]);
+      const i=SHOPS.length; SHOPS.push([s.shop_name,s.icon||'🛍️',cat,'0.8 km','5.0','0',GR[i%GR.length],s.open===false?0:1,{city:s.city||'Delhi',area:s.area||'',addr:s.address||s.area||'',km:0.8,phone:'',ko_live:1,wholesale:!!s.wholesale,code:s.code||''}]);
       try{ if(Array.isArray(s.feat)&&s.feat.length&&window._ksf2&&!localStorage.getItem(_ksf2.FK(i))) localStorage.setItem(_ksf2.FK(i),JSON.stringify(s.feat)); }catch(e){} n++; });
     if(n){ try{ const f=$('ytFeed'); if(f&&f.offsetParent) renderShops(typeof shopCat!=='undefined'?shopCat:'All'); }catch(e){} } }
   window.koLiveAdd=liveAdd;
@@ -34739,5 +34739,101 @@ body.ko-stf .q5-p label:first-child,body.ko-stf .q5-st div:nth-child(4),body.ko-
 
   /* start */
   setTimeout(()=>{ const c=fromUrl(); if(c){ try{ spSkip(); }catch(e){} const d=$('koDl'); if(d) d.remove(); sgOpen(c); } else restore(); },900);
+})();
+</script>
+<style id="v330-css">
+.ko-clw{display:flex;margin:-2px 0 10px;padding:0 16px}.ko-cl{display:inline-flex;align-items:center;gap:5px;font:700 11px Poppins;padding:4px 10px;border-radius:99px;background:#ecfdf3;color:#15803d;white-space:nowrap;cursor:pointer}
+.ko-cl.off{background:#fef3c7;color:#92400e}.ko-cl.err{background:#fee2e2;color:#b91c1c}
+.ad-ap .r{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f4}
+.ad-ap .r .i{width:42px;height:42px;border-radius:12px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;overflow:hidden}
+.ad-ap .r .i img{width:100%;height:100%;object-fit:cover}
+.ad-ap .r .t{flex:1;min-width:0}.ad-ap .r b{display:block;font-size:14px}.ad-ap .r small{display:block;color:#6b7280;font-size:12px}
+.ad-ap .pl{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}.ad-ap .pl.y{background:#dcfce7;color:#166534}.ad-ap .pl.n{background:#fef3c7;color:#92400e}
+</style>
+<script id="v330">
+(function(){
+  const $=id=>document.getElementById(id);
+  const T=m=>{ try{ toast(m); }catch(e){} };
+  const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const LS=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(e){ return d; } };
+  const RPC=(fn,p)=>window.koRpc?koRpc(fn,p):Promise.reject(new Error('offline'));
+  const ERR=e=>{ let s=String(e&&e.message||e||''); try{ const j=JSON.parse(s); s=j.message||s; }catch(_){ } return s.slice(0,80)||'Net nahi'; };
+  const sess=()=>{ try{ const s=window.koMyShop&&koMyShop(); return s&&s.pin?s:null; }catch(e){ return null; } };
+
+  /* ===== 1) POS data server par backup (asli dukaan, PIN se) ===== */
+  const CS={ver:+localStorage.getItem('ko_pos_ver')||0, last:'', at:+localStorage.getItem('ko_pos_at')||0, st:'', pulled:false, busy:false};
+  function payload(){ const s=LS('ko_pos_st',null); if(!s||!s.B) return null; const d={B:s.B,cur:s.cur,cnt:s.cnt,C:s.C,sb:s.sb,P:s.P,t:s.t};
+    ['ko_staff','ko_udh','ko_extbc','ko_stlog','ko_att','ko_gst','1qr_upi','ko_cph'].forEach(k=>{ const v=localStorage.getItem(k); if(v&&v.length<300000) d['ls_'+k]=v; });
+    let j=JSON.stringify(d); if(j.length>2300000&&Array.isArray(d.P)){ d.P=d.P.map(p=>Array.isArray(p)&&typeof p[3]==='string'&&p[3].startsWith('data:')?Object.assign([],p,{3:''}):p); delete d.ls_ko_cph; j=JSON.stringify(d); }
+    return j.length>2400000?null:d; }
+  function apply(d){ try{
+      if(Array.isArray(d.C)) CUSTS.splice(0,CUSTS.length,...d.C);
+      if(Array.isArray(d.sb)) sdBills=d.sb;
+      if(Array.isArray(d.P)&&d.P.length){ const a=posP(); a.splice(0,a.length,...d.P); }
+      if(Array.isArray(d.B)&&d.B.length){ BILLS=d.B; BCNT=Math.max(+d.cnt||1,...d.B.map(b=>+b.c||1)); BCUR=Math.min(+d.cur||0,BILLS.length-1); bLoad(BCUR); }
+      Object.keys(d).forEach(k=>{ if(k.startsWith('ls_')) try{ localStorage.setItem(k.slice(3),d[k]); }catch(e){} });
+      try{ sdPosGrid(); sdCartUi(); hcRender(); sdBillList(); }catch(e){}
+      try{ koPosSave(true); }catch(e){}
+    }catch(e){} }
+  async function pull(){ const s=sess(); if(!s||CS.busy) return; CS.busy=true; chip('⏳ Server se mila rahe…','off');
+    try{ const r=await RPC('ko_pos_pull',{p_phone:s.phone,p_pin:s.pin}); CS.pulled=true;
+      if(r&&!r.empty&&r.data&&(+r.ver||0)>CS.ver){ const loc=LS('ko_pos_st',null); const newer=!loc||(+r.data.t||0)>=(+loc.t||0)-5000||CS.ver===0;
+        if(newer){ apply(r.data); T('☁️ Aapka POS data server se aa gaya — bill, grahak, stock sab'); } CS.ver=+r.ver; localStorage.setItem('ko_pos_ver',CS.ver); }
+      CS.st='ok'; chip(); }
+    catch(e){ CS.st='err'; chip('⚠️ Backup: '+ERR(e),'err'); } finally{ CS.busy=false; } }
+  async function push(force){ const s=sess(); if(!s||!CS.pulled||CS.busy) return; const d=payload(); if(!d) return; const j=JSON.stringify(Object.assign({},d,{t:0}));
+    if(!force&&j===CS.last) return; CS.busy=true;
+    try{ const r=await RPC('ko_pos_push',{p_phone:s.phone,p_pin:s.pin,p_data:d,p_ver:CS.ver});
+      if(r&&r.conflict){ CS.ver=+r.ver; if(r.data){ apply(r.data); T('☁️ Doosre phone ka naya data mila — wahi khol diya'); } }
+      else if(r&&r.ok){ CS.ver=+r.ver; CS.last=j; CS.at=Date.now(); localStorage.setItem('ko_pos_ver',CS.ver); localStorage.setItem('ko_pos_at',CS.at); if(!localStorage.getItem('ko_pos_hi')){ localStorage.setItem('ko_pos_hi','1'); T('☁️ Aapka POS data ab server par safe hai'); } }
+      CS.st='ok'; chip(); }
+    catch(e){ CS.st='err'; chip('⚠️ Backup ruka — net aate hi chalega','err'); } finally{ CS.busy=false; } }
+  function ago(t){ if(!t) return 'abhi nahi'; const m=Math.round((Date.now()-t)/60000); return m<1?'abhi':m<60?m+' min pehle':Math.round(m/60)+' ghante pehle'; }
+  function chip(txt,cls){ const sec=[...document.querySelectorAll('#sdT1 .sd-sec')].find(e=>/POS/.test(e.textContent)); if(!sec) return; let c=sec.nextElementSibling&&sec.nextElementSibling.querySelector('.ko-cl');
+    if(!c){ c=document.createElement('span'); c.className='ko-cl'; c.onclick=()=>{ if(sess()) { push(true); T('☁️ Backup ho raha hai…'); } else T('Asli dukaan se login karein — tab har bill server par safe rahega'); }; const w=document.createElement('div'); w.className='ko-clw'; w.appendChild(c); sec.insertAdjacentElement('afterend',w); }
+    if(!sess()){ c.className='ko-cl off'; c.textContent='☁️ Demo · backup band'; return; }
+    c.className='ko-cl'+(cls?' '+cls:''); c.textContent=txt||('☁️ Safe · '+ago(CS.at)); }
+  setInterval(()=>{ const ov=$('sdOv'); if(!ov||!ov.classList.contains('on')) return; if(sess()&&!CS.pulled) pull(); else push(false); chip(CS.st==='err'?undefined:undefined); },15000);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) push(false); });
+  try{ const _os=openSellerDash; openSellerDash=function(){ const r=_os.apply(this,arguments); setTimeout(()=>{ chip(); if(sess()) pull(); },1500); return r; }; window.openSellerDash=openSellerDash; }catch(e){}
+  try{ const _pf=posFinalize; posFinalize=function(){ const r=_pf.apply(this,arguments); setTimeout(()=>push(true),2500); return r; }; window.posFinalize=posFinalize; }catch(e){}
+  window.koPosPush=push; window.koPosPull=pull;
+
+  /* ===== 2) Online order sirf usi dukaan ke app me (pehle sabko ja sakta tha) ===== */
+  // grahak ki taraf: liveAdd me dukaan ka code yaad rakhein
+  window.koShopCode=function(si){ const S=SHOPS[si]; if(!S) return ''; return (S[8]&&S[8].code)||(S[8]&&S[8].ko_live?'':'d'+si); };
+  // dukaandaar ki taraf: asli online order
+  const OR={seen:LS('ko_ord_seen',{}),busy:false};
+  const auth=()=>{ const s=sess(); return s?{p_phone:s.phone,p_pin:s.pin,p_code:null}:{p_phone:null,p_pin:null,p_code:'d'+MY_SHOP}; };
+  function parse(o){ const p=String(o.need||'').split(' · '); const amt=+((p.find(x=>/^₹/.test(x))||'').replace(/\D/g,''))||0;
+    const it=o.kind==='call'?'📞 Call karna chahte hain':(p[1]||String(o.svc||'').replace(/^🛒\s*/,'')); return {amt,it,oid:(p[0]||'').replace(/^ORDER\s*/,'')}; }
+  async function ord(){ if(OR.busy) return; const ov=$('sdOv'); if(!ov||!ov.classList.contains('on')||document.hidden) return; OR.busy=true;
+    try{ const L=await RPC('ko_shop_orders',auth()); const fresh=(L||[]).filter(o=>!OR.seen[o.id]).reverse();
+      fresh.forEach(o=>{ OR.seen[o.id]=1; const x=parse(o);
+        if(o.kind==='call'){ notify('📞 '+(o.name||'Grahak')+' call chahte hain',(o.phone||'')+' · dukaan ke page se'); return; }
+        try{ if(typeof SD_ORD!=='undefined'&&!SD_ORD.some(q=>q.ko===o.id)) SD_ORD.unshift({id:'#'+(x.oid||('K-'+o.id)),c:o.name||'Grahak',it:x.it,amt:x.amt,ad:o.area||'',tm:'abhi',st:'new',src:'online',ko:o.id,ph:o.phone||''}); }catch(e){}
+        notify('🛍️ Naya online order · '+(o.name||'Grahak'),x.it+(x.amt?' · ₹'+x.amt.toLocaleString('en-IN'):'')); });
+      if(fresh.length){ try{ localStorage.setItem('ko_ord_seen',JSON.stringify(OR.seen)); }catch(e){} try{ if($('sdShOv')&&$('sdShOv').classList.contains('on')) omRender(); }catch(e){} try{ sdRender(); }catch(e){} }
+    }catch(e){} finally{ OR.busy=false; } }
+  function notify(t,sub){ try{ posBeep(1); navigator.vibrate&&navigator.vibrate([120,80,120]); }catch(e){}
+    let p=document.querySelector('.sg-pop'); if(p) p.remove(); p=document.createElement('div'); p.className='sg-pop';
+    p.innerHTML=`<span style="font-size:24px">🔔</span><div class="t"><b>${E(t)}</b><small>${E(sub)}</small></div><button>Dekhein</button>`;
+    p.querySelector('button').onclick=()=>{ p.remove(); try{ omOpen(); }catch(e){} };
+    document.body.appendChild(p); requestAnimationFrame(()=>p.classList.add('on')); setTimeout(()=>{ p.classList.remove('on'); setTimeout(()=>p.remove(),400); },8000); }
+  setInterval(ord,8000); setTimeout(ord,4000);
+
+  /* ===== 3) Admin: nayi dukaan approval ===== */
+  try{ AD_NAV[0][1].splice(1,0,['aprv','🏪','Nayi dukaan approval']); }catch(e){}
+  const AA={d:null,busy:0,err:''};
+  function aaLoad(){ const pin=sessionStorage.getItem('ko_pin'); if(!pin){ AA.err='pin'; return; } if(AA.busy) return; AA.busy=1; AA.err='';
+    RPC('ko_admin_shops',{p_pin:pin}).then(d=>{ AA.d=d||[]; AA.busy=0; try{ adRender(); }catch(e){} }).catch(e=>{ AA.busy=0; AA.err=/PIN/i.test(ERR(e))?'pin':'net'; try{ adRender(); }catch(_){} }); }
+  window.aaPin=()=>{ const v=($('aaPin')||{}).value||''; if(!v) return; sessionStorage.setItem('ko_pin',v); AA.err=''; aaLoad(); };
+  window.aaSet=async(ph,on)=>{ try{ await RPC('ko_admin_shop_live',{p_pin:sessionStorage.getItem('ko_pin'),p_phone:ph,p_live:on}); T(on?'✅ Dukaan approve — ab grahakon ko dikhegi':'⏸ Dukaan chhupa di'); AA.d=null; aaLoad(); }catch(e){ T('❌ '+ERR(e)); } };
+  window.adS_aprv=function(){ if(!AA.d&&!AA.err) aaLoad();
+    if(AA.err==='pin') return `<div class="ad-cd"><h4>🔑 Admin PIN</h4><div style="display:flex;gap:8px"><input id="aaPin" type="password" inputmode="numeric" placeholder="PIN" style="flex:1;border:1px solid #E1E2EA;border-radius:10px;padding:10px;font:inherit"><button class="ad-btn dk" onclick="aaPin()">Kholein</button></div></div>`;
+    if(!AA.d) return `<div class="ad-cd">${AA.err==='net'?'❌ Net check karein':'⏳ La rahe hain…'}</div>`;
+    const pend=AA.d.filter(s=>!s.live);
+    return `<div class="ad-cd ad-ap"><h4>🏪 Nayi dukaan approval <span class="pl n">${pend.length} pending</span></h4><p style="color:#6b7280;font-size:13px;margin:4px 0 8px">Nayi dukaan register hote hi yahan aati hai. Approve karne par hi grahakon ko dikhegi. (Dukaandaar apna POS pehle se chala sakta hai.)</p>
+      ${AA.d.map(s=>`<div class="r"><span class="i">${s.photo?`<img src="${E(s.photo)}" alt="">`:'🏪'}</span><div class="t"><b>${E(s.shop_name)}</b><small>${E(s.owner||'')} · 📱 ${E(s.phone)} · ${E(s.cat||'')} · ${E(s.area||s.city||'')}</small><small>${new Date(s.at).toLocaleDateString('en-IN')} · <span class="pl ${s.live?'y':'n'}">${s.live?'Live':'Pending'}</span></small></div>${s.live?`<button class="ad-btn" onclick="aaSet('${E(s.phone)}',false)">Chhupayein</button>`:`<button class="ad-btn dk" onclick="aaSet('${E(s.phone)}',true)">✓ Approve</button>`}</div>`).join('')||'<p>Koi dukaan nahi</p>'}</div>`; };
 })();
 </script>
