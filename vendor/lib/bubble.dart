@@ -15,10 +15,11 @@ import 'ring.dart';
 const kAppId = 'com.filipra.karoonline.business';
 const kActivity = 'com.filipra.karoonline.karo_business.MainActivity';
 
-// window ke naap (dp)
-const _wSmall = 74, _hSmall = 86; // aaram
-const _wBig = 92, _hBig = 104; // naya aaya — thodi badi
-const _wPing = 250, _hPing = 120; // hari patti ke saath (kuch second)
+// window ke naap (dp) — window hamesha DAAYEN kinare se chipki (gravity centerRight, drag band:
+// drag chalu karne par plugin window ko baayein kone par le jaata tha)
+const _wSmall = 82, _hSmall = 84; // aaram: tile poora + patti kinare tak
+const _wBig = 96, _hBig = 98; // naya aaya — thodi badi
+const _wPing = 270, _hPing = 98; // halke tap / naye order par: patti aur bahar, sandesh padhne layak
 const _hOpen = 620; // list khuli
 
 class Bubble {
@@ -54,8 +55,8 @@ class Bubble {
         height: n > 0 ? _hBig : _hSmall,
         width: n > 0 ? _wBig : _wSmall,
         alignment: OverlayAlignment.centerRight,
-        enableDrag: true,
-        positionGravity: PositionGravity.right,
+        enableDrag: false,
+        positionGravity: PositionGravity.none,
         flag: OverlayFlag.defaultFlag,
         overlayTitle: 'Karo Business',
         overlayContent: 'Dukaan online — aaj ki sale aur naye order',
@@ -194,19 +195,28 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
     try {
       switch (m) {
         case _M.small:
-          await FlutterOverlayWindow.resizeOverlay(_wSmall, _hSmall, true);
+          await FlutterOverlayWindow.resizeOverlay(_wSmall, _hSmall, false);
           break;
         case _M.big:
-          await FlutterOverlayWindow.resizeOverlay(_wBig, _hBig, true);
+          await FlutterOverlayWindow.resizeOverlay(_wBig, _hBig, false);
           break;
         case _M.ping:
-          await FlutterOverlayWindow.resizeOverlay(_wPing, _hPing, true);
+          await FlutterOverlayWindow.resizeOverlay(_wPing, _hPing, false);
           break;
         case _M.open:
           await FlutterOverlayWindow.resizeOverlay(WindowSize.matchParent, _hOpen, false);
           break;
       }
     } catch (_) {}
+  }
+
+  /// halka tap: patti aur bahar — sandesh dikhe (5 sec, phir wapas)
+  void _peek() {
+    _size(_M.ping);
+    pingT?.cancel();
+    pingT = Timer(const Duration(seconds: 5), () {
+      if (mode == _M.ping) _size(items.isEmpty ? _M.small : _M.big);
+    });
   }
 
   void _ping() {
@@ -308,13 +318,24 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
     final big = n > 0;
     final s = big ? 1.18 : 1.0;
     return GestureDetector(
-      onTap: () => _size(mode == _M.open ? (items.isEmpty ? _M.small : _M.big) : _M.open),
+      onTap: () {
+        if (mode == _M.open) {
+          _size(items.isEmpty ? _M.small : _M.big);
+        } else if (mode == _M.ping) {
+          pingT?.cancel();
+          glow.stop();
+          glow.value = 0;
+          _size(_M.open);
+        } else {
+          _peek();
+        }
+      },
       child: AnimatedBuilder(
         animation: glow,
         builder: (_, child) => Container(
           padding: EdgeInsets.fromLTRB(7 * s, 6 * s, 6 * s, 6 * s),
           decoration: BoxDecoration(
-            color: Color.fromRGBO(90, 90, 90, big ? .5 : .36),
+            color: Color.fromRGBO(70, 70, 70, mode == _M.ping ? .78 : (big ? .5 : .36)),
             borderRadius: BorderRadius.horizontal(left: Radius.circular(14 * s)),
             boxShadow: [
               const BoxShadow(color: Color(0x22000000), blurRadius: 12, offset: Offset(-3, 5)),
@@ -323,7 +344,8 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
           ),
           child: child,
         ),
-        child: Stack(clipBehavior: Clip.none, children: [
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Stack(clipBehavior: Clip.none, children: [
           _tile(s),
           if (n > 0)
             Positioned(
@@ -338,26 +360,48 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
                 child: Text('$n', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800, decoration: TextDecoration.none)),
               ),
             ),
+          ]),
+          if (mode == _M.ping) _msg(),
+          const SizedBox(width: 8), // patti kinare ke andar tak jaati dikhe
         ]),
       ),
     );
   }
 
-  String _ic(String k) => k == 'o' ? '🛍️' : (k == 'b' ? '🛒' : '⚡');
-  String _kind(String k) => k == 'o' ? 'ONLINE ORDER' : (k == 'b' ? 'SCAN & GO' : 'QUICK SERVICE LEAD');
-
-  Widget _pingStrip() {
-    if (items.isEmpty) return const SizedBox();
-    final e = items.last;
+  /// patti bahar sarakne par tile ke bagal me sandesh
+  Widget _msg() {
+    final n = items.length;
+    final e = n > 0 ? items.last : null;
+    String sub = '';
+    if (n > 1) {
+      int sum = 0;
+      for (final x in items) {
+        sum += int.tryParse('${x['a'] ?? ''}'.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+      }
+      sub = '$n naye${sum > 0 ? ' · ₹$sum' : ''}';
+    }
     return Container(
-      height: 26,
-      padding: const EdgeInsets.fromLTRB(9, 0, 10, 0),
-      decoration: const BoxDecoration(color: Color(0xDD16A34A), borderRadius: BorderRadius.horizontal(left: Radius.circular(13))),
-      alignment: Alignment.center,
-      child: Text('${_ic('${e['k']}')} Naya ${e['k'] == 'l' ? 'lead' : (e['k'] == 'b' ? 'basket' : 'order')} · ${e['a'] ?? ''}',
-          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800, decoration: TextDecoration.none)),
+      width: 150,
+      padding: const EdgeInsets.only(left: 10),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(e == null ? 'Koi naya order nahi' : '${_ic('${e['k']}')} ${e['t'] ?? ''}',
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800, decoration: TextDecoration.none)),
+        const SizedBox(height: 2),
+        Text(e == null ? 'Aaj ki sale: $sale' : '${e['a'] ?? ''}  ${e['s'] ?? ''}',
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFEDE6D6), fontSize: 11, fontWeight: FontWeight.w600, decoration: TextDecoration.none)),
+        if (sub.isNotEmpty) Text(sub, style: const TextStyle(color: Color(0xFFFFD27A), fontSize: 10.5, fontWeight: FontWeight.w800, decoration: TextDecoration.none)),
+        const SizedBox(height: 4),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(color: const Color(0xFF16A34A), borderRadius: BorderRadius.circular(99)),
+          child: Text(n > 0 ? 'Dekhein ›' : 'Orders ›', style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800, decoration: TextDecoration.none)),
+        ),
+      ]),
     );
   }
+
+  String _ic(String k) => k == 'o' ? '🛍️' : (k == 'b' ? '🛒' : '⚡');
+  String _kind(String k) => k == 'o' ? 'ONLINE ORDER' : (k == 'b' ? 'SCAN & GO' : 'QUICK SERVICE LEAD');
 
   Widget _card(Map<String, dynamic> e) {
     final key = '${e['k']}:${e['id']}';
@@ -430,7 +474,6 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
         child: Align(
           alignment: Alignment.centerRight,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-            if (mode == _M.ping) ...[_pingStrip(), const SizedBox(height: 6)],
             _tab(),
           ]),
         ),
