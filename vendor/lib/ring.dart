@@ -112,12 +112,19 @@ Future<void> bgMain(ServiceInstance service) async {
     int open = 0;
     Future<void> ring(int id, String title, String body, String payload) => fln.show(id, title, body, NotificationDetails(android: ringAndroid(payload.split(':').first)), payload: payload);
     final ov = <Map<String, dynamic>>[]; // floating patti ke liye: jo abhi tak dekhe/accept nahi hue
+    final prog = <Map<String, dynamic>>[]; // chal rahe order (progress)
     try {
       // 1) online order + call request
       final so = seen('seenO');
       final orders = await Api.rpc('ko_shop_orders', auth) as List;
       for (final o in orders) {
         final id = '${o['id']}';
+        final ost = '${o['ost'] ?? ''}'.toLowerCase();
+        if (o['kind'] == 'order' && ost.isNotEmpty && ost != 'new' && !ost.contains('mana') && !RegExp(r'deliver|review|mil gaya').hasMatch(ost)) {
+          final stp = ost.contains('pick') || ost.contains('way') || ost.contains('ready') || ost.contains('deliv') ? 3 : (ost.contains('pack') ? 2 : 1);
+          final nd = '${o['need'] ?? ''}'.split(' · ');
+          prog.add({'id': id, 't': '${o['name'] ?? 'Grahak'}', 'a': nd.length > 2 ? nd[2] : '', 'st': stp, 'l': '${o['ost']}'.replaceAll('✓ ', '')});
+        }
         if (o['kind'] == 'order' && (o['ost'] == null || o['ost'] == 'new')) {
           final nd = '${o['need'] ?? ''}'.split(' · ');
           ov.add({'k': 'o', 'id': id, 't': '${o['name'] ?? 'Grahak'}', 's': nd.length > 1 ? nd[1] : '${o['svc'] ?? ''}', 'a': nd.length > 2 ? nd[2] : '', 'x': '${o['area'] ?? ''}${nd.length > 3 ? ' · ${nd[3]}' : ''}'});
@@ -173,6 +180,7 @@ Future<void> bgMain(ServiceInstance service) async {
         ov.addAll((jsonDecode(p.getString('ovLeads') ?? '[]') as List).cast<Map>().map((e) => Map<String, dynamic>.from(e)));
       } catch (_) {}
       await p.setString('ovItems', jsonEncode(ov.take(20).toList()));
+      await p.setString('ovProg', jsonEncode(prog.take(10).toList()));
       final newOrd = orders.where((o) => o['kind'] == 'order' && (o['ost'] == null || o['ost'] == 'new')).length;
       await p.setInt('openCount', open + newOrd);
       if (!primed) await p.setBool('shopPrimed', true);
