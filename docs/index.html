@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=328;
+window.KO_V=329;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -26932,8 +26932,8 @@ window.KO_V=328;
       try{ location.reload(); }catch(e){ location.replace(location.pathname+'?v='+Date.now()); } };
     const AUTO=()=>{ try{ return localStorage.getItem('ko_auto')!=='0'; }catch(e){ return true; } };
     window.koAutoT=()=>{ try{ localStorage.setItem('ko_auto',AUTO()?'0':'1'); }catch(e){} const t=document.querySelector('#koUp2 .au'); if(t){ t.classList.toggle('on',AUTO()); t.lastChild.textContent=AUTO()?' Auto-update ON':' Auto-update OFF'; } if(AUTO()&&J) autoGo(); };
-    const busyUi=()=>!!document.querySelector('.sm-ov.open,.sjp-ov.on,#ftOv.on');
-    function autoGo(){ try{ if(sessionStorage.getItem('ko_upd_tried')===String(J&&J.v)) return; }catch(e){} prefetch().then(()=>{ const tryNow=()=>{ if(!AUTO()) return; if(busyUi()&&!document.hidden){ setTimeout(tryNow,1500); return; } doUpd(); }; tryNow(); }); }
+    const busyUi=()=>{ if(document.querySelector('.sm-ov.open,.sjp-ov.on,#ftOv.on,#sdOv.on,#sdShOv.on,#sgOv.on,#cnm,#ivNc,.sg-jn')) return true; try{ if(Object.keys(sdCart||{}).length||BILLS.some(b=>b.items&&Object.keys(b.items).length)) return true; }catch(e){} return false; };
+    function autoGo(){ try{ if(sessionStorage.getItem('ko_upd_tried')===String(J&&J.v)) return; }catch(e){} prefetch().then(()=>{ const tryNow=()=>{ if(!AUTO()) return; if(busyUi()){ setTimeout(tryNow,3000); return; } doUpd(); }; tryNow(); }); }
     function show(j){ shown=true; J=j; prefetch(); const notes=Array.isArray(j.notes)?j.notes:(j.note?[j.note]:['Naye features aur sudhaar']);
       const c=document.createElement('div'); c.id='koUp2';
       c.innerHTML=`<div class="h"><i>✨</i><div><b>Naya update aaya hai</b><small>Version ${j.v} · ek tap me lag jayega</small></div><button class="x" aria-label="Chhota karein">✕</button></div><ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul><button class="go">Update karein</button><button class="au ${AUTO()?'on':''}" onclick="koAutoT()"><i></i> ${AUTO()?'Auto-update ON':'Auto-update OFF'}</button>`;
@@ -26958,7 +26958,7 @@ window.KO_V=328;
       if(AUTO()){ mini(); autoGo(); }
       requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('on'))); }
     async function chk(){ if(shown) return; try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const j=await r.json(); if((+j.v||0)>window.KO_V) show(j); }catch(e){} }
-    setTimeout(chk,1500); setInterval(chk,30000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chk(); else if(J&&AUTO()) doUpd(); });
+    setTimeout(chk,1500); setInterval(chk,30000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chk(); else if(J&&AUTO()&&!busyUi()) doUpd(); });
     /* reload ke baad bhi purana page aaya? to cache tod kar khol do; naya aaya to bata do kya badla */
     try{ const to=+sessionStorage.getItem('ko_upd_to')||0; if(to){ sessionStorage.removeItem('ko_upd_to');
       if(window.KO_V<to&&!/[?&]v=/.test(location.search)) location.replace(location.pathname+'?v='+to);
@@ -34365,5 +34365,379 @@ body.ko-stf .q5-p label:first-child,body.ko-stf .q5-st div:nth-child(4),body.ko-
   function net(){ let b=document.querySelector('.o8-off'); if(!navigator.onLine){ if(!b){ b=document.createElement('div'); b.className='o8-off'; document.body.appendChild(b); } b.className='o8-off'; b.textContent='📴 Offline — billing chalu hai, bill phone me save'; }
     else if(b){ b.className='o8-off ok'; b.textContent='✓ Internet wapas aa gaya'; setTimeout(()=>b.remove(),2500); } }
   addEventListener('online',net); addEventListener('offline',net); if(!navigator.onLine) net();
+})();
+</script>
+<style id="v329-css">
+/* ===== v329: Scan & Go (grahak khud scan kare) + kaam safe (refresh par basket na jaye) ===== */
+#sgOv{position:fixed;inset:0;z-index:2147483000;background:#f6f4ef;display:none;flex-direction:column;font-family:Poppins,'Noto Sans Devanagari',sans-serif;color:#1d1a14}
+#sgOv.on{display:flex}
+#sgOv *{box-sizing:border-box}
+.sg-hd{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 14px 10px;background:#fff;border-bottom:1px solid #eee6d6}
+.sg-hd .av{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(135deg,#ffe7b3,#f3c56b);flex:none}
+.sg-hd .t{flex:1;min-width:0}.sg-hd b{display:block;font:800 15px Poppins;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-hd small{display:block;font:600 11.5px Poppins;color:#8a7a5a}
+.sg-hd button{width:36px;height:36px;border-radius:50%;border:0;background:#f2eee5;font-size:16px;flex:none}
+.sg-bd{flex:1;overflow:auto;padding:12px 14px 220px}
+.sg-mode{display:flex;gap:6px;margin-bottom:10px}.sg-mode span{font:700 11.5px Poppins;padding:5px 10px;border-radius:99px;background:#fff;border:1px solid #eadfca;color:#6d5f43}
+.sg-mode span.on{background:#1d1a14;color:#f7d98c;border-color:#1d1a14}
+.sg-cam{position:relative;height:190px;border-radius:18px;overflow:hidden;background:#111}
+.sg-cam video{width:100%;height:100%;object-fit:cover}
+.sg-cam .fr{position:absolute;left:12%;right:12%;top:26%;bottom:26%;border:2px solid rgba(255,255,255,.85);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+.sg-cam .ln{position:absolute;left:14%;right:14%;top:50%;height:2px;background:#ff4d4d;box-shadow:0 0 10px #ff4d4d;animation:sgL 1.6s ease-in-out infinite}
+@keyframes sgL{0%,100%{transform:translateY(-34px)}50%{transform:translateY(34px)}}
+.sg-cam.pz .ln{display:none}.sg-cam.pz video{filter:blur(3px) brightness(.6)}
+.sg-cam .tx{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff;font:600 11.5px Poppins;text-shadow:0 1px 4px #000}
+.sg-cam .bt{position:absolute;top:8px;display:flex;gap:6px;right:8px}
+.sg-cam .bt button{height:32px;padding:0 12px;border-radius:99px;border:0;background:rgba(255,255,255,.9);font:700 12px Poppins}
+.sg-cam .ok{position:absolute;left:50%;top:10px;transform:translateX(-50%) scale(.8);opacity:0;background:#16a34a;color:#fff;font:700 12.5px Poppins;padding:6px 12px;border-radius:99px;transition:.2s;white-space:nowrap;max-width:80%;overflow:hidden;text-overflow:ellipsis}
+.sg-cam .ok.on{opacity:1;transform:translateX(-50%) scale(1)}.sg-cam .ok.bad{background:#dc2626}
+.sg-cam .ms{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;font:600 13px Poppins;background:rgba(0,0,0,.55)}
+.sg-off{display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;padding:0 14px;border-radius:99px;background:#1d1a14;color:#f7d98c;border:0;width:100%;font:700 13px Poppins}
+.sg-mi{display:flex;gap:6px;margin-top:8px}.sg-mi input{flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid #e4dac6;padding:0 12px;font:600 13px Poppins;background:#fff}
+.sg-mi button{height:40px;padding:0 14px;border-radius:12px;border:0;background:#fff;border:1px solid #e4dac6;font:700 12.5px Poppins}
+.sg-h{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px;font:800 14px Poppins}.sg-h small{font:600 11.5px Poppins;color:#8a7a5a}
+.sg-r{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:8px;margin-bottom:8px;box-shadow:0 1px 0 #eee6d6}
+.sg-r .im{width:52px;height:52px;border-radius:12px;background:#f3eee3;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px}
+.sg-r .im img{width:100%;height:100%;object-fit:cover}
+.sg-r .t{flex:1;min-width:0}.sg-r .t b{display:block;font:700 13px Poppins;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-r .t small{display:block;font:600 11.5px Poppins;color:#8a7a5a}.sg-r .t small.u{color:#b45309}
+.sg-st{display:flex;align-items:center;background:#f3eee3;border-radius:99px}.sg-st button{width:30px;height:30px;border:0;background:none;font:800 16px Poppins}.sg-st span{min-width:18px;text-align:center;font:800 13px Poppins}
+.sg-emp{text-align:center;padding:26px 10px;color:#8a7a5a;font:600 13px Poppins}.sg-emp i{display:block;font-size:34px;font-style:normal;margin-bottom:6px}
+.sg-ls{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;border-radius:12px;border:1px dashed #cdbb93;background:#fffaf0;font:700 12.5px Poppins;color:#6d5f43;margin-top:8px}
+.sg-ft{position:absolute;left:0;right:0;bottom:0;background:#1d1a14;color:#fff;border-radius:22px 22px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px)}
+.sg-ft .in{display:flex;gap:6px;margin-bottom:10px}.sg-ft input{flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid #3a342a;background:#2a251d;color:#fff;padding:0 12px;font:600 13px Poppins}
+.sg-ft input::placeholder{color:#9b8f78}
+.sg-ft .rw{display:flex;align-items:center;gap:10px}.sg-ft .l{flex:1;min-width:0}.sg-ft .l b{display:block;font:800 20px Poppins}.sg-ft .l small{font:600 11.5px Poppins;color:#bfb39a}
+.sg-ft .go{height:48px;padding:0 18px;border-radius:14px;border:0;background:#16a34a;color:#fff;font:800 14.5px Poppins;box-shadow:0 6px 18px rgba(22,163,74,.35)}
+.sg-ft .go:disabled{opacity:.45}
+.sg-sf{display:block;text-align:center;font:600 12px Poppins;color:#8a7a5a;margin:16px 0 0;text-decoration:underline}
+/* status */
+.sg-ok{background:#fff;border-radius:22px;padding:20px 16px;text-align:center;margin-top:6px}
+.sg-ok .tk{font:800 64px/1 Poppins;color:#1d1a14;margin:6px 0}.sg-ok .tk small{font:700 14px Poppins;color:#8a7a5a;display:block;margin-bottom:4px}
+.sg-ok p{font:600 13px Poppins;color:#6d5f43;margin:6px 0 14px}
+.sg-steps{text-align:left;margin:10px auto 0;max-width:300px}
+.sg-steps div{display:flex;align-items:center;gap:10px;padding:7px 0;font:700 13px Poppins;color:#b9ad95}
+.sg-steps div i{width:24px;height:24px;border-radius:50%;background:#eee6d6;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;flex:none}
+.sg-steps div.d{color:#1d1a14}.sg-steps div.d i{background:#16a34a;color:#fff}
+.sg-steps div.c{color:#1d1a14}.sg-steps div.c i{background:#f3c56b;animation:sgP 1s infinite}
+@keyframes sgP{50%{transform:scale(1.15)}}
+.sg-bb{display:flex;gap:8px;margin-top:14px}.sg-bb button{flex:1;height:44px;border-radius:14px;border:1px solid #e4dac6;background:#fff;font:700 13px Poppins}
+.sg-bb button.p{background:#1d1a14;color:#f7d98c;border-color:#1d1a14}
+/* product picker */
+.sg-pk{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;z-index:5}
+.sg-pk>div{background:#fff;width:100%;max-height:78%;border-radius:22px 22px 0 0;display:flex;flex-direction:column}
+.sg-pk .hh{display:flex;gap:8px;padding:14px}.sg-pk .hh input{flex:1;height:40px;border-radius:12px;border:1px solid #e4dac6;padding:0 12px;font:600 13px Poppins}
+.sg-pk .hh button{width:40px;height:40px;border-radius:50%;border:0;background:#f2eee5}
+.sg-pk .gg{overflow:auto;padding:0 14px 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sg-pk .gg div{background:#f8f5ee;border-radius:14px;padding:6px;text-align:center}
+.sg-pk .gg .im{height:74px;border-radius:10px;overflow:hidden;background:#efe8da;display:flex;align-items:center;justify-content:center;font-size:26px}
+.sg-pk .gg img{width:100%;height:100%;object-fit:cover}
+.sg-pk .gg b{display:block;font:700 11px Poppins;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.sg-pk .gg small{font:700 11px Poppins;color:#16a34a}
+.sg-pk .sz{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 20px}.sg-pk .sz button{height:38px;padding:0 14px;border-radius:12px;border:1px solid #e4dac6;background:#fff;font:700 13px Poppins}
+.sg-f{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:18px;padding:14px;margin-top:10px}
+.sg-f input{height:42px;border-radius:12px;border:1px solid #e4dac6;padding:0 12px;font:600 13px Poppins}
+.sg-f button{height:44px;border-radius:14px;border:0;background:#1d1a14;color:#f7d98c;font:800 13.5px Poppins}
+.sg-f p{margin:0;font:600 12px Poppins;color:#6d5f43}
+/* vendor side */
+.sg-vbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:9px 10px 9px 12px;border-radius:16px;background:linear-gradient(135deg,#1d1a14,#3a2f1c);color:#fff;cursor:pointer}
+.sg-vbar .ic{font-size:20px}.sg-vbar .t{flex:1;min-width:0}.sg-vbar b{display:block;font:800 13px Poppins}.sg-vbar small{display:block;font:600 11px Poppins;color:#d9c9a3}
+.sg-vbar .n{min-width:26px;height:26px;border-radius:99px;background:#16a34a;color:#fff;font:800 12.5px Poppins;display:flex;align-items:center;justify-content:center;padding:0 7px}
+.sg-vbar .n.z{background:rgba(255,255,255,.15)}
+.sg-vbar.ping{animation:sgPing .9s 3}@keyframes sgPing{50%{box-shadow:0 0 0 6px rgba(22,163,74,.35)}}
+.sg-cc{border:1.5px dashed #16a34a!important;background:#ecfdf3!important}
+.sg-in{padding:4px 2px 30px}.sg-in .c{background:#fff;border-radius:16px;padding:10px;margin-bottom:10px;border:1px solid #eee6d6}
+.sg-in .c .h{display:flex;align-items:center;gap:10px}.sg-in .c .tk{width:44px;height:44px;border-radius:12px;background:#1d1a14;color:#f7d98c;font:800 16px Poppins;display:flex;align-items:center;justify-content:center;flex:none}
+.sg-in .c .h .t{flex:1;min-width:0}.sg-in .c .h b{display:block;font:800 13.5px Poppins}.sg-in .c .h small{display:block;font:600 11.5px Poppins;color:#8a7a5a}
+.sg-in .c .h em{font:800 14px Poppins;font-style:normal}
+.sg-in .th{display:flex;gap:5px;margin:8px 0;overflow:auto}.sg-in .th span{width:40px;height:40px;border-radius:10px;background:#f3eee3;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.sg-in .th img{width:100%;height:100%;object-fit:cover}
+.sg-in .ac{display:flex;gap:6px}.sg-in .ac button{flex:1;height:38px;border-radius:12px;border:1px solid #e4dac6;background:#fff;font:700 12.5px Poppins}
+.sg-in .ac button.p{background:#16a34a;color:#fff;border-color:#16a34a}
+.sg-in .pill{font:700 10.5px Poppins;padding:2px 8px;border-radius:99px;background:#fef3c7;color:#92400e;margin-left:4px}
+.sg-in .qr{display:flex;gap:12px;align-items:center;background:#fffaf0;border:1px solid #f0e2bf;border-radius:16px;padding:12px;margin-bottom:12px}
+.sg-in .qr .q{width:96px;height:96px;flex:none;background:#fff;border-radius:10px;padding:4px}.sg-in .qr .q svg{width:100%;height:100%}
+.sg-in .qr b{display:block;font:800 13.5px Poppins}.sg-in .qr small{display:block;font:600 11.5px Poppins;color:#6d5f43;margin:3px 0 8px}
+.sg-in .qr .bb{display:flex;gap:6px;background:none;padding:0}.sg-in .qr .bb button{height:34px;padding:0 12px;border-radius:10px;border:0;background:#1d1a14;color:#f7d98c;font:700 12px Poppins}
+.sg-in h4{font:800 13px Poppins;margin:14px 2px 8px}
+.sg-jn{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.sg-jn>div{background:#fff;border-radius:22px;padding:20px;max-width:340px;width:100%;text-align:center;font-family:Poppins}
+.sg-jn .av{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;background:linear-gradient(135deg,#c7d2fe,#818cf8);display:flex;align-items:center;justify-content:center;font:800 26px Poppins;color:#fff}
+.sg-jn b{font:800 16px Poppins}.sg-jn p{font:600 13px Poppins;color:#6d5f43;margin:8px 0 16px}
+.sg-jn .ac{display:flex;gap:8px}.sg-jn .ac button{flex:1;height:44px;border-radius:14px;border:1px solid #e4dac6;background:#fff;font:800 13.5px Poppins}.sg-jn .ac button.p{background:#16a34a;color:#fff;border-color:#16a34a}
+.sg-pop{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:2147483050;background:#1d1a14;color:#fff;border-radius:18px;padding:12px;display:flex;gap:10px;align-items:center;font-family:Poppins;box-shadow:0 12px 30px rgba(0,0,0,.3);transform:translateY(-140%);transition:.35s}
+.sg-pop.on{transform:none}.sg-pop .t{flex:1;min-width:0}.sg-pop b{display:block;font:800 13.5px Poppins}.sg-pop small{font:600 11.5px Poppins;color:#d9c9a3}
+.sg-pop button{height:36px;padding:0 14px;border-radius:12px;border:0;background:#16a34a;color:#fff;font:800 12.5px Poppins}
+.ko-rs{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2147483060;background:#1d1a14;color:#f7d98c;font:700 12.5px Poppins;padding:9px 14px;border-radius:99px;box-shadow:0 8px 20px rgba(0,0,0,.25);white-space:nowrap}
+</style>
+<script id="v329">
+(function(){
+  const $=id=>document.getElementById(id);
+  const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const T=m=>{ try{ toast(m); }catch(e){} };
+  const INR=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
+  const LS=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(e){ return d; } };
+  const LSS=(k,v)=>{ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } };
+  const RPC=(fn,p)=>window.koRpc?koRpc(fn,p):Promise.reject(new Error('offline'));
+  const ERR=e=>{ let s=String(e&&e.message||e||''); try{ const j=JSON.parse(s); s=j.message||s; }catch(_){ } return s.replace(/^.*?exception:?\s*/i,'').slice(0,90)||'Network nahi mila'; };
+  const BASE=location.origin+location.pathname.replace(/index\.html$/,'');
+
+  /* ============ 1. KAAM SAFE: basket / bill / grahak refresh par bhi na jayein ============ */
+  const SK='ko_pos_st';
+  function snap(){ try{
+    const items=Object.assign({},sdCart);
+    const B=BILLS.map((b,i)=>i===BCUR?Object.assign({},b,{items}):b);
+    const ov=$('sdOv'), sh=$('sdShOv');
+    return { t:Date.now(), B, cur:BCUR, cnt:BCNT, C:CUSTS, sb:sdBills, P:posP(), tab:(typeof sdCur==='number'?sdCur:1),
+      open:!!(ov&&ov.classList.contains('on')), bill:!!(sh&&sh.classList.contains('on')&&POSCTX==='cart'&&Object.keys(sdCart).length) };
+  }catch(e){ return null; } }
+  let last='', HOLD=0;
+  function save(force){ if(HOLD) return; const s=snap(); if(!s) return; const j=JSON.stringify(Object.assign({},s,{t:0}));
+    if(!force&&j===last) return; last=j;
+    if(!LSS(SK,s)){ delete s.P; LSS(SK,s); } }
+  window.koPosSave=save;
+  setInterval(()=>save(false),2000);
+  addEventListener('pagehide',()=>save(true)); document.addEventListener('visibilitychange',()=>{ if(document.hidden) save(true); });
+  function restore(){ const s=LS(SK,null); if(!s||!s.B||Date.now()-s.t>3*864e5) return; HOLD=1;
+    try{ if(Array.isArray(s.C)&&s.C.length) CUSTS.splice(0,CUSTS.length,...s.C); }catch(e){}
+    try{ if(Array.isArray(s.sb)) sdBills=s.sb; }catch(e){}
+    try{ if(Array.isArray(s.P)&&s.P.length){ const a=posP(); a.splice(0,a.length,...s.P); } }catch(e){}
+    try{ if(Array.isArray(s.B)&&s.B.length){ BILLS=s.B; BCNT=Math.max(+s.cnt||1,...s.B.map(b=>+b.c||1)); BCUR=Math.min(+s.cur||0,BILLS.length-1); } }catch(e){}
+    const busy=BILLS.some(b=>b.items&&Object.keys(b.items).length);
+    if(s.open&&Date.now()-s.t<45*60e3){ try{
+        try{ spSkip(); }catch(e){} const d=$('koDl'); if(d) d.remove();
+        openSellerDash(typeof s.tab==='number'?s.tab:1);
+        const fill=()=>{ try{ const it=BILLS[BCUR]&&BILLS[BCUR].items||{}; if(Object.keys(it).length&&!Object.keys(sdCart).length){ bLoad(BCUR); sdPosGrid(); sdCartUi(); try{ hcRender(); }catch(e){} return true; } }catch(e){} return false; };
+        setTimeout(()=>{ fill(); if(s.bill&&Object.keys(sdCart).length) try{ posCart(); }catch(e){} if(busy) chip('↺ Aapka kaam wapas khul gaya — basket safe hai'); },600);
+        setTimeout(()=>{ if(fill()&&s.bill) try{ posCart(); }catch(e){} HOLD=0; },2200);
+      }catch(e){} }
+    last=''; if(!(s.open&&Date.now()-s.t<45*60e3)) HOLD=0; }
+  function chip(t){ const c=document.createElement('div'); c.className='ko-rs'; c.textContent=t; document.body.appendChild(c); setTimeout(()=>c.remove(),3200); }
+  // bill finalize hote hi turant save
+  try{ const _pf=posFinalize; posFinalize=function(){ const sg=BILLS[BCUR]&&BILLS[BCUR].sg; const r=_pf.apply(this,arguments);
+      if(sg) vSet(sg,'done'); setTimeout(()=>save(true),300); return r; }; window.posFinalize=posFinalize; }catch(e){}
+
+  /* ============ 2. SCAN & GO — grahak / staff ka phone ============ */
+  const G={code:'',shop:null,cat:[],map:{},items:[],stream:null,det:null,zx:null,loop:0,pz:false,last:'',lt:0,poll:0,mode:'c'};
+  function demoCat(n){ const sh=SHOPS[n]; if(!sh) return null; const P=PROD[sh[2]]||[];
+    return { name:sh[0], icon:sh[1], items:P.slice(0,300).map(p=>{ const S=posSizes(p).map(o=>o.l); const o={n:p[1],p:posPrice(p),im:(typeof p[3]==='string'&&p[3].length<600)?p[3]:'',e:p[0]||'🛍️'};
+      if(S.length){ o.s=S; o.cs=S.map(l=>posVcode(p,l)); } else o.c=posVcode(p,''); return o; }) }; }
+  function buildMap(){ G.map={}; G.cat.forEach((o,i)=>{ if(o.cs) o.cs.forEach((c,j)=>G.map[c]={i,sz:o.s[j]}); else if(o.c) G.map[o.c]={i,sz:null}; }); }
+  const DK=()=>'ko_sg_dr_'+G.code, CK='ko_sg_cur', SFK=()=>'ko_sg_staff_'+G.code;
+  const me=()=>{ const m=LS('ko_sg_me',null); if(m) return m; const c=LS('ko_cust',null)||{}; return {n:c.n||c.name||'',m:String(c.m||c.phone||c.mob||'').replace(/\D/g,'').slice(-10)}; };
+
+  window.sgOpen=async function(code){ code=String(code||'').trim(); if(!code) return; G.code=code; G.items=LS(DK(),[]);
+    let ov=$('sgOv'); if(!ov){ ov=document.createElement('div'); ov.id='sgOv'; document.body.appendChild(ov); }
+    ov.classList.add('on'); ov.innerHTML=`<div class="sg-hd"><span class="av">🛒</span><div class="t"><b>Dukaan khul rahi hai…</b><small>Scan & Go</small></div><button onclick="sgClose()">✕</button></div><div class="sg-bd"><div class="sg-emp"><i>⏳</i>Ek second…</div></div>`;
+    try{ history.pushState({sg:1},''); }catch(e){}
+    let info=null;
+    if(/^d\d{1,3}$/.test(code)) info=demoCat(+code.slice(1));
+    else { try{ const r=await RPC('ko_sg_shop',{p_code:code}); if(r&&!r.error) info={name:r.name||'Dukaan',icon:'🏬',items:r.items||[],area:r.area}; else throw new Error(r&&r.error||'Dukaan nahi mili'); }
+      catch(e){ ov.querySelector('.sg-bd').innerHTML=`<div class="sg-emp"><i>😕</i>${E(ERR(e))}<br><br><button class="sg-ls" onclick="sgOpen('${E(code)}')">↻ Dobara koshish</button></div>`; return; } }
+    if(!info){ ov.querySelector('.sg-bd').innerHTML=`<div class="sg-emp"><i>😕</i>Dukaan nahi mili</div>`; return; }
+    G.shop=info; G.cat=info.items||[]; buildMap();
+    const cur=LS(CK,null); if(cur&&cur.code===code&&cur.id&&Date.now()-cur.t<12*3600e3){ statusView(cur); return; }
+    const sf=LS(SFK(),null); G.mode=(sf&&sf.ok)?'s':'c';
+    mainView(); };
+  window.sgClose=function(){ camStop(); clearTimeout(G.poll); const ov=$('sgOv'); if(ov) ov.classList.remove('on');
+    if(/[?&]sg=/.test(location.search)){ try{ history.replaceState({},'',location.pathname); }catch(e){} } };
+  addEventListener('popstate',()=>{ const ov=$('sgOv'); if(ov&&ov.classList.contains('on')) sgClose(); });
+
+  function hd(sub){ const s=G.shop||{}; return `<div class="sg-hd"><span class="av">${E(s.icon||'🛒')}</span><div class="t"><b>${E(s.name||'Dukaan')}</b><small>${sub}</small></div><button onclick="sgClose()" aria-label="Band">✕</button></div>`; }
+  function mainView(){ const ov=$('sgOv'); const sf=LS(SFK(),null), M=me();
+    ov.innerHTML=hd(G.mode==='s'?`👤 Staff: ${E(sf&&sf.name)} · grahak ke liye basket`:'🛒 Scan & Go · khud scan karein')+
+     `<div class="sg-bd">${sf&&sf.ok?`<div class="sg-mode"><span class="${G.mode==='c'?'on':''}" onclick="sgMode('c')">🛍️ Main grahak hoon</span><span class="${G.mode==='s'?'on':''}" onclick="sgMode('s')">👤 Staff</span></div>`:''}
+      <div id="sgCam"></div>
+      <div class="sg-mi"><input id="sgC" inputmode="numeric" placeholder="Barcode number likhein" onkeydown="if(event.key==='Enter')sgAdd(this.value)"><button onclick="sgAdd(document.getElementById('sgC').value)">Jodein</button></div>
+      ${G.cat.length?`<button class="sg-ls" onclick="sgPick()">🔍 Barcode nahi hai? List se chunein (${G.cat.length})</button>`:''}
+      <div class="sg-h"><span>Meri basket</span><small id="sgCnt"></small></div><div id="sgList"></div>
+      ${!sf?`<a class="sg-sf" onclick="sgJoin()">Main is dukaan ka staff hoon →</a>`:(sf.ok?'':`<a class="sg-sf" onclick="sgJoinWait()">⏳ Staff anumati ka intezaar…</a>`)}
+     </div>
+     <div class="sg-ft"><div class="in"><input id="sgN" placeholder="${G.mode==='s'?'Grahak ka naam':'Aapka naam'}" value="${G.mode==='s'?'':E(M.n)}" maxlength="40"><input id="sgM" inputmode="numeric" maxlength="10" placeholder="${G.mode==='s'?'Mobile (zaroori nahi)':'Mobile'}" value="${G.mode==='s'?'':E(M.m)}"></div>
+      <div class="rw"><div class="l"><b id="sgTot">₹0</b><small id="sgQ">0 item</small></div><button class="go" id="sgGo" onclick="sgSend()">Counter par bhejein ➜</button></div></div>`;
+    camPaint(); listPaint(); }
+  window.sgMode=m=>{ G.mode=m; mainView(); };
+
+  function listPaint(){ const L=$('sgList'); if(!L) return; let q=0,t=0,unk=0;
+    L.innerHTML=G.items.length?G.items.map((x,i)=>{ q+=x.q; t+=x.q*(x.p||0); if(x.u) unk++;
+      return `<div class="sg-r"><div class="im">${x.im?`<img src="${E(x.im)}" alt="" onerror="this.remove()">`:E(x.e||'🏷️')}</div><div class="t"><b>${E(x.n)}</b>${x.u?`<small class="u">Counter par pehchana jayega</small>`:`<small>${x.sz?E(x.sz)+' · ':''}${INR(x.p)} × ${x.q} = <b>${INR(x.p*x.q)}</b></small>`}</div><div class="sg-st"><button onclick="sgQ(${i},-1)">−</button><span>${x.q}</span><button onclick="sgQ(${i},1)">+</button></div></div>`; }).join('')
+      :`<div class="sg-emp"><i>📦</i>Basket khaali hai<br>Kapde ka barcode scan karein — item yahan judta jayega</div>`;
+    const a=$('sgTot'), b=$('sgQ'), c=$('sgCnt'), g=$('sgGo'); if(a) a.textContent=INR(t)+(unk?' +':''); if(b) b.textContent=q+(q===1?' item':' items')+(unk?` · ${unk} counter par`:''); if(c) c.textContent=G.items.length?G.items.length+' tarah ka saaman':''; if(g) g.disabled=!G.items.length;
+    LSS(DK(),G.items); }
+  window.sgQ=(i,d)=>{ const x=G.items[i]; if(!x) return; x.q+=d; if(x.q<=0) G.items.splice(i,1); else if(x.q>20) x.q=20; listPaint(); };
+
+  function flash(t,bad){ const o=document.querySelector('#sgCam .ok'); if(!o){ T(t); return; } o.textContent=t; o.className='ok on'+(bad?' bad':''); clearTimeout(flash.t); flash.t=setTimeout(()=>o.className='ok',1400); }
+  function beep(ok){ try{ posBeep(ok?1:0); }catch(e){} try{ navigator.vibrate&&navigator.vibrate(ok?40:[30,60,30]); }catch(e){} }
+  function addItem(o,sz,code){ const c=code||(o.cs?o.cs[o.s.indexOf(sz)]:o.c)||''; const ex=G.items.find(x=>x.c===c&&x.sz===(sz||null)&&x.n===o.n);
+    if(ex) ex.q=Math.min(20,ex.q+1); else G.items.unshift({c,n:o.n,sz:sz||null,p:+o.p||0,q:1,im:o.im||'',e:o.e||''}); listPaint(); }
+  window.sgAdd=function(code,auto){ code=String(code||'').replace(/\s/g,''); if(!code) return; const now=Date.now();
+    if(auto&&(G.pz||(code===G.last&&now-G.lt<1800))) return; G.last=code; G.lt=now; const inp=$('sgC'); if(inp&&!auto) inp.value='';
+    const h=G.map[code];
+    if(h){ const o=G.cat[h.i]; addItem(o,h.sz,code); beep(1); flash('✓ '+o.n.split(' – ')[0]+(h.sz?' · '+h.sz:'')+' juda'); return; }
+    if(/^https?:/.test(code)){ flash('Ye barcode nahi, link hai',1); beep(0); return; }
+    const ex=G.items.find(x=>x.c===code); if(ex) ex.q++; else G.items.unshift({c:code,n:'Barcode '+code,sz:null,p:0,q:1,u:1}); listPaint(); beep(1); flash('✓ Juda — counter par pehchana jayega'); };
+
+  /* camera */
+  function camPaint(){ const d=$('sgCam'); if(!d) return;
+    if(G.off){ d.innerHTML=`<button class="sg-off" onclick="sgCam(true)">📷 Scanner kholein <span>›</span></button>`; return; }
+    d.innerHTML=`<div class="sg-cam ${G.pz?'pz':''}"><video playsinline muted autoplay></video><div class="fr"></div><i class="ln"></i><div class="ok"></div><span class="tx">${G.pz?'⏸ Ruka hua hai':'Barcode frame me rakhein · item apne-aap judega'}</span><div class="bt"><button onclick="sgPz()">${G.pz?'▶ Chalayein':'⏸ Rokein'}</button><button onclick="sgCam(false)" aria-label="Band">✕</button></div></div>`;
+    camStart(); }
+  window.sgCam=on=>{ G.off=!on; if(!on) camStop(); camPaint(); };
+  window.sgPz=()=>{ G.pz=!G.pz; const c=document.querySelector('#sgCam .sg-cam'); if(c){ c.classList.toggle('pz',G.pz); c.querySelector('.tx').textContent=G.pz?'⏸ Ruka hua hai':'Barcode frame me rakhein · item apne-aap judega'; c.querySelector('.bt button').textContent=G.pz?'▶ Chalayein':'⏸ Rokein'; } };
+  function camMsg(t){ const c=document.querySelector('#sgCam .sg-cam'); if(c&&!c.querySelector('.ms')) c.insertAdjacentHTML('beforeend',`<div class="ms">${t}</div>`); }
+  function zxLoad(){ return window.ZXing?Promise.resolve():new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+  async function camStart(){ const v=document.querySelector('#sgCam video'); if(!v) return;
+    try{ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error('nocam');
+      if(!G.stream) G.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+      v.srcObject=G.stream; await v.play().catch(()=>{});
+      clearTimeout(G.loop);
+      if('BarcodeDetector' in window){ if(!G.det) G.det=new BarcodeDetector({formats:['ean_13','ean_8','code_128','code_39','upc_a','upc_e','qr_code']});
+        const tick=async()=>{ if(!G.stream) return; const vv=document.querySelector('#sgCam video'); try{ if(vv&&vv.readyState>=2&&!G.pz){ const r=await G.det.detect(vv); if(r&&r[0]) sgAdd(r[0].rawValue,true); } }catch(e){} G.loop=setTimeout(tick,260); }; tick(); }
+      else { try{ await zxLoad(); }catch(e){ camMsg('Is phone me auto-scan nahi chala — barcode number neeche likhein ya list se chunein'); return; } if(!G.zx) G.zx=new ZXing.BrowserMultiFormatReader(); try{ G.zx.reset(); }catch(e){}
+        G.zx.decodeFromStream(G.stream,v,(res)=>{ if(res) sgAdd(res.getText(),true); }); }
+    }catch(e){ camMsg(String(e&&e.name).includes('NotAllowed')?'📷 Camera ki permission dein<br><small>Browser me 🔒 dabakar Camera → Allow</small>':'📷 Camera nahi khula — barcode number neeche likhein'); } }
+  function camStop(){ clearTimeout(G.loop); try{ G.zx&&G.zx.reset(); }catch(e){} if(G.stream){ G.stream.getTracks().forEach(t=>t.stop()); G.stream=null; } }
+
+  /* list se chunein */
+  window.sgPick=function(q){ const ov=$('sgOv'); let pk=ov.querySelector('.sg-pk'); if(!pk){ pk=document.createElement('div'); pk.className='sg-pk'; pk.onclick=e=>{ if(e.target===pk) pk.remove(); }; ov.appendChild(pk);
+      pk.innerHTML=`<div><div class="hh"><input placeholder="🔍 Naam se dhoondhein" oninput="sgPick(this.value)"><button onclick="this.closest('.sg-pk').remove()">✕</button></div><div class="gg"></div></div>`; }
+    q=String(q||'').toLowerCase(); const L=G.cat.map((o,i)=>[o,i]).filter(([o])=>!q||o.n.toLowerCase().includes(q)).slice(0,90);
+    pk.querySelector('.gg').innerHTML=L.map(([o,i])=>`<div onclick="sgPk(${i})"><div class="im">${o.im?`<img src="${E(o.im)}" alt="" onerror="this.remove()">`:E(o.e||'🛍️')}</div><b>${E(o.n.split(' – ')[0])}</b><small>${INR(o.p)}</small></div>`).join('')||'<p style="grid-column:1/-1;text-align:center;color:#8a7a5a;font:600 13px Poppins">Kuch nahi mila</p>'; };
+  window.sgPk=function(i){ const o=G.cat[i]; if(!o) return; const pk=document.querySelector('#sgOv .sg-pk');
+    if(o.s&&o.s.length){ pk.firstChild.innerHTML=`<div class="hh"><b style="flex:1;font:800 14px Poppins;align-self:center">${E(o.n.split(' – ')[0])} · size chunein</b><button onclick="this.closest('.sg-pk').remove()">✕</button></div><div class="sz">${o.s.map(l=>`<button onclick="sgPkS(${i},this.textContent)">${E(l)}</button>`).join('')}</div>`; return; }
+    addItem(o,null); pk.remove(); T('✓ '+o.n.split(' – ')[0]+' basket me'); };
+  window.sgPkS=(i,sz)=>{ addItem(G.cat[i],sz); const pk=document.querySelector('#sgOv .sg-pk'); if(pk) pk.remove(); T('✓ Basket me juda · '+sz); };
+
+  /* bhejein */
+  window.sgSend=async function(){ if(!G.items.length) return; const n=($('sgN').value||'').trim(), m=($('sgM').value||'').replace(/\D/g,''); const sf=LS(SFK(),null), staff=G.mode==='s'&&sf&&sf.ok;
+    if(!staff&&n.length<2){ T('Apna naam likhiye'); $('sgN').focus(); return; }
+    if(!staff&&m.length!==10){ T('10 ank ka mobile likhiye'); $('sgM').focus(); return; }
+    if(staff&&m&&m.length!==10){ T('Mobile 10 ank ka ho, ya khaali chhodein'); return; }
+    if(!staff) LSS('ko_sg_me',{n,m});
+    const items=G.items.map(x=>({c:x.c,n:x.n,sz:x.sz,q:x.q,p:x.p,im:/^https?:/.test(x.im||'')?x.im:'',u:x.u?1:0}));
+    const tot=Math.round(G.items.reduce((s,x)=>s+x.q*(x.p||0),0));
+    const g=$('sgGo'); g.disabled=true; g.textContent='Bhej rahe hain…';
+    try{ const r=await RPC('ko_sg_create',{p_code:G.code,p_name:n||'Grahak',p_mob:m,p_items:items,p_total:tot,p_staff_id:staff?sf.id:null,p_staff_key:staff?sf.key:null});
+      if(!r||!r.id) throw new Error('Server se jawab nahi');
+      const cur={code:G.code,id:r.id,key:r.key,token:r.token,items:G.items.slice(),tot,n,t:Date.now(),status:'sent'}; LSS(CK,cur); G.items=[]; LSS(DK(),[]); camStop(); beep(1); statusView(cur);
+    }catch(e){ g.disabled=false; g.textContent='Counter par bhejein ➜'; T('⚠️ '+ERR(e)); } };
+
+  const STEPS=[['sent','Basket counter par pahunchi','📨'],['seen','Dukaan ne dekh li','👀'],['taken','Saaman nikal kar pack ho raha','📦'],['done','Bill ban gaya — dhanyavaad!','✅']];
+  const RANK={sent:0,seen:1,taken:2,packing:2,billed:3,done:3,cancel:-1};
+  function statusView(cur){ const ov=$('sgOv'); camStop(); const rk=RANK[cur.status]??0;
+    ov.innerHTML=hd('🛒 Scan & Go')+`<div class="sg-bd" style="padding-bottom:30px"><div class="sg-ok">
+      ${rk<0?`<div class="tk">✕</div><p>Ye basket cancel ho gayi</p>`:`<div class="tk"><small>Aapka number</small>#${E(cur.token)}</div><p>${rk>=3?'Bill ho gaya. Phir aaiyega 🙏':'Counter par ye number batayein — staff aapka saaman taiyaar kar raha hai'}</p>`}
+      ${rk>=0?`<div class="sg-steps">${STEPS.map((s,i)=>`<div class="${i<rk||rk===3?'d':(i===rk?'c':'')}"><i>${i<rk||rk===3?'✓':s[2]}</i>${s[1]}</div>`).join('')}</div>`:''}
+      <div class="sg-h" style="margin-top:18px"><span>${(cur.items||[]).reduce((s,x)=>s+x.q,0)} item</span><small>${INR(cur.tot)}</small></div>
+      <div style="text-align:left">${(cur.items||[]).slice(0,6).map(x=>`<div class="sg-r"><div class="im">${x.im?`<img src="${E(x.im)}" alt="" onerror="this.remove()">`:E(x.e||'🏷️')}</div><div class="t"><b>${E(x.n)}</b><small>${x.sz?E(x.sz)+' · ':''}${x.u?'Counter par':INR(x.p)} × ${x.q}</small></div></div>`).join('')}</div>
+      <div class="sg-bb">${rk>=0&&rk<2?`<button onclick="sgCancel()">Cancel karein</button>`:''}<button class="p" onclick="sgNew()">${rk>=3||rk<0?'🛒 Nayi basket':'＋ Aur saaman (nayi basket)'}</button></div>
+    </div></div>`;
+    clearTimeout(G.poll); if(rk>=0&&rk<3) G.poll=setTimeout(()=>poll(cur),3500); }
+  async function poll(cur){ if(!$('sgOv')||!$('sgOv').classList.contains('on')) return;
+    if(document.hidden){ G.poll=setTimeout(()=>poll(cur),6000); return; }
+    try{ const r=await RPC('ko_sg_status',{p_id:cur.id,p_key:cur.key}); if(r&&r.status&&r.status!==cur.status){ cur.status=r.status; LSS(CK,cur); beep(1); statusView(cur); return; } }catch(e){}
+    G.poll=setTimeout(()=>poll(cur),4000); }
+  window.sgCancel=async function(){ const cur=LS(CK,null); if(!cur) return; try{ await RPC('ko_sg_cancel',{p_id:cur.id,p_key:cur.key}); }catch(e){} cur.status='cancel'; LSS(CK,cur); statusView(cur); };
+  window.sgNew=function(){ clearTimeout(G.poll); LSS(CK,null); mainView(); };
+
+  /* staff join */
+  window.sgJoin=function(){ const b=document.querySelector('#sgOv .sg-bd'); camStop();
+    b.innerHTML=`<div class="sg-f"><b style="font:800 15px Poppins">👤 Staff ke roop me judein</b><p>Malik ke phone par anumati ka popup jayega. Haan karte hi aap grahakon ke liye basket bana kar counter par bhej payenge.</p>
+      <input id="sgJN" placeholder="Aapka naam" maxlength="30"><input id="sgJM" inputmode="numeric" maxlength="10" placeholder="Aapka mobile"><button onclick="sgJoinGo()">Anumati maangein ➜</button></div><a class="sg-sf" onclick="sgOpen('${E(G.code)}')">← Wapas</a>`; };
+  window.sgJoinGo=async function(){ const n=$('sgJN').value.trim(), m=$('sgJM').value.replace(/\D/g,''); if(n.length<2||m.length!==10){ T('Naam aur 10 ank ka mobile likhiye'); return; }
+    try{ const r=await RPC('ko_sg_join',{p_code:G.code,p_name:n,p_mob:m}); LSS(SFK(),{id:r.id,key:r.key,name:n,ok:false}); sgJoinWait(); }catch(e){ T('⚠️ '+ERR(e)); } };
+  window.sgJoinWait=async function(){ const sf=LS(SFK(),null); if(!sf) return; const b=document.querySelector('#sgOv .sg-bd'); camStop();
+    b.innerHTML=`<div class="sg-ok"><div class="tk" style="font-size:44px">⏳</div><b style="font:800 15px Poppins">Malik ki anumati ka intezaar</b><p>${E(sf.name)}, malik ke phone par popup gaya hai. Ye page khula rakhein.</p><div class="sg-bb"><button onclick="localStorage.removeItem('ko_sg_staff_${E(G.code)}');sgOpen('${E(G.code)}')">Request hatayein</button></div></div>`;
+    const loop=async()=>{ const s=LS(SFK(),null); if(!s||!$('sgOv').classList.contains('on')) return;
+      try{ const r=await RPC('ko_sg_join_status',{p_id:s.id,p_key:s.key});
+        if(r.status==='ok'){ s.ok=true; LSS(SFK(),s); beep(1); T('✅ Malik ne anumati de di — ab aap staff hain'); G.mode='s'; mainView(); return; }
+        if(r.status==='no'||r.status==='gone'){ LSS(SFK(),null); T('Malik ne mana kar diya'); mainView(); return; } }catch(e){}
+      G.poll=setTimeout(loop,4000); }; clearTimeout(G.poll); G.poll=setTimeout(loop,2500); };
+
+  /* link se khule: ?sg=CODE ya #sg=CODE */
+  function fromUrl(){ const m=(location.search+location.hash).match(/[?&#]sg=([A-Za-z0-9]{2,12})/); return m?m[1]:''; }
+
+  /* ============ 3. DUKAANDAAR: counter par aayi basket ============ */
+  const V={code:'',list:[],staff:[],seen:{},asked:{},timer:0,busy:false};
+  const sess=()=>{ try{ const s=window.koMyShop&&koMyShop(); return s&&s.pin?s:null; }catch(e){ return null; } };
+  const auth=()=>{ const s=sess(); return s?{p_phone:s.phone,p_pin:s.pin,p_code:null}:{p_phone:null,p_pin:null,p_code:'d'+MY_SHOP}; };
+  async function myCode(){ if(V.code) return V.code; const s=sess(); if(!s){ V.code='d'+MY_SHOP; return V.code; }
+    const r=await RPC('ko_sg_mycode',{p_phone:s.phone,p_pin:s.pin}); V.code=r.code; return V.code; }
+  function vSet(id,st){ return RPC('ko_sg_set',Object.assign(auth(),{p_id:id,p_status:st})).catch(()=>{}); }
+  window.sgVSet=vSet;
+  async function inbox(){ if(V.busy) return; V.busy=true;
+    try{ const r=await RPC('ko_sg_inbox',auth()); if(r&&r.code) V.code=r.code; V.list=(r&&r.baskets)||[]; V.staff=(r&&r.staff)||[];
+      const fresh=V.list.filter(b=>b.status==='sent'&&!V.seen[b.id]);
+      fresh.forEach(b=>{ V.seen[b.id]=1; vSet(b.id,'seen'); b.status='seen'; });
+      if(fresh.length) ping(fresh[0],fresh.length);
+      const ask=V.staff.find(s=>s.status==='wait'&&!V.asked[s.id]); if(ask) joinAsk(ask);
+      paintBar(); paintChips(); if($('sgIn')) sgInbox(true);
+    }catch(e){ window.sgLastErr=String(e&&e.stack||e); } finally{ V.busy=false; } }
+  window.sgRefresh=inbox;
+  function loop(){ clearTimeout(V.timer); const ov=$('sdOv'); const on=ov&&ov.classList.contains('on');
+    if(on&&!document.hidden) inbox(); V.timer=setTimeout(loop,on?5000:3000); }
+  setTimeout(loop,2500); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loop(); });
+  try{ const _os=openSellerDash; openSellerDash=function(){ const r=_os.apply(this,arguments); setTimeout(loop,900); setTimeout(loop,2200); return r; }; window.openSellerDash=openSellerDash; }catch(e){}
+  const live=()=>V.list.filter(b=>b.status==='sent'||b.status==='seen');
+  function paintBar(){ const host=$('sdT1'); if(!host) return; let bar=$('sgVBar');
+    if(!bar||!host.contains(bar)){ if(bar) bar.remove(); bar=document.createElement('div'); bar.id='sgVBar'; bar.className='sg-vbar'; bar.onclick=()=>sgInbox(); const sec=[...host.querySelectorAll('.sd-sec')].find(e=>/POS/.test(e.textContent)); if(sec) sec.parentNode.insertBefore(bar,sec); else host.insertBefore(bar,host.firstChild); }
+    const n=live().length; bar.innerHTML=`<span class="ic">🛒</span><div class="t"><b>Scan & Go · counter basket</b><small>${n?`${n} grahak ki basket intezaar me`:'Grahak khud scan karke basket bhejein · QR yahan'}</small></div><span class="n ${n?'':'z'}">${n||'QR'}</span>`; }
+  function paintChips(){ const row=$('hcRow'); if(!row) return; row.querySelectorAll('.sg-cx').forEach(e=>e.remove());
+    live().forEach(b=>{ const s=document.createElement('span'); s.className='inv-cc sg-cc sg-cx'; s.innerHTML=`<b>🛒 #${b.token} ${E((b.name||'Grahak').split(' ')[0])}</b><i>${INR(b.total)}</i>`; s.onclick=e=>{ e.stopPropagation(); sgTake(b.id); }; row.appendChild(s); }); }
+  try{ const _h=hcRender; hcRender=function(){ const r=_h.apply(this,arguments); try{ paintChips(); }catch(e){} return r; }; window.hcRender=hcRender; }catch(e){}
+  function ping(b,n){ beep(1); try{ navigator.vibrate&&navigator.vibrate([80,60,80]); }catch(e){}
+    const bar=$('sgVBar'); if(bar){ bar.classList.remove('ping'); void bar.offsetWidth; bar.classList.add('ping'); }
+    let p=document.querySelector('.sg-pop'); if(p) p.remove(); p=document.createElement('div'); p.className='sg-pop';
+    p.innerHTML=`<span style="font-size:24px">🛒</span><div class="t"><b>#${b.token} ${E(b.name||'Grahak')}${b.staff?' · 👤 '+E(b.staff):''}</b><small>${n>1?n+' nayi basket · ':''}${(b.items||[]).reduce((s,x)=>s+(+x.q||0),0)} item · ${INR(b.total)}</small></div><button>Dekhein</button>`;
+    p.querySelector('button').onclick=()=>{ p.remove(); sgInbox(); }; document.body.appendChild(p); requestAnimationFrame(()=>p.classList.add('on')); setTimeout(()=>{ p.classList.remove('on'); setTimeout(()=>p.remove(),400); },7000); }
+  function joinAsk(s){ V.asked[s.id]=1; if(document.querySelector('.sg-jn')) return; const d=document.createElement('div'); d.className='sg-jn';
+    d.innerHTML=`<div><div class="av">${E((s.name||'S')[0].toUpperCase())}</div><b>${E(s.name)} judna chahte hain</b><p>📱 ${E(s.mob)}<br>Staff ke roop me grahak ke liye basket bana kar aapke counter par bhej payenge. Paisa aur bill aapke paas hi rahega.</p><div class="ac"><button data-a="0">Mana karein</button><button class="p" data-a="1">✓ Allow</button></div></div>`;
+    d.querySelectorAll('button').forEach(b=>b.onclick=async()=>{ const ok=b.dataset.a==='1'; d.remove(); try{ await RPC('ko_sg_join_set',Object.assign(auth(),{p_id:s.id,p_ok:ok})); T(ok?'✅ '+s.name+' ab staff hain':'Mana kar diya'); }catch(e){ T('⚠️ '+ERR(e)); } inbox(); });
+    document.body.appendChild(d); }
+  function resolve(x){ const m=posCodeMap(); const h=x.c&&m[x.c]; if(h) return h.sz?h.p[1]+' · '+h.sz:h.p[1];
+    const p=posP().find(q=>q[1]===x.n); if(!p) return null; return x.sz&&posSizes(p).some(o=>o.l===x.sz)?p[1]+' · '+x.sz:(posSizes(p).length?null:p[1]); }
+  window.sgTake=async function(id){ const b=V.list.find(x=>x.id===id); if(!b) return;
+    if(BILLS.some(x=>x.sg===id)){ const i=BILLS.findIndex(x=>x.sg===id); posSwitchBill(i); posCart(); return; }
+    await vSet(id,'taken'); let mob=b.mob; try{ const r=await RPC('ko_sg_inbox',auth()); const f=((r&&r.baskets)||[]).find(x=>x.id===id); if(f) mob=f.mob; }catch(e){}
+    if(Object.keys(sdCart).length){ bSave(); BILLS.push({c:++BCNT,items:{}}); bLoad(BILLS.length-1); }
+    let miss=[]; (b.items||[]).forEach(x=>{ const k=resolve(x); if(k) sdCart[k]=(sdCart[k]||0)+(+x.q||1); else miss.push(x.n+(x.sz?' · '+x.sz:'')+' ×'+x.q); });
+    const B=BILLS[BCUR]; B.name=(b.name||'Grahak')+' #'+b.token; B.mobile=/^\d{10}$/.test(mob||'')?mob:''; B.sg=id; if(b.staff) B.sgStaff=b.staff;
+    b.status='taken'; const s=$('sgIn'); if(s){ try{ sdShClose(); }catch(e){} }
+    sdPosGrid(); sdCartUi(); try{ hcRender(); }catch(e){} save(true);
+    if(Object.keys(sdCart).length) posCart();
+    T(miss.length?`⚠️ ${miss.length} item pehchane nahi gaye: ${miss.slice(0,2).join(', ')} — haath se jodein`:'✓ '+B.name+' ki basket bill me aa gayi'); paintBar(); };
+  window.sgDrop=async function(id){ await vSet(id,'cancel'); V.list=V.list.filter(x=>x.id!==id); sgInbox(true); paintBar(); paintChips(); T('Basket hata di'); };
+  window.sgStaffOff=async function(id){ try{ await RPC('ko_sg_join_set',Object.assign(auth(),{p_id:id,p_ok:false})); }catch(e){} inbox(); };
+  function qrUrl(){ return BASE+'?sg='+V.code; }
+  window.sgInbox=async function(re){ if(!V.code){ try{ await myCode(); }catch(e){ V.code='d'+MY_SHOP; } }
+    const thumb=x=>`<span>${x.im?`<img src="${E(x.im)}" alt="" onerror="this.remove()">`:'×'+x.q}</span>`;
+    const L=V.list.filter(b=>b.status!=='done'&&b.status!=='cancel');
+    const body=`<div class="sg-in" id="sgIn">
+      <div class="qr"><div class="q">${QRG.svg(qrUrl(),{quiet:1})}</div><div><b>Dukaan ka Scan & Go QR</b><small>Counter / deewar par lagayein. Grahak camera se scan kare → Chrome me aapki dukaan khulegi → barcode scan karke basket bhejega.</small><div class="bb"><button onclick="sgQrSave('save')">⬇ Download</button><button onclick="sgQrSave('share')">📤 Share</button></div></div></div>
+      <h4>🛒 Counter par basket (${L.length})</h4>
+      ${L.length?L.map(b=>`<div class="c"><div class="h"><span class="tk">#${b.token}</span><div class="t"><b>${E(b.name||'Grahak')}${b.staff?`<span class="pill">👤 ${E(b.staff)}</span>`:''}</b><small>📱 ${E(b.mob||'—')} · ${new Date(b.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}${b.status==='taken'?' · 📦 Bill me':''}</small></div><em>${INR(b.total)}</em></div>
+        <div class="th">${(b.items||[]).slice(0,8).map(thumb).join('')}</div><div class="ac"><button onclick="sgDrop(${b.id})">Hatayein</button><button class="p" onclick="sgTake(${b.id})">${b.status==='taken'?'Bill kholein':'✓ Basket lein → Bill'}</button></div></div>`).join('')
+        :`<div class="sg-emp"><i>🛒</i>Abhi koi basket nahi.<br>QR lagayein — grahak ki basket yahan turant aayegi.</div>`}
+      <h4>👤 Staff (Scan & Go se jude)</h4>
+      ${V.staff.length?V.staff.map(s=>`<div class="c"><div class="h"><span class="tk" style="background:#eef2ff;color:#4338ca">${E((s.name||'S')[0])}</span><div class="t"><b>${E(s.name)}</b><small>📱 ${E(s.mob)} · ${s.status==='ok'?'✅ Jude hue':'⏳ Anumati chahiye'}</small></div></div><div class="ac" style="margin-top:8px">${s.status==='ok'?`<button onclick="sgStaffOff(${s.id})">Hatayein</button>`:`<button onclick="sgStaffOff(${s.id})">Mana</button><button class="p" onclick="sgJoinOk(${s.id})">✓ Allow</button>`}</div></div>`).join(''):`<div class="sg-emp" style="padding:12px">Staff bhi isi QR se "Main staff hoon" dabakar judte hain — aapke phone par popup aayega.</div>`}
+    </div>`;
+    if(re&&$('sgIn')){ $('sgIn').outerHTML=body; return; }
+    sdShell('🛒 Scan & Go',body); upCat(); inbox(); };
+  window.sgJoinOk=async id=>{ try{ await RPC('ko_sg_join_set',Object.assign(auth(),{p_id:id,p_ok:true})); T('✅ Staff jud gaya'); }catch(e){ T('⚠️ '+ERR(e)); } inbox(); };
+  window.sgQrSave=function(act){ const svg=QRG.svg(qrUrl(),{quiet:2}); const img=new Image(); const nm=(window.SHN||'Dukaan');
+    img.onload=()=>{ const c=document.createElement('canvas'); c.width=720; c.height=900; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,720,900);
+      x.fillStyle='#1d1a14'; x.font='800 40px Poppins,sans-serif'; x.textAlign='center'; x.fillText('🛒 Scan & Go',360,80); x.font='700 28px Poppins,sans-serif'; x.fillText(nm,360,124);
+      x.drawImage(img,110,160,500,500); x.font='700 26px Poppins,sans-serif'; x.fillStyle='#6d5f43'; x.fillText('Camera se scan karein',360,720); x.fillText('Barcode scan karke basket counter par bhejein',360,760); x.font='600 22px Poppins,sans-serif'; x.fillText('Line me khade hone ki zaroorat nahi',360,800); x.fillStyle='#b9ad95'; x.fillText('Powered by Filipra Private Limited',360,866);
+      c.toBlob(bl=>{ try{ karoSaveBlob(bl,'scan-go-qr.png','Hamari dukaan me Scan & Go: '+qrUrl(),act); }catch(e){ T('⚠️ Save nahi hua'); } },'image/png'); };
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); };
+  // asli dukaan: grahak ko saaman ki list dikhe, isliye catalog server par (bina khareed daam)
+  async function upCat(){ const s=sess(); if(!s) return; const k='ko_sg_catv'; const items=posP().slice(0,500).map(p=>{ const S=posSizes(p).map(o=>o.l); const o={n:p[1],p:posPrice(p),im:(typeof p[3]==='string'&&/^https?:/.test(p[3])&&p[3].length<400)?p[3]:'',e:p[0]||'🛍️'}; if(S.length){ o.s=S; o.cs=S.map(l=>posVcode(p,l)); } else o.c=posVcode(p,''); try{ if(posOut(p)) o.off=1; }catch(e){} return o; }).filter(o=>!o.off);
+    const j=JSON.stringify(items); const h=j.length+':'+j.slice(0,60)+j.slice(-60); if(localStorage.getItem(k)===h) return;
+    try{ await RPC('ko_sg_catalog_set',{p_phone:s.phone,p_pin:s.pin,p_code:null,p_items:items}); localStorage.setItem(k,h); }catch(e){} }
+
+  /* customer app ke andar scanner se bhi khule: QR me ?sg= mile to */
+  try{ const _o=window.open; window.open=function(u){ const m=String(u||'').match(/[?&#]sg=([A-Za-z0-9]{2,12})/); if(m&&String(u).indexOf(location.host)>=0){ sgOpen(m[1]); return null; } return _o.apply(this,arguments); }; }catch(e){}
+
+  /* start */
+  setTimeout(()=>{ const c=fromUrl(); if(c){ try{ spSkip(); }catch(e){} const d=$('koDl'); if(d) d.remove(); sgOpen(c); } else restore(); },900);
 })();
 </script>
