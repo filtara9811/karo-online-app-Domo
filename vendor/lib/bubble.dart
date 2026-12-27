@@ -17,9 +17,9 @@ import 'ring.dart';
 const kAppId = 'com.filipra.karoonline.business';
 const kActivity = 'com.filipra.karoonline.karo_business.MainActivity';
 
-const _wSmall = 64, _hSmall = 76; // aaram — chhoti
-const _wBig = 74, _hBig = 86; // naya aaya
-const _wPeek = 236, _hPeek = 100; // halka tap — sandesh + progress
+const _wSmall = 58, _hSmall = 62; // aaram — chhoti
+const _wBig = 64, _hBig = 68; // naya aaya
+const _wPeek = 226, _hPeek = 92; // halka tap — sandesh + progress
 const _wOpen = 336, _hOpen = 480; // popup = Requests (patti ke bagal me)
 
 class Bubble {
@@ -458,38 +458,37 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
     final now = DateTime.now();
     final pc = online ? _planC : (const Color(0xFFCBBFA8), const Color(0xFF3D3426));
     return Container(
-      width: 46 * s,
-      height: 60 * s,
+      width: 42 * s,
+      height: 46 * s,
       decoration: BoxDecoration(color: online ? const Color(0xFF1F3A2A) : const Color(0xFF4A453C), borderRadius: BorderRadius.circular(10 * s), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 5, offset: Offset(0, 2))]),
       child: Column(children: [
         Expanded(
           child: Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('Today', style: _ts(7.5 * s, FontWeight.w700, const Color(0xFFCFE3D5))),
-              Text('${now.day}', style: _ts(16 * s, FontWeight.w800, Colors.white).copyWith(height: 1.05)),
-              Text(sale, style: _ts(8.5 * s, FontWeight.w800, const Color(0xFF4ADE80))),
-              Text('$orders order', style: _ts(7 * s, FontWeight.w600, const Color(0xFFCFE3D5))),
+              Text('${now.day}', style: _ts(11.5 * s, FontWeight.w800, Colors.white).copyWith(height: 1.0)),
+              Text(sale, style: _ts(8 * s, FontWeight.w800, const Color(0xFF4ADE80)).copyWith(height: 1.1)),
+              Text('$orders order', style: _ts(6.5 * s, FontWeight.w600, const Color(0xFFCFE3D5)).copyWith(height: 1.1)),
             ]),
           ),
         ),
         Container(
-          height: 9 * s,
+          height: 7 * s,
           width: double.infinity,
           decoration: BoxDecoration(color: pc.$1, borderRadius: BorderRadius.vertical(bottom: Radius.circular(10 * s))),
           alignment: Alignment.center,
-          child: Text(online ? planL : 'OFFLINE', maxLines: 1, overflow: TextOverflow.clip, style: _ts(6.3 * s, FontWeight.w900, pc.$2).copyWith(letterSpacing: .5, height: 1)),
+          child: Text(online ? planL : 'OFFLINE', maxLines: 1, overflow: TextOverflow.clip, style: _ts(5.5 * s, FontWeight.w900, pc.$2).copyWith(letterSpacing: .4, height: 1)),
         ),
       ]),
     );
   }
 
   Widget _badge(int c) => Container(
-        constraints: const BoxConstraints(minWidth: 19),
-        height: 19,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white, width: 1.6)),
+        constraints: const BoxConstraints(minWidth: 15),
+        height: 15,
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.white, width: 1.3)),
         alignment: Alignment.center,
-        child: Text('$c', style: _ts(10, FontWeight.w800, Colors.white)),
+        child: Text('$c', style: _ts(8, FontWeight.w800, Colors.white).copyWith(height: 1)),
       );
 
   void _tap() {
@@ -506,14 +505,14 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
   }
 
   Widget _tab() {
-    final s = n > 0 ? 1.12 : 1.0;
+    final s = n > 0 ? 1.08 : 1.0;
     return GestureDetector(
       onTap: _tap,
       child: AnimatedBuilder(
         animation: glow,
         builder: (_, child) => AnimatedContainer(
           duration: const Duration(milliseconds: 250),
-          padding: EdgeInsets.fromLTRB(6 * s, 5 * s, 6, 5 * s),
+          padding: EdgeInsets.fromLTRB(5 * s, 4 * s, 5, 4 * s),
           decoration: BoxDecoration(
             color: Color.fromRGBO(60, 60, 60, mode == _M.peek ? .8 : (n > 0 ? .48 : .34)),
             borderRadius: BorderRadius.horizontal(left: Radius.circular(13 * s)),
@@ -527,7 +526,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Stack(clipBehavior: Clip.none, children: [
             _tile(s),
-            if (n > 0) Positioned(top: -8, left: -8, child: _badge(n)),
+            if (n > 0) Positioned(top: -6, left: -6, child: _badge(n)),
           ]),
           if (mode == _M.peek) _peekMsg(),
         ]),
