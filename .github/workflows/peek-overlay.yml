@@ -17,5 +17,5 @@ jobs:
       - name: Plugin source dikhao
         run: |
           D=$(find ~/.pub-cache -maxdepth 4 -type d -name 'flutter_overlay_window-*' | head -1); echo "DIR=$D"
-          echo "===== DART ====="; cat $D/lib/src/overlay_config.dart; cat $D/lib/src/flutter_overlay_window.dart
+          echo "===== DART ====="; find $D/lib -name "*.dart" -exec sh -c 'echo "---- $1"; cat "$1"' _ {} \;
           echo "===== JAVA ====="; find $D/android -name '*.java' -exec sh -c 'echo "---- $1"; cat "$1"' _ {} \;
