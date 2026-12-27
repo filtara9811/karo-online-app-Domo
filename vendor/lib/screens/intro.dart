@@ -51,15 +51,6 @@ class _IntroScreenState extends State<IntroScreen> {
           ]),
         ),
         Positioned(
-          top: pad.top + 10,
-          right: 14,
-          child: TextButton(
-            style: TextButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .85), foregroundColor: ink, shape: const StadiumBorder()),
-            onPressed: widget.onDone,
-            child: const Text('Skip', style: TextStyle(fontWeight: FontWeight.w800)),
-          ),
-        ),
-        Positioned(
           left: 0,
           right: 0,
           bottom: 0,
@@ -95,8 +86,13 @@ class _IntroScreenState extends State<IntroScreen> {
                   child: Text(i == pages.length - 1 ? 'Shuru karein ➜' : 'Aage ➜', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                 ),
               ),
-              const SizedBox(height: 10),
-              const Text('Powered by Filipra Private Limited', style: TextStyle(fontSize: 11.5, color: Color(0xFFA8987A), fontWeight: FontWeight.w600)),
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                const Text('Powered by Filipra Private Limited', style: TextStyle(fontSize: 11.5, color: Color(0xFFA8987A), fontWeight: FontWeight.w600)),
+                if (i < pages.length - 1)
+                  TextButton(onPressed: widget.onDone, child: const Text('Skip', style: TextStyle(fontWeight: FontWeight.w800, color: ink))),
+              ]),
+              const SizedBox(height: 0),
+              const Text('', style: TextStyle(fontSize: 11.5, color: Color(0xFFA8987A), fontWeight: FontWeight.w600)),
             ]),
           ),
         ),
