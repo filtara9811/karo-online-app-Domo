@@ -129,6 +129,16 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
     try {
       final p = await SharedPreferences.getInstance();
       await p.reload();
+      final q = p.getStringList('ovQ') ?? [];
+      if (q.isNotEmpty) {
+        await p.remove('ovQ');
+        final js = "window.koBizQ&&koBizQ(${jsonEncode(q)})";
+        if (_loading) {
+          Future.delayed(const Duration(seconds: 6), () => run(js));
+        } else {
+          run(js);
+        }
+      }
       final t = p.getString('ovOpen');
       if (t == null || t.isEmpty) return;
       await p.remove('ovOpen');
@@ -194,6 +204,9 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
         final on = j['on'] == true;
         await p.setBool('bubble', on);
         if (on && !await Bubble.ok()) await Bubble.ask();
+      } else if (j['t'] == 'reqs') {
+        await p.setString('ovReq', raw);
+        await p.setBool('ovMute', j['snd'] == false);
       } else if (j['t'] == 'today') {
         await p.setString('ovToday', jsonEncode({'d': j['d'], 's': j['s'], 'n': j['n']}));
       } else if (j['t'] == 'setup') {

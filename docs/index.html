@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=335;
+window.KO_V=336;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -34984,5 +34984,53 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
     if(k==='ba'){ _open('b',''); const n=+id; try{ window.sgRefresh&&sgRefresh(); }catch(e){} await wait(()=>true,1500); try{ await sgTake(n); }catch(e){ T('Basket Scan & Go me dekhein'); } return; }
     if(k==='la'){ _open('l',''); await wait(()=>window.lbTake?true:null,6000); try{ await lbTake(+id,document.createElement('button')); }catch(e){} return; }
     return _open(k,id); };
+})();
+</script>
+<script id="v336">
+(function(){
+  /* Karo Business 1.7: floating popup = Requests (Leads | Orders) — web ki asli list patti tak, stock chetavni, plan rang; patti se Reject/Duty/Awaaz yahan lagu */
+  if(typeof window.KoBiz==='undefined') return;
+  const post=o=>{ try{ KoBiz.postMessage(JSON.stringify(o)); }catch(e){} };
+  const clean=s=>String(s||'').replace(/\p{Extended_Pictographic}/gu,'').replace(/\s+/g,' ').trim();
+  function plan(){ try{ const b=JSON.parse(localStorage.getItem('ko_bill')||'null')||{}; const c=JSON.parse(localStorage.getItem('ko_cfg')||'null')||{}; const now=Date.now();
+      if(Math.max(+b.pos||0,+b.khata||0)>now) return ['pro','★ PRO'];
+      const td=+c.trial_days||7, tl=b.t0?Math.ceil((+b.t0+td*864e5-now)/864e5):0; if(tl>0) return ['trial','TRIAL · '+tl+' DIN'];
+      return ['free','FREE']; }catch(e){ return ['free','FREE']; } }
+  function low(){ try{ return (posLow()||[]).slice(0,12).map(p=>({n:clean(p.n||p.name),s:posStk(p)})).filter(x=>x.n); }catch(e){ return []; } }
+  let last='';
+  function snap(){ try{
+      const L=[], O=[], P=[], lw=low(), lm={}; lw.forEach(x=>lm[x.n.toLowerCase()]=x.s);
+      (typeof SD_L!=='undefined'?SD_L:[]).forEach(l=>{ if(l&&l.st==='live') L.push({id:l.id,nm:l.nm,sv:(l.sv?((l.sv[1]||'')+' '+(l.sv[0]||'')).trim():''),ad:l.addr,km:l.km,tt:clean(l.req),coin:l.coin,sl:l.slots,ex:Date.now()+Math.max(0,+l.t||0)*1000}); });
+      (typeof SD_ORD!=='undefined'?SD_ORD:[]).forEach(o=>{ if(!o) return; const it=String(o.it||'').split(', ').filter(Boolean).map(x=>{ const m=x.split(' ×'); return [clean(m[0]),+(m[1]||1)]; });
+        if(o.st==='new'){ const w=it.map(m=>{ const nm=m[0].toLowerCase(), hit=lw.find(x=>{ const a=x.n.toLowerCase(); return nm===a||nm.startsWith(a)||a.startsWith(nm.split(' · ')[0]); }); return hit?m[0].split(' · ')[0]+': sirf '+hit.s+' bache':null; }).filter(Boolean)[0]||'';
+          O.push({id:o.id,ko:o.ko||0,c:o.c,it:it.slice(0,4),n:it.length,amt:o.amt,ad:o.ad||'',tm:o.tm||'',w}); }
+        else if(o.st!=='rej'){ let N=0,cur=0,lab=''; try{ const S=omFlat(o); N=S.length; cur=o.cur||0; lab=(S[cur]||[])[1]||''; }catch(e){}
+          if(N&&cur>=N) return; P.push({id:o.id,ko:o.ko||0,t:o.c,a:'₹'+o.amt,st:N?Math.min(3,Math.max(1,1+Math.floor(cur*3/N))):1,l:clean(lab)||'Accept'}); } });
+      const pl=plan(); const snd=(typeof sdSnd!=='undefined')?!!sdSnd:true; const duty=!!(document.getElementById('sdDuty')||{classList:{contains:()=>true}}).classList.contains('on');
+      const o={t:'reqs',l:L.slice(0,15),o:O.slice(0,15),p:P.slice(0,8),low:lw,plan:pl[0],pl:pl[1],snd,duty};
+      const j=JSON.stringify(Object.assign({},o,{l:L.map(x=>x.id)})); if(j!==last){ last=j; post(o); } }catch(e){} }
+  setTimeout(snap,2500); setInterval(snap,4000); document.addEventListener('visibilitychange',()=>{ if(document.hidden){ last=''; snap(); } });
+  const idx=(arr,id)=>(arr||[]).findIndex(x=>x&&String(x.id)===String(id));
+  const T=m=>{ try{ toast(m); }catch(e){} };
+  /* patti par jo kiya (Reject + kaaran, Duty, Awaaz) → yahan lagu */
+  window.koBizQ=function(q){ (q||[]).forEach(s=>{ try{ const a=String(s).split('|');
+      if(a[0]==='r'&&a[1]==='L'){ const i=idx(SD_L,a[2]); if(i>=0&&SD_L[i].st==='live'){ try{ sdSkip(i); }catch(e){ SD_L[i].st='skip'; } } }
+      else if(a[0]==='r'&&a[1]==='O'){ const i=idx(SD_ORD,a[2]); if(i>=0&&SD_ORD[i].st==='new'){ SD_ORD[i].why=a[3]||''; try{ sdOrdSet(i,'rej'); }catch(e){} } }
+      else if(a[0]==='duty'){ const b=document.getElementById('sdDuty'); if(b&&b.classList.contains('on')!==(a[1]==='1')) try{ sdDuty(); }catch(e){} }
+      else if(a[0]==='snd'){ if(typeof sdSnd!=='undefined') sdSnd=(a[1]==='1'); } }catch(e){} });
+    try{ sdRender&&sdRender(); }catch(e){} try{ sdBadges&&sdBadges(); }catch(e){} last=''; setTimeout(snap,500); };
+  const _open=window.koBizOpen;
+  window.koBizOpen=async function(k,id){
+    if(k==='ia'){ const a=String(id).split('|'), kind=a[0]==='L'?'leads':'orders';
+      try{ const ov=document.getElementById('sdOv'); if(!ov||!ov.classList.contains('on')) openSellerDash(kind==='leads'?0:1); }catch(e){}
+      await new Promise(r=>setTimeout(r,900));
+      const arr=kind==='leads'?SD_L:SD_ORD, i=idx(arr,a.slice(1).join('|'));
+      if(i<0){ T(kind==='leads'?'Ye lead ab nahi rahi':'Order Orders me dekhein'); return; }
+      try{ sdInAct(kind,i,1); }catch(e){} if(kind==='orders') setTimeout(()=>{ try{ omOpen(); }catch(e){} },700);
+      last=''; setTimeout(snap,800); return; }
+    if(k==='st'){ try{ const ov=document.getElementById('sdOv'); if(!ov||!ov.classList.contains('on')) openSellerDash(1); }catch(e){} setTimeout(()=>{ try{ posInv('low'); }catch(e){ T('⚠ Low stock: POS → Stock me dekhein'); } },900); return; }
+    return _open(k,id); };
+  /* web me awaaz badli → patti ko bhi */
+  try{ const _s=window.sdInSnd; if(_s) window.sdInSnd=function(){ const r=_s.apply(this,arguments); last=''; snap(); return r; }; }catch(e){}
 })();
 </script>

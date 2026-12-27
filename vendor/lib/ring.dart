@@ -49,8 +49,28 @@ AndroidNotificationDetails ringAndroid([String k = '']) => AndroidNotificationDe
       ],
     );
 
+/// Floating patti ke ⋮ menu se "Awaaz band" → bina awaaz (sirf vibrate ya bilkul chup)
+const kQuiet = 'karo_quiet_v1', kSilent = 'karo_silent_v1';
+AndroidNotificationDetails quietAndroid(bool vib) => AndroidNotificationDetails(
+      vib ? kQuiet : kSilent,
+      vib ? 'Nayi request (sirf vibrate)' : 'Nayi request (chup)',
+      importance: Importance.high,
+      priority: Priority.high,
+      playSound: false,
+      enableVibration: vib,
+      autoCancel: true,
+      timeoutAfter: 60000,
+      color: const Color(0xFFEE6A0D),
+    );
+NotificationDetails ringFor(SharedPreferences p, String k) {
+  if (p.getBool('ovMute') ?? false) return NotificationDetails(android: quietAndroid(p.getBool('ovVib') ?? true));
+  return NotificationDetails(android: ringAndroid(k));
+}
+
 Future<void> createChannels(FlutterLocalNotificationsPlugin fln) async {
   final a = fln.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+  await a?.createNotificationChannel(const AndroidNotificationChannel(kQuiet, 'Nayi request (sirf vibrate)', importance: Importance.high, playSound: false, enableVibration: true));
+  await a?.createNotificationChannel(const AndroidNotificationChannel(kSilent, 'Nayi request (chup)', importance: Importance.high, playSound: false, enableVibration: false));
   await a?.createNotificationChannel(const AndroidNotificationChannel(
     kRingChannel,
     'Nayi request (ghanti)',
@@ -110,7 +130,7 @@ Future<void> bgMain(ServiceInstance service) async {
     Set<String> seen(String k) => (p.getStringList(k) ?? []).toSet();
     Future<void> keep(String k, Set<String> v) => p.setStringList(k, v.toList().reversed.take(300).toList());
     int open = 0;
-    Future<void> ring(int id, String title, String body, String payload) => fln.show(id, title, body, NotificationDetails(android: ringAndroid(payload.split(':').first)), payload: payload);
+    Future<void> ring(int id, String title, String body, String payload) => fln.show(id, title, body, ringFor(p, payload.split(':').first), payload: payload);
     final ov = <Map<String, dynamic>>[]; // floating patti ke liye: jo abhi tak dekhe/accept nahi hue
     final prog = <Map<String, dynamic>>[]; // chal rahe order (progress)
     try {
@@ -220,7 +240,7 @@ Future<void> bgMain(ServiceInstance service) async {
               (x['id'] as num).toInt(),
               '🔔 Nayi request: ${x['service']}',
               '${x['name']} · ${x['area'] ?? ''} · ${x['coins']} coin',
-              NotificationDetails(android: ringAndroid()),
+              ringFor(p, ''),
               payload: '${x['id']}',
             );
           }
