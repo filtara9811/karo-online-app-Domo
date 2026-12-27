@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=333;
+window.KO_V=334;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -29996,7 +29996,7 @@ body.kv-shop #sdOv .sd-mh,body.kv-shop #sdOv .sd-lbz,body.kv-shop #sdOv #sdMapCa
   document.addEventListener('click',e=>{ const a=$('adOv'); if(!a||!a.classList.contains('on')) return; const b=e.target.closest&&e.target.closest('.ad-tg,.ad-seg button'); if(b) koChime('tick'); },true);
 
   /* ================= 3) Admin: Dukaandar app me kya dikhe ================= */
-  const vmode=()=>{ if(window.KO_DK) return 'shop'; const c=CFG(); if(c.vmode) return c.vmode; const m=c.mode||'both'; return m==='shops'?'shop':m==='quick'?'leads':'both'; };
+  const vmode=()=>{ if(window.KO_DK){ try{ const m=localStorage.getItem('ko_vmode_me'); if(m==='leads'||m==='shop'||m==='both') return m; }catch(e){} return 'both'; } const c=CFG(); if(c.vmode) return c.vmode; const m=c.mode||'both'; return m==='shops'?'shop':m==='quick'?'leads':'both'; };
   window.koVMode=vmode;
   try{ const _s=window.adS_set; if(_s) window.adS_set=adS_set=function(){ let h=_s.apply(this,arguments); const v=vmode();
       const row=`<div style="display:block;margin-top:14px"><span>Dukaandar app me kya dikhe<small>Upar ki patti — "My Shop" hamesha rahega · doosri taraf Leads ya Digital Dukaan</small></span><div class="ad-seg">${[['leads','⚡ Sirf Leads'],['shop','🏬 Sirf Digital Dukaan'],['both','✨ Dono']].map(([k,l])=>`<button class="${v===k?'on':''}" onclick="koCfgSet('vmode','${k}',this);koVPrev('${k}')">${l}</button>`).join('')}</div><div class="ko-live" id="koVTag"><i></i>${vt(v)}</div></div>`;
@@ -30090,9 +30090,9 @@ body.ko-dk-app #sdOv .sd-back,body.ko-dk-app #kddBar .mk{display:none!important}
   const qs=new URLSearchParams(location.search);
   let DK=false; try{ if(qs.get('app')==='dukaan') localStorage.setItem('ko_app','dukaan'); DK=localStorage.getItem('ko_app')==='dukaan'&&qs.get('app')!=='market'; if(qs.get('app')==='market') localStorage.removeItem('ko_app'); }catch(e){}
   window.KO_DK=DK;
-  if(DK){ document.body.classList.add('ko-dk-app'); try{ const _v=window.koVMode; window.koVMode=()=>'shop'; }catch(e){} try{ document.title='Karo Dukaan'; }catch(e){}
+  if(DK){ document.body.classList.add('ko-dk-app');  try{ document.title='Karo Dukaan'; }catch(e){}
     const boot=()=>{ try{ spSkip(); }catch(e){} const d=$('koDl'); if(d) d.remove();
-      try{ const own=window.koIsOwner?koIsOwner():true; if(!own){ vendorEnter(); return; } openSellerDash(1); setTimeout(()=>{ try{ kddOpen(); }catch(e){} },500); }catch(e){} };
+      try{ const own=window.koIsOwner?koIsOwner():true; if(!own){ vendorEnter(); return; } openSellerDash(1); if((window.koVMode&&koVMode())==='shop') setTimeout(()=>{ try{ kddOpen(); }catch(e){} },500); }catch(e){} };
     addEventListener('load',()=>setTimeout(boot,1800));
     /* dukaan app me marketplace par na jaaye */
     try{ const _c=window.closeSellerDash; window.closeSellerDash=closeSellerDash=function(){ if(window.KO_DK){ T('🏪 Karo Dukaan — aapki dukaan ka app'); return; } return _c.apply(this,arguments); }; }catch(e){}
@@ -30168,6 +30168,7 @@ body.ko-dk-app #sdOv .sd-back,body.ko-dk-app #kddBar .mk{display:none!important}
     [row(base,on?'🔔':'🔕','Awaaz: '+(on?'chalu':'band'),'Naya order, lead, return aur dukaan OPEN par halki awaaz','koSndSet('+(on?0:1)+')'),
      row(base,'📦','Ek saath kai product','Photo chunein — naam, daam, stock ek hi jagah','sdShClose();kbOpen()'),
      row(base,'🏪','Digital Dukaan','Dukaan ka poora preview aur edit','sdShClose();kddOpen()'),
+     row(base,'🧭','Upar ki patti: '+({leads:'⚡ Leads',shop:'🏬 Digital Dukaan',both:'⚡ Leads + 🏬 Dukaan'}[(window.koVMode&&koVMode())||'both']),'Service ka kaam (lead), dukaan, ya dono','sdShClose();koVPick()'),
      row(base,'📜','Dukaan ke niyam','Return, privacy, shartein','sdShClose();krPolOpen()'),
      row(base,'↩️','Return & Exchange','Grahak ki return requests','sdShClose();krV()')].reverse().forEach(r=>host.insertBefore(r,base)); }
   try{ const _m=window.sdShopMenu; window.sdShopMenu=sdShopMenu=function(){ const r=_m.apply(this,arguments); try{ menuRows(); }catch(e){} return r; }; }catch(e){}
@@ -34937,5 +34938,27 @@ body.ko-stf .q5-p label:first-child,body.ko-stf .q5-st div:nth-child(4),body.ko-
   window.koBizSetup=()=>post({t:'setup'});
   setInterval(()=>{ const w=document.querySelector('#sdT1 .ko-clw'); if(!w||w.querySelector('.ko-bz')) return;
     const c=document.createElement('span'); c.className='ko-cl ko-bz'; c.style.cssText='margin-left:6px;background:#1d1a14;color:#f7d98c'; c.textContent='🔔 Ghanti · Floating button'; c.onclick=()=>post({t:'setup'}); w.appendChild(c); },2000);
+})();
+</script>
+<style id="v334-css">
+/* Karo Business / Karo Dukaan: map wala ⌄ teer hatao, upar ka khaali hissa band */
+body.ko-dk #sdArrow{display:none!important}
+body.ko-dk #sdSeg2{margin-bottom:12px!important}
+.kv-pk{padding:4px 2px 24px}.kv-pk p{font:600 13px/1.5 Poppins;color:#6d5f43;margin:0 4px 12px}
+.kv-pk button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1.5px solid #eadfca;border-radius:16px;padding:12px;margin-bottom:10px;font-family:Poppins}
+.kv-pk button.on{border-color:#16a34a;background:#f0fdf4}
+.kv-pk button i{font-style:normal;font-size:26px;width:44px;height:44px;border-radius:12px;background:#f6f1e6;display:flex;align-items:center;justify-content:center;flex:none}
+.kv-pk button b{display:block;font:800 14.5px Poppins;color:#1d1a14}.kv-pk button small{display:block;font:600 12px Poppins;color:#8a7a5a;margin-top:2px}
+</style>
+<script id="v334">
+(function(){
+  if(window.KO_DK||typeof window.KoBiz!=='undefined') document.body.classList.add('ko-dk');
+  /* Dukaandaar khud chune: upar ki patti me Leads, Digital Dukaan ya dono */
+  window.koVPick=function(){ const cur=(window.koVMode&&koVMode())||'both';
+    const O=[['both','✨','Dono (sabse achha)','⚡ Leads tab + My Shop · Digital Dukaan ✏️ se ya Shop Menu se'],['leads','⚡','Sirf Leads','Plumber, darzi, electrician jaise service ke kaam'],['shop','🏬','Sirf Digital Dukaan','Sirf dukaan ka saaman bechna — lead nahi']];
+    const h=`<div class="kv-pk"><p>Ek plumber lead bhi le sakta hai aur apni dukaan bhi chala sakta hai — "Dono" chuniye.</p>${O.map(([k,e,t,d])=>`<button class="${cur===k?'on':''}" onclick="koVSet('${k}')"><i>${e}</i><span><b>${t}${cur===k?' ✓':''}</b><small>${d}</small></span></button>`).join('')}</div>`;
+    try{ sdShell('🧭 Upar ki patti me kya dikhe',h); }catch(e){} };
+  window.koVSet=function(k){ try{ localStorage.setItem('ko_vmode_me',k); }catch(e){} try{ sdShClose(); }catch(e){} try{ koApplyV(); }catch(e){}
+    try{ sdTab(k==='shop'?1:(k==='leads'?0:0)); }catch(e){} try{ toast(k==='shop'?'🏬 Upar: Digital Dukaan | My Shop':'⚡ Upar: Leads | My Shop'); }catch(e){} };
 })();
 </script>

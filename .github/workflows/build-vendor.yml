@@ -208,6 +208,13 @@ jobs:
       - name: APK taiyaar
         run: cp vendor/build/app/outputs/flutter-apk/app-release.apk karo-business.apk
 
+      - name: Halki APK (sirf 64-bit phone, ~20 MB — dheeme net par aasaan)
+        working-directory: vendor
+        run: |
+          flutter build apk --release --target-platform android-arm64 --build-number=$VERSION_CODE --build-name=1.0.$VERSION_CODE
+          cp build/app/outputs/flutter-apk/app-release.apk ../karo-business-lite.apk
+          ls -la ../karo-business*.apk
+
       - name: AAB banao (Play Store ke liye)
         working-directory: vendor
         run: flutter build appbundle --release --build-number=$VERSION_CODE --build-name=1.0.$VERSION_CODE
@@ -245,6 +252,7 @@ jobs:
           body: "Vendor app (Flutter native) — karo-business.apk phone par install karein; karo-business.aab Play Console par upload karein."
           files: |
             karo-business.apk
+            karo-business-lite.apk
             karo-business*.aab
 
       - name: Hamesha ek hi link (business-latest) — grahak ऐप isi se APK deta hai
@@ -254,5 +262,7 @@ jobs:
           name: Karo Business (dukaandar ka ऐप) — hamesha naya
           make_latest: false
           overwrite_files: true
-          body: "Dukaandar ka ऐप. Ye link hamesha sabse nayi APK deta hai: https://github.com/${{ github.repository }}/releases/download/business-latest/karo-business.apk"
-          files: karo-business.apk
+          body: "Dukaandar ka ऐप. Hamesha sabse nayi APK: https://github.com/${{ github.repository }}/releases/download/business-latest/karo-business.apk — halki (64-bit phone, ~20 MB): https://github.com/${{ github.repository }}/releases/download/business-latest/karo-business-lite.apk"
+          files: |
+            karo-business.apk
+            karo-business-lite.apk
