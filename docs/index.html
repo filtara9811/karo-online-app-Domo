@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=332;
+window.KO_V=333;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -34927,5 +34927,15 @@ body.ko-stf .q5-p label:first-child,body.ko-stf .q5-st div:nth-child(4),body.ko-
   try{ const _s=sdOrdSet; sdOrdSet=function(i,st){ const o=SD_ORD[i]; const old=o&&o.st; const r=_s.apply(this,arguments);
       try{ if(o&&o.ko&&window.koRpc&&old!==st&&(st==='acc'||st==='rej')){ const lb=st==='acc'?'✓ Accepted — order pakka':'❌ Dukaan ne mana kiya'+(o.rej?': '+o.rej:''); koRpc('ko_order_set',Object.assign(auth(),{p_id:o.ko,p_step:st==='acc'?2:-1,p_label:lb})).catch(()=>{}); } }catch(e){}
       return r; }; window.sdOrdSet=sdOrdSet; }catch(e){}
+})();
+</script>
+<script id="v333">
+(function(){
+  /* Karo Business ऐप ke andar: "Ghanti · Floating button" settings ka chip (backup chip ke paas) */
+  if(typeof window.KoBiz==='undefined') return;
+  const post=o=>{ try{ KoBiz.postMessage(JSON.stringify(o)); }catch(e){} };
+  window.koBizSetup=()=>post({t:'setup'});
+  setInterval(()=>{ const w=document.querySelector('#sdT1 .ko-clw'); if(!w||w.querySelector('.ko-bz')) return;
+    const c=document.createElement('span'); c.className='ko-cl ko-bz'; c.style.cssText='margin-left:6px;background:#1d1a14;color:#f7d98c'; c.textContent='🔔 Ghanti · Floating button'; c.onclick=()=>post({t:'setup'}); w.appendChild(c); },2000);
 })();
 </script>

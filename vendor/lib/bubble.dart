@@ -4,6 +4,7 @@ import 'package:android_intent_plus/flag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'ring.dart';
 
 /// Floating button: dukaandaar WhatsApp / YouTube par ho tab bhi screen par chhota 🛒 bubble.
 /// Gintee = counter par intezaar wali basket + naye online order. Tap → Karo Business khule.
@@ -31,8 +32,11 @@ class Bubble {
   static Future<void> show() async {
     try {
       final p = await SharedPreferences.getInstance();
-      if (!(p.getBool('online') ?? true) || !(p.getBool('bubble') ?? true)) return;
-      if ((p.getString('shopPhone') ?? '').isEmpty) return;
+      final test = p.getBool('bubbleTest') ?? false;
+      if (!test) {
+        if (!(p.getBool('online') ?? true) || !(p.getBool('bubble') ?? true)) return;
+        if ((p.getString('shopPhone') ?? '').isEmpty) return;
+      }
       if (!await ok()) return;
       if (await FlutterOverlayWindow.isActive()) return;
       await FlutterOverlayWindow.showOverlay(
@@ -48,8 +52,27 @@ class Bubble {
     } catch (_) {}
   }
 
+  /// Test: bina login bhi bubble (gintee 3) + 6 sec me test ghanti
+  static Future<void> test() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setInt('openCount', 3);
+      await p.setBool('bubbleTest', true);
+      if (!await ok()) {
+        await ask();
+        if (!await ok()) return;
+      }
+      await Ring.i.testRingAfter(6);
+    } catch (_) {}
+  }
+
   static Future<void> hide() async {
     try {
+      final p = await SharedPreferences.getInstance();
+      if (p.getBool('bubbleTest') ?? false) {
+        await p.setBool('bubbleTest', false);
+        await p.setInt('openCount', 0);
+      }
       if (await FlutterOverlayWindow.isActive()) await FlutterOverlayWindow.closeOverlay();
     } catch (_) {}
   }
@@ -130,12 +153,12 @@ class _BubbleViewState extends State<_BubbleView> with SingleTickerProviderState
                   margin: const EdgeInsets.all(5),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: const LinearGradient(colors: [Color(0xFF1D1A14), Color(0xFF4A3A1F)]),
+                    color: const Color(0xFF14110C),
                     border: Border.all(color: const Color(0xFFF3C56B), width: 2.5),
-                    boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 12, offset: Offset(0, 4))],
+                    boxShadow: const [BoxShadow(color: Color(0x88F59E0B), blurRadius: 14), BoxShadow(color: Colors.black45, blurRadius: 10, offset: Offset(0, 4))],
                   ),
-                  alignment: Alignment.center,
-                  child: const Text('🛒', style: TextStyle(fontSize: 28, decoration: TextDecoration.none)),
+                  clipBehavior: Clip.antiAlias,
+                  child: Image.asset('assets/bubble.png', fit: BoxFit.cover),
                 ),
                 if (n > 0)
                   Positioned(

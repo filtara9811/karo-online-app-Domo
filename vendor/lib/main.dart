@@ -8,6 +8,7 @@ import 'screens/incoming.dart';
 import 'screens/panel.dart';
 import 'bubble.dart';
 import 'screens/setup.dart';
+import 'screens/intro.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final navKey = GlobalKey<NavigatorState>();
@@ -24,12 +25,14 @@ Future<void> main() async {
   }
   final p = await SharedPreferences.getInstance();
   KaroBusiness.setupDone = p.getBool('setupDone') ?? false;
+  KaroBusiness.introDone = p.getBool('introDone') ?? false;
   runApp(const KaroBusiness());
 }
 
 class KaroBusiness extends StatefulWidget {
   const KaroBusiness({super.key});
   static bool setupDone = false;
+  static bool introDone = false;
   @override
   State<KaroBusiness> createState() => _KaroBusinessState();
 }
@@ -62,12 +65,19 @@ class _KaroBusinessState extends State<KaroBusiness> {
       theme: appTheme(),
       // v1.2: poora dukaan panel (web jaisa ditto) + native ghanti. Purane native screens
       // (LoginScreen / JoinScreen / HomeScreen) code me hain, ab panel ke andar wahi sab milta hai.
-      home: KaroBusiness.setupDone
-          ? DukaanPanel(key: DukaanPanel.gkey)
-          : SetupScreen(onDone: () {
-              KaroBusiness.setupDone = true;
+      home: !KaroBusiness.introDone
+          ? IntroScreen(onDone: () async {
+              final p = await SharedPreferences.getInstance();
+              await p.setBool('introDone', true);
+              KaroBusiness.introDone = true;
               setState(() {});
-            }),
+            })
+          : (KaroBusiness.setupDone
+              ? DukaanPanel(key: DukaanPanel.gkey)
+              : SetupScreen(onDone: () {
+                  KaroBusiness.setupDone = true;
+                  setState(() {});
+                })),
     );
   }
 }

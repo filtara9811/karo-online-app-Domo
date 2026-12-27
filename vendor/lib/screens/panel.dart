@@ -12,6 +12,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../ring.dart';
 import '../bubble.dart';
+import 'setup.dart';
 
 /// Dukaan Panel — wahi poora vendor panel (POS, bill, Scan & Go, Orders, Leads, backup)
 /// jo web par hai, ditto UI. Native kaam Flutter karta hai: ghanti, background service,
@@ -55,14 +56,21 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
       ..addJavaScriptChannel('KaroFile', onMessageReceived: (m) => _onFile(m.message))
       ..addJavaScriptChannel('KoBiz', onMessageReceived: (m) => _onBiz(m.message))
       ..setNavigationDelegate(NavigationDelegate(
+        onProgress: (p) {
+          if (p >= 70) _ready();
+        },
         onPageFinished: (_) async {
-          await _c.runJavaScript(_bridge);
+          try {
+            await _c.runJavaScript(_bridge);
+          } catch (_) {}
           if (mounted) {
-            final sat = MediaQuery.of(context).padding.top;
-            await _c.runJavaScript(
-                "document.documentElement.style.setProperty('--sat','${sat.toStringAsFixed(1)}px');document.documentElement.classList.add('in-app');");
-            setState(() => _loading = false);
+            try {
+              final sat = MediaQuery.of(context).padding.top;
+              await _c.runJavaScript(
+                  "document.documentElement.style.setProperty('--sat','${sat.toStringAsFixed(1)}px');document.documentElement.classList.add('in-app');");
+            } catch (_) {}
           }
+          _ready();
           final js = _pendingJs;
           if (js != null) {
             _pendingJs = null;
@@ -90,6 +98,13 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
     c.loadRequest(Uri.parse('$kPanelUrl?app=dukaan&biz=1&v=${DateTime.now().millisecondsSinceEpoch ~/ 60000}'));
     Ring.i.openedJs.addListener(_fromRing);
     WidgetsBinding.instance.addPostFrameCallback((_) => _fromRing());
+    // net dheema ho tab bhi 8 second me loader hat jaye (andar web apna loading dikhata hai)
+    Future.delayed(const Duration(seconds: 8), _ready);
+    _boot();
+  }
+
+  void _ready() {
+    if (mounted && _loading) setState(() => _loading = false);
   }
 
   @override
@@ -97,6 +112,15 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     Ring.i.openedJs.removeListener(_fromRing);
     super.dispose();
+  }
+
+  /// Shuru me: notification ki anumati + background service (dukaan online) chalu
+  Future<void> _boot() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (!await Ring.i.notifOk()) await Ring.i.askNotifications();
+      if (p.getBool('online') ?? true) await Ring.i.setOnline(true);
+    } catch (_) {}
   }
 
   /// Ghanti wali notification par tap → panel me wahi cheez khole (order / basket / lead)
@@ -156,6 +180,13 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
         final on = j['on'] == true;
         await p.setBool('bubble', on);
         if (on && !await Bubble.ok()) await Bubble.ask();
+      } else if (j['t'] == 'setup') {
+        if (mounted) {
+          Navigator.of(context).push(MaterialPageRoute(builder: (ctx) => SetupScreen(onDone: () => Navigator.of(ctx).pop(), again: true)));
+        }
+      } else if (j['t'] == 'bubbletest') {
+        await Bubble.test();
+        _snack('Ab Home button dabayein — floating 🛒 button dikhega, 6 second me ghanti bhi');
       } else if (j['t'] == 'test') {
         await Ring.i.testRingAfter(5);
         _snack('5 second me test ghanti bajegi — app band karke dekhein');
