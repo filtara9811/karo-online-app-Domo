@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=334;
+window.KO_V=335;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -34960,5 +34960,29 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
     try{ sdShell('🧭 Upar ki patti me kya dikhe',h); }catch(e){} };
   window.koVSet=function(k){ try{ localStorage.setItem('ko_vmode_me',k); }catch(e){} try{ sdShClose(); }catch(e){} try{ koApplyV(); }catch(e){}
     try{ sdTab(k==='shop'?1:(k==='leads'?0:0)); }catch(e){} try{ toast(k==='shop'?'🏬 Upar: Digital Dukaan | My Shop':'⚡ Upar: Leads | My Shop'); }catch(e){} };
+})();
+</script>
+<script id="v335">
+(function(){
+  /* Karo Business: floating patti ke liye aaj ki sale + order, aur patti se Accept → yahan pakka */
+  if(typeof window.KoBiz==='undefined') return;
+  const post=o=>{ try{ KoBiz.postMessage(JSON.stringify(o)); }catch(e){} };
+  const kI=n=>{ n=+n||0; return n>=1e5?'₹'+(n/1e5).toFixed(1).replace(/\.0$/,'')+'L':n>=1e3?'₹'+(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':'₹'+Math.round(n); };
+  let last='';
+  function today(){ try{ if(!window.RPapi) return; const L=RPapi.today(), S=RPapi.summ(L); const d=new Date(); const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const o={t:'today',d:key,s:kI(S.sale),n:S.n||L.length}; const j=JSON.stringify(o); if(j!==last){ last=j; post(o); } }catch(e){} }
+  setTimeout(today,3000); setInterval(today,15000); document.addEventListener('visibilitychange',()=>{ if(document.hidden) today(); });
+  const T=m=>{ try{ toast(m); }catch(e){} };
+  const wait=(fn,ms)=>new Promise(res=>{ const t0=Date.now(); (function tick(){ let r=null; try{ r=fn(); }catch(e){} if(r!=null&&r!==false) return res(r); if(Date.now()-t0>ms) return res(null); setTimeout(tick,700); })(); });
+  const _open=window.koBizOpen;
+  window.koBizOpen=async function(k,id){
+    if(k==='om'){ return _open('o',''); }
+    if(k==='oa'){ _open('o',''); const n=+id; const i=await wait(()=>{ const x=SD_ORD.findIndex(o=>o.ko===n); return x>=0?x:null; },15000);
+      if(i==null){ T('Order abhi load ho raha hai — Orders me dekhein'); return; }
+      if(SD_ORD[i].st==='new'){ try{ sdOrdSet(i,'acc'); T('✅ Order accept — grahak ko bata diya'); }catch(e){} }
+      setTimeout(()=>{ try{ omOpen(); }catch(e){} },600); return; }
+    if(k==='ba'){ _open('b',''); const n=+id; try{ window.sgRefresh&&sgRefresh(); }catch(e){} await wait(()=>true,1500); try{ await sgTake(n); }catch(e){ T('Basket Scan & Go me dekhein'); } return; }
+    if(k==='la'){ _open('l',''); await wait(()=>window.lbTake?true:null,6000); try{ await lbTake(+id,document.createElement('button')); }catch(e){} return; }
+    return _open(k,id); };
 })();
 </script>

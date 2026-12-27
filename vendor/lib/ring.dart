@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui';
@@ -19,15 +20,20 @@ const kRingChannel = 'karo_ring_v1';
 const kOnlineChannel = 'karo_online_v1';
 const kOnlineNotifId = 7;
 
-AndroidNotificationDetails ringAndroid() => AndroidNotificationDetails(
-      kRingChannel,
-      'Nayi request (ghanti)',
+/// Alag-alag awaaz: 'o' online order (cha-ching), 'l' quick service lead (ding-dong), 'b' Scan & Go basket (ting)
+const kRingOrder = 'karo_ring_order_v1', kRingLead = 'karo_ring_lead_v1', kRingBasket = 'karo_ring_basket_v1';
+String _chOf(String k) => k == 'o' ? kRingOrder : (k == 'b' ? kRingBasket : (k == 'l' ? kRingLead : kRingChannel));
+String _sndOf(String k) => k == 'o' ? 'order' : (k == 'b' ? 'basket' : (k == 'l' ? 'lead' : 'ring'));
+
+AndroidNotificationDetails ringAndroid([String k = '']) => AndroidNotificationDetails(
+      _chOf(k),
+      k == 'o' ? 'Naya online order' : (k == 'b' ? 'Scan & Go basket' : (k == 'l' ? 'Quick service lead' : 'Nayi request (ghanti)')),
       importance: Importance.max,
       priority: Priority.max,
       fullScreenIntent: true,
       category: AndroidNotificationCategory.call,
       visibility: NotificationVisibility.public,
-      sound: const RawResourceAndroidNotificationSound('ring'),
+      sound: RawResourceAndroidNotificationSound(_sndOf(k)),
       audioAttributesUsage: AudioAttributesUsage.alarm,
       playSound: true,
       enableVibration: true,
@@ -55,6 +61,14 @@ Future<void> createChannels(FlutterLocalNotificationsPlugin fln) async {
     enableVibration: true,
     audioAttributesUsage: AudioAttributesUsage.alarm,
   ));
+  for (final c in [
+    [kRingOrder, 'Naya online order', 'Dukaan se online order — cha-ching awaaz', 'order'],
+    [kRingLead, 'Quick service lead', 'Quick service ki nayi lead — ding-dong awaaz', 'lead'],
+    [kRingBasket, 'Scan & Go basket', 'Counter par grahak ki basket — ting awaaz', 'basket'],
+  ]) {
+    await a?.createNotificationChannel(AndroidNotificationChannel(c[0], c[1],
+        description: c[2], importance: Importance.max, playSound: true, sound: RawResourceAndroidNotificationSound(c[3]), enableVibration: true, audioAttributesUsage: AudioAttributesUsage.alarm));
+  }
   await a?.createNotificationChannel(const AndroidNotificationChannel(
     'ko_visit',
     'Dukaan par visit',
@@ -96,13 +110,18 @@ Future<void> bgMain(ServiceInstance service) async {
     Set<String> seen(String k) => (p.getStringList(k) ?? []).toSet();
     Future<void> keep(String k, Set<String> v) => p.setStringList(k, v.toList().reversed.take(300).toList());
     int open = 0;
-    Future<void> ring(int id, String title, String body, String payload) => fln.show(id, title, body, NotificationDetails(android: ringAndroid()), payload: payload);
+    Future<void> ring(int id, String title, String body, String payload) => fln.show(id, title, body, NotificationDetails(android: ringAndroid(payload.split(':').first)), payload: payload);
+    final ov = <Map<String, dynamic>>[]; // floating patti ke liye: jo abhi tak dekhe/accept nahi hue
     try {
       // 1) online order + call request
       final so = seen('seenO');
       final orders = await Api.rpc('ko_shop_orders', auth) as List;
       for (final o in orders) {
         final id = '${o['id']}';
+        if (o['kind'] == 'order' && (o['ost'] == null || o['ost'] == 'new')) {
+          final nd = '${o['need'] ?? ''}'.split(' · ');
+          ov.add({'k': 'o', 'id': id, 't': '${o['name'] ?? 'Grahak'}', 's': nd.length > 1 ? nd[1] : '${o['svc'] ?? ''}', 'a': nd.length > 2 ? nd[2] : '', 'x': '${o['area'] ?? ''}${nd.length > 3 ? ' · ${nd[3]}' : ''}'});
+        }
         if (so.add(id) && primed) {
           final need = '${o['need'] ?? ''}'.split(' · ');
           final isCall = o['kind'] == 'call';
@@ -116,7 +135,10 @@ Future<void> bgMain(ServiceInstance service) async {
       final ss = seen('seenS');
       final ib = await Api.rpc('ko_sg_inbox', auth) as Map;
       for (final b in (ib['baskets'] as List? ?? [])) {
-        if (b['status'] == 'sent' || b['status'] == 'seen') open++;
+        if (b['status'] == 'sent' || b['status'] == 'seen') {
+          open++;
+          ov.add({'k': 'b', 'id': '${b['id']}', 't': '#${b['token']} ${b['name'] ?? 'Grahak'} ki basket', 's': '${(b['items'] as List? ?? []).length} tarah ka saaman · counter par', 'a': '₹${b['total']}', 'x': b['staff'] != null ? '👤 ${b['staff']} ne bheji' : 'Grahak counter par intezaar me'});
+        }
         final id = '${b['id']}';
         if (b['status'] == 'sent' && sb.add(id) && primed) {
           await ring(400000 + (b['id'] as num).toInt(), '🛒 #${b['token']} ${b['name'] ?? 'Grahak'} ki basket counter par',
@@ -136,14 +158,21 @@ Future<void> bgMain(ServiceInstance service) async {
       if (st % 6 == 0 || !primed) {
         final sl = seen('seenL');
         final lb = await Api.rpc('ko_lead_bazaar_shop', {'p_phone': ph, 'p_pin': pin}) as Map;
+        final lv = <Map<String, dynamic>>[];
         for (final l in (lb['leads'] as List? ?? [])) {
           final id = '${l['id']}';
+          lv.add({'k': 'l', 'id': id, 't': 'Nayi lead: ${l['svc']}', 's': '${l['need'] ?? ''}', 'a': '${l['need_now'] ?? l['pool']} coin', 'x': '${l['area'] ?? ''}'});
           if (sl.add(id) && primed) {
             await ring(600000 + (l['id'] as num).toInt(), '⚡ Nayi lead: ${l['svc']}', '${l['area'] ?? ''} · ${l['need_now'] ?? l['pool']} coin', 'l:$id');
           }
         }
         await keep('seenL', sl);
+        await p.setString('ovLeads', jsonEncode(lv.take(10).toList()));
       }
+      try {
+        ov.addAll((jsonDecode(p.getString('ovLeads') ?? '[]') as List).cast<Map>().map((e) => Map<String, dynamic>.from(e)));
+      } catch (_) {}
+      await p.setString('ovItems', jsonEncode(ov.take(20).toList()));
       final newOrd = orders.where((o) => o['kind'] == 'order' && (o['ost'] == null || o['ost'] == 'new')).length;
       await p.setInt('openCount', open + newOrd);
       if (!primed) await p.setBool('shopPrimed', true);

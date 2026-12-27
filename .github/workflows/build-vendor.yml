@@ -41,7 +41,7 @@ jobs:
           flutter create --platforms=android --org com.filipra.karoonline --project-name karo_business .
           rm -rf test
           mkdir -p android/app/src/main/res/raw
-          cp android_res/raw/ring.wav android/app/src/main/res/raw/ring.wav
+          cp android_res/raw/*.wav android/app/src/main/res/raw/
 
       - name: Package, desugaring, signing, permissions, ghanti service
         working-directory: vendor

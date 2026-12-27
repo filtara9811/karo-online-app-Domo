@@ -121,6 +121,19 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
       if (!await Ring.i.notifOk()) await Ring.i.askNotifications();
       if (p.getBool('online') ?? true) await Ring.i.setOnline(true);
     } catch (_) {}
+    _fromPatti();
+  }
+
+  /// Floating patti par Accept / "Orders ›" → ऐप me wahi cheez kholo (aur accept pakka karo)
+  Future<void> _fromPatti() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.reload();
+      final t = p.getString('ovOpen');
+      if (t == null || t.isEmpty) return;
+      await p.remove('ovOpen');
+      Ring.i.openedJs.value = t; // _fromRing isse JS chalata hai (page load ho raha ho to baad me)
+    } catch (_) {}
   }
 
   /// Ghanti wali notification par tap → panel me wahi cheez khole (order / basket / lead)
@@ -148,6 +161,7 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
     if (s == AppLifecycleState.resumed) {
       Bubble.hide();
       run("window.sgRefresh&&sgRefresh()");
+      _fromPatti();
     } else if (s == AppLifecycleState.paused) {
       Bubble.show();
     }
@@ -180,6 +194,8 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
         final on = j['on'] == true;
         await p.setBool('bubble', on);
         if (on && !await Bubble.ok()) await Bubble.ask();
+      } else if (j['t'] == 'today') {
+        await p.setString('ovToday', jsonEncode({'d': j['d'], 's': j['s'], 'n': j['n']}));
       } else if (j['t'] == 'setup') {
         if (mounted) {
           Navigator.of(context).push(MaterialPageRoute(builder: (ctx) => SetupScreen(onDone: () => Navigator.of(ctx).pop(), again: true)));

@@ -58,3 +58,10 @@ Har nayi chat me Claude pehle ye file padhe.
 - ✅ Floating 🛒 button (flutter_overlay_window): ऐप peeche jaate hi, gintee = counter basket + naye order; tap → ऐप — `lib/bubble.dart`, `overlayMain`
 - ✅ Setup me "Floating button" permission
 - ✅ Order status grahak tak: web `ko_order_set` (omQ / sdOrdSet) → grahak `ko_order_track`
+
+## v1.5 (27 Dec 2026) — Floating patti (user ne chuna design)
+- Kinare ki halki grey patti, andar "Today" tile (tareekh + aaj ki sale + order, web se `ovToday`)
+- Naya order/basket/lead → patti badi + laal gintee + hari patti 6 sec; tap → ek ke neeche ek list
+- Accept → ऐप khulta hai aur wahi pakka (`oa:`/`ba:`/`la:` → web koBizOpen); Reject → overlay se hi server
+- "📦 Orders ›" bahar nikla button → seedha ऐप
+- Alag awaaz: order.wav (cha-ching), lead.wav (ding-dong), basket.wav (ting) — alag notification channel
