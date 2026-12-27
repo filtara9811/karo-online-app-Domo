@@ -97,7 +97,7 @@ jobs:
           perms=''.join('    <uses-permission android:name="android.permission.%s"/>\n'%p for p in [
             'INTERNET','POST_NOTIFICATIONS','USE_FULL_SCREEN_INTENT','VIBRATE','WAKE_LOCK',
             'SCHEDULE_EXACT_ALARM','RECEIVE_BOOT_COMPLETED','FOREGROUND_SERVICE',
-            'FOREGROUND_SERVICE_SPECIAL_USE','REQUEST_IGNORE_BATTERY_OPTIMIZATIONS','CALL_PHONE','ACCESS_NETWORK_STATE'])
+            'FOREGROUND_SERVICE_SPECIAL_USE','REQUEST_IGNORE_BATTERY_OPTIMIZATIONS','CALL_PHONE','ACCESS_NETWORK_STATE','CAMERA'])
           s=s.replace('<application','%s    <application'%perms,1)
           # lock screen par bhi request screen khule
           s=s.replace('<activity','<activity\n            android:showWhenLocked="true"\n            android:turnScreenOn="true"',1)
@@ -238,3 +238,13 @@ jobs:
           files: |
             karo-business.apk
             karo-business*.aab
+
+      - name: Hamesha ek hi link (business-latest) — grahak ऐप isi se APK deta hai
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: business-latest
+          name: Karo Business (dukaandar ka ऐप) — hamesha naya
+          make_latest: false
+          overwrite_files: true
+          body: "Dukaandar ka ऐप. Ye link hamesha sabse nayi APK deta hai: https://github.com/${{ github.repository }}/releases/download/business-latest/karo-business.apk"
+          files: karo-business.apk

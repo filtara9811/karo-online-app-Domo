@@ -84,12 +84,85 @@ Future<void> bgMain(ServiceInstance service) async {
 
   bool first = true;
   int vt = 0;
+  int st = 1;
+
+  /// Dukaan (phone + PIN) se: online order, Scan & Go basket, staff join, nayi lead → ghanti
+  Future<void> shopTick(SharedPreferences p) async {
+    final ph = p.getString('shopPhone') ?? '';
+    final pin = p.getString('shopPin') ?? '';
+    if (ph.isEmpty || pin.isEmpty) return;
+    final primed = p.getBool('shopPrimed') ?? false;
+    final auth = {'p_phone': ph, 'p_pin': pin, 'p_code': null};
+    Set<String> seen(String k) => (p.getStringList(k) ?? []).toSet();
+    Future<void> keep(String k, Set<String> v) => p.setStringList(k, v.toList().reversed.take(300).toList());
+    int open = 0;
+    Future<void> ring(int id, String title, String body, String payload) => fln.show(id, title, body, NotificationDetails(android: ringAndroid()), payload: payload);
+    try {
+      // 1) online order + call request
+      final so = seen('seenO');
+      final orders = await Api.rpc('ko_shop_orders', auth) as List;
+      for (final o in orders) {
+        final id = '${o['id']}';
+        if (so.add(id) && primed) {
+          final need = '${o['need'] ?? ''}'.split(' · ');
+          final isCall = o['kind'] == 'call';
+          await ring(300000 + (o['id'] as num).toInt(), isCall ? '📞 ${o['name'] ?? 'Grahak'} call chahte hain' : '🛍️ Naya online order · ${o['name'] ?? 'Grahak'}',
+              isCall ? '${o['phone'] ?? ''} · dukaan ke page se' : (need.length > 2 ? '${need[1]} · ${need[2]}' : '${o['svc'] ?? ''}'), 'o:$id');
+        }
+      }
+      await keep('seenO', so);
+      // 2) Scan & Go basket + staff join
+      final sb = seen('seenB');
+      final ss = seen('seenS');
+      final ib = await Api.rpc('ko_sg_inbox', auth) as Map;
+      for (final b in (ib['baskets'] as List? ?? [])) {
+        if (b['status'] == 'sent' || b['status'] == 'seen') open++;
+        final id = '${b['id']}';
+        if (b['status'] == 'sent' && sb.add(id) && primed) {
+          await ring(400000 + (b['id'] as num).toInt(), '🛒 #${b['token']} ${b['name'] ?? 'Grahak'} ki basket counter par',
+              '${(b['items'] as List? ?? []).length} tarah ka saaman · ₹${b['total']}${b['staff'] != null ? ' · 👤 ${b['staff']}' : ''}', 'b:$id');
+        }
+      }
+      for (final s in (ib['staff'] as List? ?? [])) {
+        final id = '${s['id']}';
+        if (s['status'] == 'wait' && ss.add(id) && primed) {
+          await fln.show(500000 + (s['id'] as num).toInt(), '👤 ${s['name']} staff ke roop me judna chahte hain', 'Tap karke Allow / Mana karein',
+              const NotificationDetails(android: AndroidNotificationDetails('ko_visit', 'Dukaan par visit', importance: Importance.high, priority: Priority.high)), payload: 's:$id');
+        }
+      }
+      await keep('seenB', sb);
+      await keep('seenS', ss);
+      // 3) Lead Bazar ki nayi lead (har teesri baar)
+      if (st % 6 == 0 || !primed) {
+        final sl = seen('seenL');
+        final lb = await Api.rpc('ko_lead_bazaar_shop', {'p_phone': ph, 'p_pin': pin}) as Map;
+        for (final l in (lb['leads'] as List? ?? [])) {
+          final id = '${l['id']}';
+          if (sl.add(id) && primed) {
+            await ring(600000 + (l['id'] as num).toInt(), '⚡ Nayi lead: ${l['svc']}', '${l['area'] ?? ''} · ${l['need_now'] ?? l['pool']} coin', 'l:$id');
+          }
+        }
+        await keep('seenL', sl);
+      }
+      if (!primed) await p.setBool('shopPrimed', true);
+      if (service is AndroidServiceInstance) {
+        service.setForegroundNotificationInfo(
+          title: 'Karo Business — dukaan ONLINE hai',
+          content: open > 0 ? '$open basket counter par intezaar me' : 'Order, basket ya lead aate hi ghanti bajegi',
+        );
+      }
+    } catch (e) {
+      if ('$e'.contains('PIN')) await p.remove('shopPin'); // PIN badla → baar-baar galat koshish na ho
+    }
+  }
   Future<void> tick() async {
     try {
       final p = await SharedPreferences.getInstance();
       await p.reload();
+      if (!(p.getBool('online') ?? true)) return;
+      if (++st % 2 == 0) await shopTick(p);
       final vid = p.getString('vendorId') ?? '';
-      if (vid.isEmpty || !(p.getBool('online') ?? true)) return;
+      if (vid.isEmpty) return;
       final seen = (p.getStringList('seenLeads') ?? []).toSet();
       final list = await Api.rpc('ko_inbox', {'p_vendor': vid}) as List;
       final fresh = <Map>[];
@@ -159,6 +232,9 @@ class Ring {
   /// Notification se app khule to yahan lead id aati hai
   final ValueNotifier<int?> opened = ValueNotifier<int?>(null);
 
+  /// Dukaan panel ke liye: 'o:12' order, 'b:5' basket, 's:3' staff, 'l:9' lead
+  final ValueNotifier<String?> openedJs = ValueNotifier<String?>(null);
+
   AndroidFlutterLocalNotificationsPlugin? get _a =>
       fln.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
@@ -199,6 +275,10 @@ class Ring {
   final StreamController<int> leadFromBg = StreamController<int>.broadcast();
 
   void _handle(String? payload, String? action) {
+    if (payload != null && payload.contains(':') && action != 'rej') {
+      openedJs.value = payload;
+      return;
+    }
     final id = int.tryParse(payload ?? '');
     if (id == null || action == 'rej') return;
     opened.value = id;

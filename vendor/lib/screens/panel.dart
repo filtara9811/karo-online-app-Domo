@@ -1,0 +1,259 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
+import '../ring.dart';
+
+/// Dukaan Panel — wahi poora vendor panel (POS, bill, Scan & Go, Orders, Leads, backup)
+/// jo web par hai, ditto UI. Native kaam Flutter karta hai: ghanti, background service,
+/// camera permission, file save/share, login session yaad rakhna.
+const kPanelUrl = 'https://filtara9811.github.io/karo-online-app-Domo/';
+
+class DukaanPanel extends StatefulWidget {
+  const DukaanPanel({super.key});
+  static final GlobalKey<DukaanPanelState> gkey = GlobalKey<DukaanPanelState>();
+  @override
+  State<DukaanPanel> createState() => DukaanPanelState();
+}
+
+class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
+  late final WebViewController _c;
+  bool _loading = true;
+  DateTime? _lastBack;
+  String? _pendingJs;
+
+  static const _bridge = r'''
+(function(){
+  if(window.__bizBridge) return; window.__bizBridge=1; window.KO_BIZ=1;
+  var ext=function(u){ try{ KaroApp.postMessage(String(u)); }catch(e){} };
+  var _o=window.open; window.open=function(u){ var s=String(u||''); if(/[?&#]sg=/.test(s)&&s.indexOf(location.host)>=0){ return _o?_o.apply(window,arguments):null; } if(u) ext(u); return null; };
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href]'); if(!a) return;
+    var h=a.getAttribute('href')||'';
+    if(/^(https?:|tel:|mailto:|whatsapp:|upi:|intent:|sms:)/i.test(h)&&a.host!==location.host){ e.preventDefault(); ext(a.href); }
+  },true);
+})();
+''';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final c = WebViewController(onPermissionRequest: _onPermission)
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(const Color(0xFFF6F4EF))
+      ..addJavaScriptChannel('KaroApp', onMessageReceived: (m) => _openExternal(m.message))
+      ..addJavaScriptChannel('KaroFile', onMessageReceived: (m) => _onFile(m.message))
+      ..addJavaScriptChannel('KoBiz', onMessageReceived: (m) => _onBiz(m.message))
+      ..setNavigationDelegate(NavigationDelegate(
+        onPageFinished: (_) async {
+          await _c.runJavaScript(_bridge);
+          if (mounted) {
+            final sat = MediaQuery.of(context).padding.top;
+            await _c.runJavaScript(
+                "document.documentElement.style.setProperty('--sat','${sat.toStringAsFixed(1)}px');document.documentElement.classList.add('in-app');");
+            setState(() => _loading = false);
+          }
+          final js = _pendingJs;
+          if (js != null) {
+            _pendingJs = null;
+            Future.delayed(const Duration(seconds: 4), () => run(js));
+          }
+        },
+        onNavigationRequest: (req) {
+          final u = req.url;
+          if (u.startsWith(kPanelUrl) || u.startsWith('about:') || u.startsWith('data:') || u.startsWith('blob:')) {
+            return NavigationDecision.navigate;
+          }
+          if (req.isMainFrame) {
+            _openExternal(u);
+            return NavigationDecision.prevent;
+          }
+          return NavigationDecision.navigate;
+        },
+      ));
+    final p = c.platform;
+    if (p is AndroidWebViewController) {
+      p.setMediaPlaybackRequiresUserGesture(false);
+      p.setOnShowFileSelector(_pickFiles);
+    }
+    _c = c;
+    c.loadRequest(Uri.parse('$kPanelUrl?app=dukaan&biz=1&v=${DateTime.now().millisecondsSinceEpoch ~/ 60000}'));
+    Ring.i.openedJs.addListener(_fromRing);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _fromRing());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    Ring.i.openedJs.removeListener(_fromRing);
+    super.dispose();
+  }
+
+  /// Ghanti wali notification par tap → panel me wahi cheez khole (order / basket / lead)
+  void _fromRing() {
+    final k = Ring.i.openedJs.value;
+    if (k == null) return;
+    Ring.i.openedJs.value = null;
+    final parts = k.split(':');
+    final js = "window.koBizOpen&&koBizOpen(${jsonEncode(parts.first)},${jsonEncode(parts.length > 1 ? parts[1] : '')})";
+    if (_loading) {
+      _pendingJs = js;
+    } else {
+      run(js);
+    }
+  }
+
+  Future<void> run(String js) async {
+    try {
+      await _c.runJavaScript(js);
+    } catch (_) {}
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) run("window.sgRefresh&&sgRefresh()");
+  }
+
+  /// Web se: login session (phone + PIN) → background ghanti isi se chalti hai
+  Future<void> _onBiz(String raw) async {
+    try {
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      final p = await SharedPreferences.getInstance();
+      if (j['t'] == 'sess') {
+        final ph = '${j['phone'] ?? ''}';
+        final pin = '${j['pin'] ?? ''}';
+        final old = p.getString('shopPhone') ?? '';
+        if (ph.isEmpty) {
+          await p.remove('shopPhone');
+          await p.remove('shopPin');
+          return;
+        }
+        await p.setString('shopPhone', ph);
+        await p.setString('shopPin', pin);
+        await p.setString('shopName', '${j['name'] ?? ''}');
+        if (old != ph) await p.setBool('shopPrimed', false);
+        if (p.getBool('online') ?? true) await Ring.i.setOnline(true);
+      } else if (j['t'] == 'online') {
+        final on = j['on'] == true;
+        await p.setBool('online', on);
+        await Ring.i.setOnline(on);
+      } else if (j['t'] == 'test') {
+        await Ring.i.testRingAfter(5);
+        _snack('5 second me test ghanti bajegi — app band karke dekhein');
+      }
+    } catch (_) {}
+  }
+
+  /// Web se file (bill / QR / label PDF) → share sheet (WhatsApp, Files, Gallery)
+  Future<void> _onFile(String raw) async {
+    try {
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      final name = ('${j['name'] ?? 'karo-business.png'}').replaceAll(RegExp(r'[^\w.\-]'), '_');
+      final bytes = base64Decode('${j['b64'] ?? ''}');
+      final text = '${j['text'] ?? ''}';
+      final dir = await getTemporaryDirectory();
+      final f = File('${dir.path}/$name');
+      await f.writeAsBytes(bytes, flush: true);
+      await Share.shareXFiles([XFile(f.path, mimeType: '${j['mime'] ?? ''}'.isEmpty ? null : '${j['mime']}')],
+          text: text.isEmpty ? null : text);
+    } catch (_) {
+      _snack('File bhej nahi paye — dobara try karein');
+    }
+  }
+
+  Future<void> _onPermission(WebViewPermissionRequest req) async {
+    var ok = true;
+    if (req.types.contains(WebViewPermissionResourceType.camera)) {
+      ok = (await Permission.camera.request()).isGranted && ok;
+    }
+    if (req.types.contains(WebViewPermissionResourceType.microphone)) {
+      ok = (await Permission.microphone.request()).isGranted && ok;
+    }
+    if (ok) {
+      await req.grant();
+    } else {
+      await req.deny();
+      _snack('Camera ki permission chahiye — Settings › Apps › Karo Business › Permissions');
+    }
+  }
+
+  Future<List<String>> _pickFiles(FileSelectorParams params) async {
+    try {
+      final x = await ImagePicker().pickImage(
+          source: params.isCaptureEnabled ? ImageSource.camera : ImageSource.gallery, imageQuality: 80, maxWidth: 1600);
+      if (x == null) return [];
+      return [Uri.file(x.path).toString()];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> _openExternal(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      _snack('Ye link khul nahi paya');
+    }
+  }
+
+  void _snack(String t) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) return;
+          try {
+            final r = await _c.runJavaScriptReturningResult('window.karoBack ? window.karoBack() : "none"');
+            if ('$r'.contains('closed')) return;
+          } catch (_) {}
+          if (!mounted) return;
+          final now = DateTime.now();
+          if (_lastBack != null && now.difference(_lastBack!) < const Duration(seconds: 2)) {
+            SystemNavigator.pop();
+            return;
+          }
+          _lastBack = now;
+          _snack('Band karne ke liye dobara back dabayein — ghanti chalu rahegi');
+        },
+        child: Scaffold(
+          backgroundColor: const Color(0xFFF6F4EF),
+          body: Stack(children: [
+            WebViewWidget(controller: _c),
+            if (_loading)
+              Container(
+                color: const Color(0xFFF6F4EF),
+                alignment: Alignment.center,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  ClipRRect(borderRadius: BorderRadius.circular(22), child: Image.asset('assets/logo.png', width: 84, height: 84)),
+                  const SizedBox(height: 16),
+                  const Text('Karo Business', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF1D1A14))),
+                  const SizedBox(height: 6),
+                  const Text('Dukaan khul rahi hai…', style: TextStyle(color: Color(0xFF8A7A5A))),
+                  const SizedBox(height: 18),
+                  const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.6, color: Color(0xFFE9B04A))),
+                ]),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+}

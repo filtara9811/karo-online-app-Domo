@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=330;
+window.KO_V=331;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -34835,5 +34835,75 @@ body.ko-stf .q5-p label:first-child,body.ko-stf .q5-st div:nth-child(4),body.ko-
     const pend=AA.d.filter(s=>!s.live);
     return `<div class="ad-cd ad-ap"><h4>🏪 Nayi dukaan approval <span class="pl n">${pend.length} pending</span></h4><p style="color:#6b7280;font-size:13px;margin:4px 0 8px">Nayi dukaan register hote hi yahan aati hai. Approve karne par hi grahakon ko dikhegi. (Dukaandaar apna POS pehle se chala sakta hai.)</p>
       ${AA.d.map(s=>`<div class="r"><span class="i">${s.photo?`<img src="${E(s.photo)}" alt="">`:'🏪'}</span><div class="t"><b>${E(s.shop_name)}</b><small>${E(s.owner||'')} · 📱 ${E(s.phone)} · ${E(s.cat||'')} · ${E(s.area||s.city||'')}</small><small>${new Date(s.at).toLocaleDateString('en-IN')} · <span class="pl ${s.live?'y':'n'}">${s.live?'Live':'Pending'}</span></small></div>${s.live?`<button class="ad-btn" onclick="aaSet('${E(s.phone)}',false)">Chhupayein</button>`:`<button class="ad-btn dk" onclick="aaSet('${E(s.phone)}',true)">✓ Approve</button>`}</div>`).join('')||'<p>Koi dukaan nahi</p>'}</div>`; };
+})();
+</script>
+<style id="v331-css">
+#kbGate{position:fixed;inset:0;z-index:2147483200;background:rgba(10,8,5,.55);display:none;align-items:flex-end;justify-content:center;font-family:Poppins,'Noto Sans Devanagari',sans-serif}
+#kbGate.on{display:flex}
+#kbGate .c{background:#fff;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:22px 18px calc(env(safe-area-inset-bottom) + 20px);text-align:center;animation:kbUp .35s cubic-bezier(.22,1,.36,1)}
+@keyframes kbUp{from{transform:translateY(100%)}}
+#kbGate .lg{width:72px;height:72px;border-radius:22px;margin:0 auto 12px;background:linear-gradient(135deg,#1d1a14,#4a3a1f);display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+#kbGate h3{margin:0;font:800 19px Poppins;color:#1d1a14}#kbGate p{font:600 13px/1.5 Poppins;color:#6d5f43;margin:8px 0 14px}
+#kbGate .st{display:flex;gap:10px;align-items:center;text-align:left;background:#fffaf0;border:1px solid #f0e2bf;border-radius:16px;padding:12px;margin-bottom:12px}
+#kbGate .st i{font-style:normal;font-size:24px}#kbGate .st b{display:block;font:800 14px Poppins}#kbGate .st small{font:600 12px Poppins;color:#8a7a5a}
+#kbGate .st.ok{background:#ecfdf3;border-color:#bbf7d0}
+#kbGate .steps{text-align:left;margin:0 0 14px;padding:0;list-style:none}#kbGate .steps li{display:flex;gap:10px;align-items:center;font:700 13px Poppins;color:#3d3426;padding:6px 0}
+#kbGate .steps li span{width:26px;height:26px;border-radius:50%;background:#1d1a14;color:#f7d98c;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+#kbGate .bt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:16px;border:0;font:800 14.5px Poppins;margin-top:8px;text-decoration:none}
+#kbGate .bt.p{background:#16a34a;color:#fff;box-shadow:0 8px 20px rgba(22,163,74,.3)}#kbGate .bt.d{background:#1d1a14;color:#f7d98c}#kbGate .bt.l{background:#f2eee5;color:#3d3426}
+#kbGate .own{display:block;margin-top:12px;font:700 12px Poppins;color:#8a7a5a;text-decoration:underline;background:none;border:0;width:100%}
+</style>
+<script id="v331">
+(function(){
+  const $=id=>document.getElementById(id);
+  const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const RPC=(fn,p)=>window.koRpc?koRpc(fn,p):Promise.reject(new Error('offline'));
+  const APK='https://github.com/filtara9811/karo-online-app-Domo/releases/download/business-latest/karo-business.apk';
+  const BIZ=typeof window.KoBiz!=='undefined'||/[?&]biz=1/.test(location.search);
+  const sess=()=>{ try{ return window.koMyShop&&koMyShop(); }catch(e){ return null; } };
+
+  /* ===== 1) Karo Business (Flutter) ऐप ke andar: login session ऐप ko do (ghanti isi se) ===== */
+  if(typeof window.KoBiz!=='undefined'){
+    let last='';
+    const tell=()=>{ const s=sess(); const j=JSON.stringify(s&&s.pin?{t:'sess',phone:s.phone,pin:s.pin,name:(s.shop&&s.shop.shop_name)||s.shop_name||''}:{t:'sess',phone:''}); if(j!==last){ last=j; try{ KoBiz.postMessage(j); }catch(e){} } };
+    setTimeout(tell,1500); setInterval(tell,3000);
+  }
+  // ghanti ki notification par tap → wahi cheez khule
+  window.koBizOpen=function(k,id){ try{ if(document.body.classList.contains('kdd-on')) kddBack(); }catch(e){} try{ const ov=$('sdOv'); if(!ov||!ov.classList.contains('on')) openSellerDash(k==='l'?0:1); }catch(e){}
+    setTimeout(()=>{ try{
+      if(k==='o') omOpen();
+      else if(k==='b'||k==='s'){ sgInbox(); if(window.sgRefresh) sgRefresh(); }
+      else if(k==='l') sdTab(0);
+    }catch(e){} },900); };
+
+  /* ===== 2) Grahak ऐप: vendor panel nahi — sirf "Dukaan jodein → approval → Karo Business ऐप" ===== */
+  if(window.KO_DK||BIZ) return;
+  const allowWeb=()=>{ try{ return sessionStorage.getItem('ko_webpanel')==='1'||/[?&]vendor=1/.test(location.search); }catch(e){ return false; } };
+  async function gate(){ let o=$('kbGate'); if(!o){ o=document.createElement('div'); o.id='kbGate'; o.onclick=e=>{ if(e.target===o) o.classList.remove('on'); }; document.body.appendChild(o); }
+    const own=window.koIsOwner&&koIsOwner(); const s=sess();
+    const ownBtn=own?`<button class="own" onclick="kbWeb()">👑 Aap malik hain — test ke liye web par panel kholein</button>`:'';
+    if(!s||!s.phone){
+      o.innerHTML=`<div class="c"><div class="lg">🏪</div><h3>Apni dukaan Karo Online par</h3><p>Dukaan ka POS, bill, stock, online order aur Scan & Go — sab <b>Karo Business</b> ऐप me milta hai.</p>
+        <ul class="steps"><li><span>1</span>Yahan dukaan ki jaankari bharein</li><li><span>2</span>Admin check karke approve karenge</li><li><span>3</span>Karo Business ऐप download karke isi number + PIN se login</li></ul>
+        <button class="bt d" onclick="document.getElementById('kbGate').classList.remove('on');try{kjOpen()}catch(e){}">🏪 Dukaan jodein</button>
+        <button class="bt l" onclick="document.getElementById('kbGate').classList.remove('on');try{kjOpen()}catch(e){}">Pehle se dukaan hai? Number + PIN se dekhein</button>${ownBtn}</div>`;
+      o.classList.add('on'); return; }
+    o.innerHTML=`<div class="c"><div class="lg">🏪</div><h3>${E((s.shop&&s.shop.shop_name)||s.shop_name||'Aapki dukaan')}</h3><p>📱 ${E(s.phone)}</p><div class="st" id="kbSt"><i>⏳</i><div><b>Status dekh rahe hain…</b><small>Ek second</small></div></div><div id="kbAc"></div>${ownBtn}</div>`;
+    o.classList.add('on');
+    let live=null; try{ const r=await RPC('ko_shop_login',{p_phone:s.phone,p_pin:s.pin}); if(r&&!r.error) live=r.live!==false; }catch(e){}
+    const st=$('kbSt'), ac=$('kbAc'); if(!st) return;
+    if(live===true){ st.className='st ok'; st.innerHTML=`<i>✅</i><div><b>Dukaan approve ho gayi — LIVE hai</b><small>Grahak aapki dukaan dekh sakte hain</small></div>`;
+      ac.innerHTML=`<a class="bt p" href="${APK}" onclick="try{KaroApp.postMessage('${APK}');event.preventDefault()}catch(e){}">⬇️ Karo Business ऐप download</a><p style="margin:10px 0 0">Install karke <b>isi number + PIN</b> se login karein. Pehli baar Android "Unknown apps" ki anumati maangega — Allow karein.</p>`; }
+    else if(live===false){ st.innerHTML=`<i>⏳</i><div><b>Admin approval ka intezaar</b><small>Aam taur par 24 ghante me. Approve hote hi yahin download button aa jayega.</small></div>`;
+      ac.innerHTML=`<button class="bt l" onclick="kbGate()">↻ Status dobara dekhein</button>`; }
+    else { st.innerHTML=`<i>⚠️</i><div><b>Status nahi mila</b><small>Net check karein, ya PIN badla ho to dobara login karein</small></div>`; ac.innerHTML=`<button class="bt l" onclick="kbGate()">↻ Dobara</button><button class="bt l" onclick="document.getElementById('kbGate').classList.remove('on');try{kjOpen()}catch(e){}">Number + PIN se login</button>`; } }
+  window.kbGate=gate;
+  window.kbWeb=function(){ try{ sessionStorage.setItem('ko_webpanel','1'); }catch(e){} const o=$('kbGate'); if(o) o.classList.remove('on'); try{ _kbOpen(1); }catch(e){} };
+  let _kbOpen=null; const T0=Date.now();
+  try{ _kbOpen=openSellerDash; openSellerDash=function(){ if(!allowWeb()){ if(Date.now()-T0>6000) gate(); return; } return _kbOpen.apply(this,arguments); }; window.openSellerDash=openSellerDash; }catch(e){}
+  // purane gate ki jagah naya
+  try{ window.koGate=gate; }catch(e){}
+  // panel kisi aur raste se khula ho to band
+  setInterval(()=>{ const so=$('sdOv'); if(so&&so.classList.contains('on')&&!allowWeb()){ try{ sdClose(); }catch(e){ so.classList.remove('on'); } } },2500);
 })();
 </script>

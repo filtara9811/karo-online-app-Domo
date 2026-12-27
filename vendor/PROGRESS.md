@@ -42,3 +42,14 @@ Har nayi chat me Claude pehle ye file padhe.
 - ⬜ Asli OTP (Fast2SMS) + login token — abhi RPC khule hain (demo), launch se pehle band karna zaroori
 - ⬜ Razorpay AutoPay, FCM (extra pakki ghanti)
 - ⬜ Play Console nayi listing + AAB
+
+## v1.2 (27 Dec 2026) — Ek hi vendor ऐप ✅
+- ✅ Home = **Dukaan Panel** (web vendor panel ditto, `?app=dukaan&biz=1`) — POS, bill, Scan & Go, Orders, Leads, ☁️ backup — `screens/panel.dart`
+- ✅ Pehli baar **Setup** screen: notification, full-screen, battery, camera, test ghanti — `screens/setup.dart`
+- ✅ Web → ऐप session bridge (`KoBiz` channel: phone + PIN) → background service isi se chalti hai
+- ✅ Background ghanti (ऐप band ho tab bhi): online order / call (`ko_shop_orders`), Scan & Go basket + staff join (`ko_sg_inbox`), Lead Bazar (`ko_lead_bazaar_shop`) — `ring.dart shopTick`
+- ✅ Notification tap → panel me wahi cheez (`koBizOpen`)
+- ✅ File save/share (`KaroFile`), camera (barcode), photo picker
+- ✅ Hamesha naya link: releases/download/business-latest/karo-business.apk
+- Purane native screens (login/join/home/pos) code me hain, abhi use nahi hote
+- ⬜ Floating bubble (display over other apps), FCM push, asli OTP

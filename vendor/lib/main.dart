@@ -4,10 +4,10 @@ import 'catalog.dart';
 import 'data.dart';
 import 'ring.dart';
 import 'theme.dart';
-import 'screens/login.dart';
-import 'screens/join.dart';
-import 'screens/home.dart';
 import 'screens/incoming.dart';
+import 'screens/panel.dart';
+import 'screens/setup.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final navKey = GlobalKey<NavigatorState>();
 
@@ -21,11 +21,14 @@ Future<void> main() async {
   } catch (e) {
     debugPrint('ring init: $e');
   }
+  final p = await SharedPreferences.getInstance();
+  KaroBusiness.setupDone = p.getBool('setupDone') ?? false;
   runApp(const KaroBusiness());
 }
 
 class KaroBusiness extends StatefulWidget {
   const KaroBusiness({super.key});
+  static bool setupDone = false;
   @override
   State<KaroBusiness> createState() => _KaroBusinessState();
 }
@@ -56,14 +59,14 @@ class _KaroBusinessState extends State<KaroBusiness> {
       debugShowCheckedModeBanner: false,
       navigatorKey: navKey,
       theme: appTheme(),
-      home: ListenableBuilder(
-        listenable: Store.i,
-        builder: (_, __) {
-          final s = Store.i;
-          final Widget w = !s.loggedIn ? const LoginScreen() : (!s.joined ? const JoinScreen() : const HomeScreen());
-          return AnimatedSwitcher(duration: const Duration(milliseconds: 350), child: KeyedSubtree(key: ValueKey(w.runtimeType), child: w));
-        },
-      ),
+      // v1.2: poora dukaan panel (web jaisa ditto) + native ghanti. Purane native screens
+      // (LoginScreen / JoinScreen / HomeScreen) code me hain, ab panel ke andar wahi sab milta hai.
+      home: KaroBusiness.setupDone
+          ? DukaanPanel(key: DukaanPanel.gkey)
+          : SetupScreen(onDone: () {
+              KaroBusiness.setupDone = true;
+              setState(() {});
+            }),
     );
   }
 }
