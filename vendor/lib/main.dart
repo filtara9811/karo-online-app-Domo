@@ -6,6 +6,7 @@ import 'ring.dart';
 import 'theme.dart';
 import 'screens/incoming.dart';
 import 'screens/panel.dart';
+import 'bubble.dart';
 import 'screens/setup.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -69,4 +70,11 @@ class _KaroBusinessState extends State<KaroBusiness> {
             }),
     );
   }
+}
+
+/// Floating button ka alag engine (flutter_overlay_window isse chalata hai)
+@pragma('vm:entry-point')
+void overlayMain() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const BubbleApp());
 }

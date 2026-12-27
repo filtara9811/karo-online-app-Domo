@@ -144,6 +144,8 @@ Future<void> bgMain(ServiceInstance service) async {
         }
         await keep('seenL', sl);
       }
+      final newOrd = orders.where((o) => o['kind'] == 'order' && (o['ost'] == null || o['ost'] == 'new')).length;
+      await p.setInt('openCount', open + newOrd);
       if (!primed) await p.setBool('shopPrimed', true);
       if (service is AndroidServiceInstance) {
         service.setForegroundNotificationInfo(

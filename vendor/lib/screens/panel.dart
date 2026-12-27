@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../ring.dart';
+import '../bubble.dart';
 
 /// Dukaan Panel — wahi poora vendor panel (POS, bill, Scan & Go, Orders, Leads, backup)
 /// jo web par hai, ditto UI. Native kaam Flutter karta hai: ghanti, background service,
@@ -120,7 +121,12 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
-    if (s == AppLifecycleState.resumed) run("window.sgRefresh&&sgRefresh()");
+    if (s == AppLifecycleState.resumed) {
+      Bubble.hide();
+      run("window.sgRefresh&&sgRefresh()");
+    } else if (s == AppLifecycleState.paused) {
+      Bubble.show();
+    }
   }
 
   /// Web se: login session (phone + PIN) → background ghanti isi se chalti hai
@@ -146,6 +152,10 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
         final on = j['on'] == true;
         await p.setBool('online', on);
         await Ring.i.setOnline(on);
+      } else if (j['t'] == 'bubble') {
+        final on = j['on'] == true;
+        await p.setBool('bubble', on);
+        if (on && !await Bubble.ok()) await Bubble.ask();
       } else if (j['t'] == 'test') {
         await Ring.i.testRingAfter(5);
         _snack('5 second me test ghanti bajegi — app band karke dekhein');

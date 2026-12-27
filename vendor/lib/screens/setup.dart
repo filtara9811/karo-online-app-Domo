@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../ring.dart';
+import '../bubble.dart';
 import '../theme.dart';
 
 /// Pehli baar: zaroori permissions ek-ek karke (taaki app band ho tab bhi ghanti baje)
@@ -13,7 +14,7 @@ class SetupScreen extends StatefulWidget {
 }
 
 class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
-  final Map<String, bool> ok = {'n': false, 'f': false, 'b': false, 'c': false};
+  final Map<String, bool> ok = {'n': false, 'f': false, 'b': false, 'c': false, 'o': false};
 
   @override
   void initState() {
@@ -37,8 +38,10 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
     final n = await Ring.i.notifOk();
     final b = await Ring.i.batteryOk();
     final c = await Permission.camera.isGranted;
+    final o = await Bubble.ok();
     if (!mounted) return;
     setState(() {
+      ok['o'] = o;
       ok['n'] = n;
       ok['b'] = b;
       ok['c'] = c;
@@ -59,6 +62,9 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
         break;
       case 'c':
         r = (await Permission.camera.request()).isGranted;
+        break;
+      case 'o':
+        r = await Bubble.ask();
         break;
     }
     if (!mounted) return;
@@ -137,6 +143,7 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
           _row('f', Icons.fullscreen_rounded, 'Poori screen alert', 'Lock screen par bhi request dikhe'),
           _row('b', Icons.battery_charging_full_rounded, 'Battery: koi rok nahi', 'Phone app ko band na kare — ghanti chalti rahe'),
           _row('c', Icons.qr_code_scanner_rounded, 'Camera', 'Barcode scan, product photo, bill'),
+          _row('o', Icons.bubble_chart_rounded, 'Floating button', 'Doosre ऐप par bhi 🛒 button — basket / order ki gintee'),
           Container(
             margin: const EdgeInsets.only(top: 4),
             padding: const EdgeInsets.all(12),

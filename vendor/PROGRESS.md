@@ -53,3 +53,8 @@ Har nayi chat me Claude pehle ye file padhe.
 - ✅ Hamesha naya link: releases/download/business-latest/karo-business.apk
 - Purane native screens (login/join/home/pos) code me hain, abhi use nahi hote
 - ⬜ Floating bubble (display over other apps), FCM push, asli OTP
+
+## v1.3 (27 Dec 2026)
+- ✅ Floating 🛒 button (flutter_overlay_window): ऐप peeche jaate hi, gintee = counter basket + naye order; tap → ऐप — `lib/bubble.dart`, `overlayMain`
+- ✅ Setup me "Floating button" permission
+- ✅ Order status grahak tak: web `ko_order_set` (omQ / sdOrdSet) → grahak `ko_order_track`

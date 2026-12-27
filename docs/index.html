@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=331;
+window.KO_V=332;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -27734,7 +27734,7 @@ body:has(#shopsOv.open) #sellFab{display:none!important}
     o.pin=String(1000+Math.floor(Math.random()*9000)); log(o,m==='cod'?'Order bheja · Cash on delivery':`${R(o.amt)} ka payment proof bheja`);
     try{ SD_ORD.unshift({id:o.id,c:'Aap (customer)',it:items+' · '+MODES[m].t+(o.proofs.length?' · 📸 '+o.proofs.length+' screenshot':o.utr?' · UTR '+o.utr:'')+' · 🔑 PIN '+o.pin,amt:o.tot,ad:'Bara Hindu Rao',tm:'abhi',st:'new'}); }catch(e){}
     OTS.unshift(o); save(); closeSm('pwInfo');
-    try{ if(window.koRpc){ const S=SHOPS[si]||[]; koRpc('ko_lead_create',{p:{kind:'order',shop_code:(window.koShopCode?koShopCode(si):''),customer_name:(typeof PCD!=='undefined'&&PCD.name)||'Customer',customer_phone:((typeof PCD!=='undefined'&&PCD.phone)||'').replace(/\D/g,'').slice(-10),service:'🛒 '+(CART[0]?CART[0].name:'Order'),category:S[2]||'',icon:o.em||'🛒',need:`ORDER ${o.id} · ${items} · ₹${o.tot} · ${MODES[m].t}${o.mode==='cod'?'':' · proof bheja'} · PIN ${o.pin}`,area:'Bara Hindu Rao, Delhi'}}).then(j=>{ o.lead=j&&j.id; log(o,'📡 Dukaan ke app me ghanti bheji'+(j&&j.vendors?' ('+j.vendors+' online)':'')); save(); }).catch(e=>console.warn('order lead',e)); } }catch(e){} try{ ctPay=m==='full'?'full':'half'; ctCheckout(); }catch(e){}
+    try{ if(window.koRpc){ const S=SHOPS[si]||[]; koRpc('ko_lead_create',{p:{kind:'order',shop_code:(window.koShopCode?koShopCode(si):''),customer_name:(typeof PCD!=='undefined'&&PCD.name)||'Customer',customer_phone:((typeof PCD!=='undefined'&&PCD.phone)||'').replace(/\D/g,'').slice(-10),service:'🛒 '+(CART[0]?CART[0].name:'Order'),category:S[2]||'',icon:o.em||'🛒',need:`ORDER ${o.id} · ${items} · ₹${o.tot} · ${MODES[m].t}${o.mode==='cod'?'':' · proof bheja'} · PIN ${o.pin}`,area:'Bara Hindu Rao, Delhi'}}).then(j=>{ o.lead=j&&j.id; try{ const sc=window.koShopCode?koShopCode(si):''; if(j&&j.key&&sc&&!/^d/.test(sc)){ o.lkey=j.key; o.real=1; o.st=Math.min(o.st,1); } }catch(_){} log(o,'📡 Dukaan ke app me ghanti bheji'+(j&&j.vendors?' ('+j.vendors+' online)':'')); save(); }).catch(e=>console.warn('order lead',e)); } }catch(e){} try{ ctPay=m==='full'?'full':'half'; ctCheckout(); }catch(e){}
     setTimeout(()=>{ try{ if(m==='cod'&&REQS[0]) REQS[0].kind='💵 Cash on delivery'; }catch(e){} },300);
     setTimeout(()=>o2Open(o.id),1700); }
   /* purane v265 flow se aaye order ko bhi le lo */
@@ -27750,7 +27750,7 @@ body:has(#shopsOv.open) #sellFab{display:none!important}
   window.o2DuePaid=()=>{ const o=find(CUR); if(!o) return; if(!o.duePf&&!o.dueUtr){ toast('📸 Screenshot lagayein'); return; } o.dueOk='upi'; o.dueT=0; o.cd=60; log(o,R(due(o))+' UPI se diye'+(o.dueUtr?' · UTR '+o.dueUtr:'')); save(); paint(); };
   function setSD(o,st){ try{ const v=SD_ORD.find(x=>x.id===o.id); if(v) v.st=st; }catch(e){} }
   const RIDERS=[['Ramesh','DL 4S AB 2231'],['Salman','DL 9C Q 7812'],['Vikas','DL 3S BK 4410']];
-  setInterval(()=>{ let ch=false; OTS.forEach(o=>{ if(!live(o)) return; sync(o); o.cd=Math.max(0,(o.cd||60)-1); const s0=o.st;
+  setInterval(()=>{ let ch=false; OTS.forEach(o=>{ if(!live(o)||o.real) return; sync(o); o.cd=Math.max(0,(o.cd||60)-1); const s0=o.st;
       if(o.st===0&&o.cd<=56){ o.st=1; o.cd=60; log(o,'Dukaan ne payment verify ki ✓'); }
       else if(o.st===1&&(o.auto?o.cd<=55:o.cd<=0)){ o.st=2; o.cd=60; setSD(o,'acc'); log(o,o.auto?'Order auto-accept hua':'Dukaan ne order accept kiya'); }
       else if(o.st===2&&o.cd<=48){ o.st=3; o.cd=60; setSD(o,'out'); o.rider=RIDERS[Math.floor(Math.random()*3)]; log(o,'Packing poori · delivery partner '+o.rider[0]+' nikla'); }
@@ -27764,6 +27764,15 @@ body:has(#shopsOv.open) #sellFab{display:none!important}
   window.o2Open=function(id){ CUR=id; menu=false; closeSm('olOv'); openSm('o2Ov'); paint(); bub(); };
   window.o2Min=function(){ closeSm('o2Ov'); CUR=null; bub(); };
   window.o2Menu=()=>{ menu=!menu; paint(); };
+  /* v332: asli dukaan ka order — status server se (dukaandaar ne jo step dabaya) */
+  const stOf=l=>{ l=String(l||'').toLowerCase(); if(/review|rating/.test(l)) return 4; if(/deliver|le liya|mil gaya/.test(l)) return 4; if(/pick|way|ready|rdy|nikla|pack|kaam|taiyar/.test(l)) return 3; if(/accept/.test(l)) return 2; return null; };
+  let trBusy=0; async function track(force){ if(trBusy||!window.koRpc) return; const L=OTS.filter(o=>o.real&&o.lead&&o.lkey&&live(o)); if(!L.length) return; trBusy=1;
+    try{ const r=await koRpc('ko_order_track',{p_list:L.map(o=>({id:o.lead,key:o.lkey}))}); let ch=false;
+      (r||[]).forEach(x=>{ const o=L.find(q=>q.lead===x.id); if(!o) return; const lg=(x.log||[]).slice().reverse();
+        lg.forEach(e=>{ const k=e.t+'|'+e.l; o.seenL=o.seenL||[]; if(o.seenL.includes(k)) return; o.seenL.push(k); log(o,'🏪 Dukaan: '+e.l); if(/mana|reject/i.test(e.l)){ o.st=-1; o.end=1; ch=true; return; } const n=stOf(e.l); if(n!=null&&n>o.st){ o.st=n; o.cd=60; } ch=true;
+          try{ toast('📦 Aapka order: '+e.l); navigator.vibrate&&navigator.vibrate(60); }catch(_){} }); });
+      if(ch){ save(); paintAll(); } }catch(e){} finally{ trBusy=0; } }
+  window.o2Track=track; setInterval(()=>{ if(!document.hidden) track(); },20000); setTimeout(track,3000);
   window.o2Cancel=()=>{ const o=find(CUR); if(!o) return; if(o.st>=4||o.st<0){ toast('Delivery ho chuki — ab Return / Refund se'); return; } if(!o._cxS){ o._cxS=1; setTimeout(()=>{ o._cxS=0; },4000); toast(o.st>=3?'🛵 Rider raaste me hai — pakka cancel? ⋮ me dobara dabayein':o.st>=2?'📦 Packing ho rahi hai — pakka cancel? Dobara dabayein':'Pakka cancel? Dobara dabayein'); return; } o.st=-1; o.end=1; setSD(o,'rej'); log(o,'Aapne order cancel kiya · '+(o.mode==='cod'?'koi paisa nahi kata':R(o.amt)+' 3-5 din me wapas')); save(); toast('Order cancel ho gaya'); menu=false; paint(); bub(); };
   window.o2Rate=n=>{ const o=find(CUR); if(o){ o.rate=n; save(); paint(); } };
   window.o2ForceCancel=id=>{ const o=find(id); if(!o) return; o.st=-1; log(o,'Grahak ne order cancel kiya'); save(); try{ paint(); bub(); }catch(e){} };
@@ -34664,6 +34673,7 @@ body.ko-stf .q5-p label:first-child,body.ko-stf .q5-st div:nth-child(4),body.ko-
     const r=await RPC('ko_sg_mycode',{p_phone:s.phone,p_pin:s.pin}); V.code=r.code; return V.code; }
   function vSet(id,st){ return RPC('ko_sg_set',Object.assign(auth(),{p_id:id,p_status:st})).catch(()=>{}); }
   window.sgVSet=vSet;
+  try{ SD_ORD.forEach(o=>{ if(o&&typeof o.ph==='string'){ o.mob=o.mob||o.ph; delete o.ph; } }); }catch(e){}
   async function inbox(){ if(V.busy) return; V.busy=true;
     try{ const r=await RPC('ko_sg_inbox',auth()); if(r&&r.code) V.code=r.code; V.list=(r&&r.baskets)||[]; V.staff=(r&&r.staff)||[];
       const fresh=V.list.filter(b=>b.status==='sent'&&!V.seen[b.id]);
@@ -34811,7 +34821,7 @@ body.ko-stf .q5-p label:first-child,body.ko-stf .q5-st div:nth-child(4),body.ko-
     try{ const L=await RPC('ko_shop_orders',auth()); const fresh=(L||[]).filter(o=>!OR.seen[o.id]).reverse();
       fresh.forEach(o=>{ OR.seen[o.id]=1; const x=parse(o);
         if(o.kind==='call'){ notify('📞 '+(o.name||'Grahak')+' call chahte hain',(o.phone||'')+' · dukaan ke page se'); return; }
-        try{ if(typeof SD_ORD!=='undefined'&&!SD_ORD.some(q=>q.ko===o.id)) SD_ORD.unshift({id:'#'+(x.oid||('K-'+o.id)),c:o.name||'Grahak',it:x.it,amt:x.amt,ad:o.area||'',tm:'abhi',st:'new',src:'online',ko:o.id,ph:o.phone||''}); }catch(e){}
+        try{ if(typeof SD_ORD!=='undefined'&&!SD_ORD.some(q=>q.ko===o.id)) SD_ORD.unshift({id:'#'+(x.oid||('K-'+o.id)),c:o.name||'Grahak',it:x.it,amt:x.amt,ad:o.area||'',tm:'abhi',st:'new',src:'online',ko:o.id,mob:o.phone||'',ts:Date.now(),msgs:[]}); }catch(e){}
         notify('🛍️ Naya online order · '+(o.name||'Grahak'),x.it+(x.amt?' · ₹'+x.amt.toLocaleString('en-IN'):'')); });
       if(fresh.length){ try{ localStorage.setItem('ko_ord_seen',JSON.stringify(OR.seen)); }catch(e){} try{ if($('sdShOv')&&$('sdShOv').classList.contains('on')) omRender(); }catch(e){} try{ sdRender(); }catch(e){} }
     }catch(e){} finally{ OR.busy=false; } }
@@ -34905,5 +34915,17 @@ body.ko-stf .q5-p label:first-child,body.ko-stf .q5-st div:nth-child(4),body.ko-
   try{ window.koGate=gate; }catch(e){}
   // panel kisi aur raste se khula ho to band
   setInterval(()=>{ const so=$('sdOv'); if(so&&so.classList.contains('on')&&!allowWeb()){ try{ sdClose(); }catch(e){ so.classList.remove('on'); } } },2500);
+})();
+</script>
+<script id="v332">
+(function(){
+  const sess=()=>{ try{ const s=window.koMyShop&&koMyShop(); return s&&s.pin?s:null; }catch(e){ return null; } };
+  const auth=()=>{ const s=sess(); return s?{p_phone:s.phone,p_pin:s.pin,p_code:null}:{p_phone:null,p_pin:null,p_code:'d'+MY_SHOP}; };
+  try{ const _q=omQ; omQ=function(i,j){ const o=SD_ORD[i]; const before=o&&o.cur; const r=_q.apply(this,arguments);
+      try{ if(o&&o.ko&&window.koRpc&&o.cur>before){ const S=omFlat(o); const st=S[o.cur-1]||[]; koRpc('ko_order_set',Object.assign(auth(),{p_id:o.ko,p_step:o.cur,p_label:'✓ '+(st[1]||'Aage badha')})).then(()=>{ try{ toast('📡 Grahak ko bata diya: '+(st[1]||'')); }catch(e){} }).catch(()=>{}); } }catch(e){}
+      return r; }; window.omQ=omQ; }catch(e){}
+  try{ const _s=sdOrdSet; sdOrdSet=function(i,st){ const o=SD_ORD[i]; const old=o&&o.st; const r=_s.apply(this,arguments);
+      try{ if(o&&o.ko&&window.koRpc&&old!==st&&(st==='acc'||st==='rej')){ const lb=st==='acc'?'✓ Accepted — order pakka':'❌ Dukaan ne mana kiya'+(o.rej?': '+o.rej:''); koRpc('ko_order_set',Object.assign(auth(),{p_id:o.ko,p_step:st==='acc'?2:-1,p_label:lb})).catch(()=>{}); } }catch(e){}
+      return r; }; window.sdOrdSet=sdOrdSet; }catch(e){}
 })();
 </script>
