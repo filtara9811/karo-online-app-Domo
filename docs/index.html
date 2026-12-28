@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=347;
+window.KO_V=348;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -36025,5 +36025,73 @@ body.k9q #ivShO{display:none!important}
   function ivbar(){ const bb=document.querySelector('#ivxOv .ivz-bb'); if(!bb||bb.classList.contains('k9iv')) return; bb.classList.add('k9iv');
     bb.innerHTML=`<div class="r"><button class="wa" onclick="k9Iv('wa')">${WA}WhatsApp bhejein</button><button class="pr" onclick="k9Iv('pr')">${PR}Print nikaalein</button></div><div class="s"><button onclick="k9Iv('img')">Photo save</button><button onclick="k9Iv('pdf')">PDF</button><button class="dn" onclick="ivX()">✓ Done</button></div>`; }
   new MutationObserver(()=>{ try{ ivbar(); }catch(e){} }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<style id="v348-css">
+/* ===== v348: POS grid ⇄ side-category view + filters; Sab products 3 column + list view ===== */
+#posCats .k9vw{flex:none;width:38px;height:38px;border-radius:12px!important;padding:0!important;display:grid!important;place-items:center;background:#17130f!important;color:#F5D58A!important;border:0!important}
+#posCats .k9vw svg,.k9fl .vw svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.k9side{display:flex;gap:8px;align-items:flex-start}
+.k9side #posCats{flex:none;width:72px;flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;position:sticky;top:6px;max-height:calc(100vh - 120px);gap:4px!important;padding:0!important;margin:0!important;background:#fff;border-radius:16px;border:1px solid #EFE5D2;scrollbar-width:none}
+.k9side #posCats button{width:100%!important;flex-direction:column!important;border:0!important;background:none!important;border-radius:0!important;padding:8px 2px!important;font-size:10.5px!important;gap:3px!important;height:auto!important;box-shadow:none!important;position:relative;color:#6b5d45!important}
+.k9side #posCats button img{width:44px!important;height:44px!important;border-radius:50%!important;object-fit:cover;margin:0!important}
+.k9side #posCats button em{position:absolute;top:4px;right:4px;font-size:9px!important;padding:1px 5px!important;min-width:0!important}
+.k9side #posCats button.on{background:#FFF7E8!important;color:#17130f!important;font-weight:800!important}
+.k9side #posCats button.on:after{content:'';position:absolute;right:0;top:10px;bottom:10px;width:3px;border-radius:3px 0 0 3px;background:#16A34A}
+.k9side #posCats .k9vw{width:44px!important;height:36px!important;margin:6px auto!important;border-radius:10px!important}
+.k9side .k9r2{flex:1;min-width:0}
+.k9side #sdPos{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.k9fl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 8px}
+.k9fl button{flex:none;border:1.5px solid #E3D6BD;background:#fff;border-radius:10px;padding:6px 10px;font:700 11px Poppins;cursor:pointer;white-space:nowrap;color:#3d3426}
+.k9fl button.on{background:#17130f;color:#fff;border-color:#17130f}
+/* Sab products: 3 column, chhota; list view */
+#k9Ap .sh{height:70vh!important}
+#k9Ap .sb{width:64px!important}
+#k9Ap .sb button{font-size:9.5px!important;padding:7px 2px!important}
+#k9Ap .sb button i{width:38px!important;height:38px!important}
+#k9Ap .gr{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:0 6px 8px!important}
+#k9Ap .pc{border-radius:12px!important;padding:4px 4px 6px!important}
+#k9Ap .pc .ph{height:84px!important;border-radius:9px!important}
+#k9Ap .pc .ad{top:66px!important;right:6px!important;padding:3px 8px!important;font-size:10.5px!important}
+#k9Ap .pc b{font-size:10.5px!important;margin-top:6px!important}
+#k9Ap .pc small{font-size:9.5px!important}
+#k9Ap .fl .vw{flex:none;width:32px;height:30px;padding:0!important;display:grid;place-items:center;background:#17130f!important;color:#F5D58A;border-color:#17130f!important}
+#k9Ap .fl .vw svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#k9Ap.ls .gr{grid-template-columns:1fr!important}
+#k9Ap.ls .pc{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;column-gap:10px}
+#k9Ap.ls .pc .ph{height:56px!important;width:56px;grid-row:1/3}
+#k9Ap.ls .pc b{margin:0!important;font-size:12.5px!important;align-self:end}
+#k9Ap.ls .pc small{font-size:11px!important;align-self:start}
+#k9Ap.ls .pc .ad{position:static!important;grid-column:3;grid-row:1/3;padding:6px 12px!important;font-size:11.5px!important}
+</style>
+<script id="v348">
+(function(){
+  const $=id=>document.getElementById(id);
+  const GRID='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+  const SIDE='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="18" rx="1.5"/><path d="M13 5h8M13 10h8M13 15h8M13 20h5"/></svg>';
+  const LIST='<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>';
+  const LS=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } }, SS=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+  /* ---------- POS: grid ⇄ side categories ---------- */
+  let SIDEON=LS('ko_pos_side','0')==='1', PF='all';
+  const FL=[['all','Sab'],['stk','Stock me'],['lo','Daam ↑'],['hi','Daam ↓'],['cart','Bill me']];
+  window.k9PosVw=()=>{ SIDEON=!SIDEON; SS('ko_pos_side',SIDEON?'1':'0'); sdPosGrid(); };
+  window.k9PosF=f=>{ PF=f; sdPosGrid(); };
+  const inC=p=>Object.keys(sdCart).filter(k=>k===p[1]||k.startsWith(p[1]+' · ')).reduce((a,k)=>a+(+sdCart[k]||0),0);
+  function layout(){ const cats=$('posCats'), pos=$('sdPos'); if(!cats||!pos) return;
+    if(!cats.querySelector('.k9vw')) cats.insertAdjacentHTML('afterbegin',`<button class="k9vw" onclick="event.stopPropagation();k9PosVw()" aria-label="View badlein">${SIDEON?GRID:SIDE}</button>`);
+    let w=cats.parentNode.classList.contains('k9side')?cats.parentNode:null;
+    if(SIDEON&&!w){ w=document.createElement('div'); w.className='k9side'; cats.parentNode.insertBefore(w,cats); const r=document.createElement('div'); r.className='k9r2'; w.appendChild(cats); w.appendChild(r); r.innerHTML='<div class="k9fl"></div>'; r.appendChild(pos); }
+    if(!SIDEON&&w){ const par=w.parentNode; par.insertBefore(cats,w); par.insertBefore(pos,w); w.remove(); }
+    if(SIDEON){ const ab=cats.querySelector('button[data-c="All"]'), pi=posP().find(p=>p[3]); if(ab&&!ab.querySelector('img')&&pi) ab.insertAdjacentHTML('afterbegin',`<img src="${pi[3]}" alt="">`);
+      const fl=document.querySelector('.k9side .k9fl'); if(fl) fl.innerHTML=FL.map(f=>`<button class="${PF===f[0]?'on':''}" onclick="k9PosF('${f[0]}')">${f[1]}</button>`).join('');
+      const P=posP(); let tiles=[...pos.querySelectorAll('.sd-pi[data-j]')];
+      tiles.forEach(t=>{ const p=P[+t.dataset.j]; let show=true; if(p&&PF==='stk') show=posStk(p)>0; if(p&&PF==='cart') show=inC(p)>0; t.style.display=show?'':'none'; });
+      if(PF==='lo'||PF==='hi'){ tiles.sort((a,b)=>{ const d=posPrice(P[+a.dataset.j])-posPrice(P[+b.dataset.j]); return PF==='lo'?d:-d; }).forEach(t=>pos.appendChild(t)); } } }
+  try{ const _g=sdPosGrid; sdPosGrid=function(){ const r=_g.apply(this,arguments); try{ layout(); }catch(e){ console.log('k9pos',e); } return r; }; window.sdPosGrid=sdPosGrid; layout(); }catch(e){}
+  /* ---------- Sab products: grid ⇄ list ---------- */
+  let APL=LS('ko_ap_list','0')==='1';
+  window.k9ApVw=()=>{ APL=!APL; SS('ko_ap_list',APL?'1':'0'); deco(); };
+  function deco(){ const o=$('k9Ap'); if(!o) return; o.classList.toggle('ls',APL); const fl=o.querySelector('.fl'); if(fl){ let b=fl.querySelector('.vw'); if(!b){ fl.insertAdjacentHTML('afterbegin','<button class="vw" onclick="k9ApVw()"></button>'); b=fl.querySelector('.vw'); } b.innerHTML=APL?GRID:LIST; } }
+  try{ const _a=k9All; k9All=function(){ const r=_a.apply(this,arguments); try{ deco(); }catch(e){} return r; }; window.k9All=k9All; }catch(e){}
 })();
 </script>
