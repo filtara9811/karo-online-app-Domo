@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:android_intent_plus/flag.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
@@ -51,15 +52,18 @@ class Patti {
     } catch (_) {}
   }
 
-  static Future<void> show() async {
+  static Future<void> show({bool force = false}) async {
     try {
       final p = await SharedPreferences.getInstance();
-      if (!(p.getBool('kpOn') ?? true)) return;
+      if (!force && !(p.getBool('kpOn') ?? true)) return;
       final d = jsonDecode(p.getString('kpData') ?? '{}') as Map;
       if (d['off'] is Map && d['off']['patti'] == false) return;
       if (!await ok()) return;
       if (await FlutterOverlayWindow.isActive()) return;
-      final dpr = ui.PlatformDispatcher.instance.views.first.devicePixelRatio;
+      // chaukidaar (background) me screen nahi hoti — pichhla dpr lo
+      final views = ui.PlatformDispatcher.instance.views;
+      final dpr = views.isNotEmpty ? views.first.devicePixelRatio : (p.getDouble('kpDpr') ?? 2.75);
+      if (views.isNotEmpty) await p.setDouble('kpDpr', dpr);
       await FlutterOverlayWindow.showOverlay(
         width: (_wS * dpr).round(),
         height: (_hS * dpr).round(),
@@ -95,6 +99,31 @@ class Patti {
     } catch (_) {}
   }
 
+  /// Chaukidaar: chhota background service — ऐप band ho aur Android patti hata de to wapas lagata hai
+  static Future<void> guard(bool on) async {
+    try {
+      final svc = FlutterBackgroundService();
+      if (!on) {
+        if (await svc.isRunning()) svc.invoke('stop');
+        return;
+      }
+      await svc.configure(
+        androidConfiguration: AndroidConfiguration(
+          onStart: kpGuard,
+          autoStart: false,
+          autoStartOnBoot: true,
+          isForegroundMode: true,
+          initialNotificationTitle: 'Karo Live chalu hai',
+          initialNotificationContent: 'Patti aapke order aur offer dikhati rahegi',
+          foregroundServiceNotificationId: 7311,
+          foregroundServiceTypes: [AndroidForegroundType.specialUse],
+        ),
+        iosConfiguration: IosConfiguration(autoStart: false),
+      );
+      if (!await svc.isRunning()) await svc.startService();
+    } catch (_) {}
+  }
+
   /// patti se ऐप khulne par kya kholna hai (web me koPattiOpen)
   static Future<String?> takeOpen() async {
     try {
@@ -107,6 +136,39 @@ class Patti {
       return null;
     }
   }
+}
+
+@pragma('vm:entry-point')
+Future<void> kpGuard(ServiceInstance service) async {
+  ui.DartPluginRegistrant.ensureInitialized();
+  if (service is AndroidServiceInstance) service.setAsForegroundService();
+  service.on('stop').listen((_) => service.stopSelf());
+  String last = '';
+  Timer.periodic(const Duration(seconds: 20), (_) async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.reload();
+      if (!(p.getBool('kpOn') ?? true)) {
+        service.stopSelf();
+        return;
+      }
+      // ऐप khula hai to patti ऐप ke andar hai; band ho to bahar wali patti zinda rakho
+      if (!(p.getBool('kpFg') ?? false) && !await FlutterOverlayWindow.isActive()) await Patti.show();
+      // notification me bhi chal rahe order ki ek line
+      if (service is AndroidServiceInstance) {
+        String line = 'Patti aapke order aur offer dikhati rahegi';
+        try {
+          final d = jsonDecode(p.getString('kpData') ?? '{}') as Map;
+          final o = ((d['orders'] as List?) ?? []).cast<Map>();
+          if (o.isNotEmpty) line = '🛍️ ${o.first['shop'] ?? 'Order'} · ${o.first['strip'] ?? ''}';
+        } catch (_) {}
+        if (line != last) {
+          last = line;
+          service.setForegroundNotificationInfo(title: 'Karo Live', content: line);
+        }
+      }
+    } catch (_) {}
+  });
 }
 
 class PattiApp extends StatelessWidget {
@@ -407,7 +469,7 @@ class _PS extends State<_P> with TickerProviderStateMixin {
       builder: (_, ch) => Container(
         width: 42,
         height: 46,
-        decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(9), boxShadow: [
+        decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF28A3A), Color(0xFFD9560A)]), borderRadius: BorderRadius.circular(9), boxShadow: [
           const BoxShadow(color: Colors.black38, blurRadius: 5, offset: Offset(0, 2)),
           if (glow.value > 0) BoxShadow(color: Color.fromRGBO(245, 197, 66, .7 * glow.value), blurRadius: 10, spreadRadius: 2.5 * glow.value),
         ]),
@@ -419,8 +481,8 @@ class _PS extends State<_P> with TickerProviderStateMixin {
             child: Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text('${DateTime.now().day}', style: _ts(11.5, FontWeight.w800, Colors.white)),
-                Text(x.em, maxLines: 1, overflow: TextOverflow.clip, style: _ts(8, FontWeight.w800, const Color(0xFFFFB27A))),
-                Text(x.sub, maxLines: 1, overflow: TextOverflow.clip, style: _ts(6.5, FontWeight.w600, const Color(0xFFD9CFC0))),
+                Text(x.em, maxLines: 1, overflow: TextOverflow.clip, style: _ts(8, FontWeight.w800, Colors.white)),
+                Text(x.sub, maxLines: 1, overflow: TextOverflow.clip, style: _ts(6.5, FontWeight.w600, const Color(0xFFFFE6D3))),
               ]),
             ),
           ),

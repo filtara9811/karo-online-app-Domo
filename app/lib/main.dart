@@ -19,6 +19,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'splash.dart';
 import 'patti.dart';
+import 'package:android_intent_plus/android_intent.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Karo Online — Customer app
@@ -105,6 +106,7 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    SharedPreferences.getInstance().then((p) => p.setBool('kpFg', true));
     Future.delayed(const Duration(seconds: 3), _checkUpdate);
     _voiceCh.setMethodCallHandler((c) async {
       try { await _c.runJavaScript('window.koVoiceCb&&koVoiceCb(${jsonEncode(c.method)},${jsonEncode('${c.arguments ?? ''}')})'); } catch (_) {}
@@ -216,6 +218,31 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
   Future<void> _onPatti(String raw) async {
     try {
       final j = jsonDecode(raw);
+      if (j is Map && j['t'] == 'test') {
+        final p = await SharedPreferences.getInstance();
+        await p.setBool('kpOn', true);
+        if (!await Patti.ok()) {
+          await Patti.ask();
+        } else {
+          await Patti.show(force: true);
+          await Patti.guard(true);
+          Future.delayed(const Duration(seconds: 6), Patti.hide);
+        }
+        Future.delayed(const Duration(seconds: 2), _permToWeb);
+        return;
+      }
+      if (j is Map && j['t'] == 'batt') {
+        try {
+          await const AndroidIntent(action: 'android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS').launch();
+        } catch (_) {}
+        return;
+      }
+      if (j is Map && j['t'] == 'off') {
+        final p = await SharedPreferences.getInstance();
+        await p.setBool('kpOn', j['on'] == true);
+        await Patti.guard(j['on'] == true);
+        return;
+      }
       if (j is Map && j['t'] == 'perm') {
         final p = await SharedPreferences.getInstance();
         await p.setBool('kpOn', true);
@@ -283,6 +310,8 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
     try {
       final ok = await Patti.ok();
       final e = await Patti.err();
+      final p = await SharedPreferences.getInstance();
+      if (ok && (p.getBool('kpOn') ?? true)) Patti.guard(true);
       await _c.runJavaScript('window.koPattiPerm&&koPattiPerm(${ok ? 'true' : 'false'},${jsonEncode(e)})');
     } catch (_) {}
   }
@@ -301,9 +330,11 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState st) {
     if (st == AppLifecycleState.paused) {
       _pausedAt = DateTime.now();
+      SharedPreferences.getInstance().then((p) => p.setBool('kpFg', false));
       Patti.show();
     }
     if (st == AppLifecycleState.resumed) {
+      SharedPreferences.getInstance().then((p) => p.setBool('kpFg', true));
       Patti.hide();
       Future.delayed(const Duration(milliseconds: 900), _fromPatti);
       Future.delayed(const Duration(milliseconds: 1500), () async {

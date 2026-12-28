@@ -120,6 +120,8 @@ jobs:
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+              <uses-permission android:name="android.permission.WAKE_LOCK"/>
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
           '''
           if 'android.permission.INTERNET' not in s:
               s=s.replace('<application','%s<application'%perms,1)
@@ -157,6 +159,15 @@ jobs:
               </service>
           '''
           if 'OverlayService' not in s: s=s.replace('</application>',ov+'    </application>',1)
+          bg='''        <service android:name="id.flutter.flutter_background_service.BackgroundService"
+                  android:exported="false" android:stopWithTask="false" android:enabled="true"
+                  android:foregroundServiceType="specialUse"
+                  tools:replace="android:foregroundServiceType,android:exported,android:stopWithTask,android:enabled">
+                  <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                      android:value="Grahak ki Karo Live patti ko chalu rakhna (order, OTP, delivery ki khabar)"/>
+              </service>
+          '''
+          if 'flutter_background_service.BackgroundService' not in s: s=s.replace('</application>',bg+'    </application>',1)
           open(m,'w').write(s)
           print(open(m).read())
           # Gmail chunne ke liye Android account picker

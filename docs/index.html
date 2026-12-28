@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=343;
+window.KO_V=344;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -35309,7 +35309,7 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
       <div class="kx-row" onclick="koPattiTog('patti')"><span>📺 Patti dikhe</span><em class="${o.patti?'':'m'}">${o.patti?'Chalu':'Band'}</em></div>
       ${K.map(k=>{ const on=!(o.kinds||[]).includes(k[0]); return `<div class="kx-row" onclick="koPattiTog('${k[0]}')"><span>${k[1]}</span><em class="${on?'':'m'}">${on?'Chalu':'Band'}</em></div>`; }).join('')}
       <div class="kx-nt">Order, OTP aur refund ki khabar hamesha aayegi</div>`); };
-  window.koPattiTog=function(k){ const o=OFF(); if(k==='patti') o.patti=!o.patti; else { o.kinds=o.kinds||[]; const i=o.kinds.indexOf(k); if(i>=0) o.kinds.splice(i,1); else o.kinds.push(k); } SV('ko_kx_off',o); lastPost=''; post(); paint(); koPattiSet(); };
+  window.koPattiTog=function(k){ const o=OFF(); if(k==='patti'){ o.patti=!o.patti; try{ window.KoPatti&&KoPatti.postMessage(JSON.stringify({t:'off',on:o.patti})); }catch(e){} } else { o.kinds=o.kinds||[]; const i=o.kinds.indexOf(k); if(i>=0) o.kinds.splice(i,1); else o.kinds.push(k); } SV('ko_kx_off',o); lastPost=''; post(); paint(); koPattiSet(); };
 
   /* ---------- 8) Dukaandar: Kamai & Inaam ---------- */
   window.koKamai=async function(){ const S=shop(); const body=x=>sheet('kxKmOv',`<div class="kx-hd"><b>💰 Kamai & Inaam<small>Spin · kaam · dukaan bulao</small></b><button class="kx-x" onclick="kxClose('kxKmOv')">✕</button></div>${x}`);
@@ -35558,7 +35558,10 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
 .kx-rin button{width:46px;height:46px;border-radius:50%;border:0;font-size:18px;flex:none}.kx-rin .mic{background:#fff7ed;border:1.5px solid #fed7aa}.kx-rin .go{background:#ee6a0d;color:#fff}
 .kx-perm{background:#fff7ed;border:1.5px solid #fdba74;border-radius:14px;padding:11px 12px;margin-bottom:10px;font-family:Poppins,system-ui}
 .kx-perm b{display:block;font:800 13.5px Poppins;color:#9a3412}.kx-perm small{display:block;font:600 11.5px/1.45 Poppins;color:#7c2d12;margin-top:3px}.kx-perm small.er{color:#b91c1c;font-size:10.5px;word-break:break-word}
+.kx-perm.ok{background:#ecfdf3;border-color:#86efac}.kx-perm.ok b{color:#15803d}.kx-perm.ok small{color:#166534}.kx-perm .r{display:flex;gap:8px}.kx-perm button.l{background:#fff;color:#1d1a14;border:1.5px solid #e3d6bd}
 .kx-perm button{margin-top:8px;height:38px;border:0;border-radius:11px;background:#ee6a0d;color:#fff;font:800 12.5px Poppins;padding:0 16px}
+
+.kx-tile:not(.v){background:linear-gradient(135deg,#F28A3A,#D9560A)}.kx-tile:not(.v) em{color:#fff}.kx-tile:not(.v) i{color:#FFE6D3}
 </style>
 <script id="v343">
 (function(){
@@ -35567,7 +35570,9 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
   const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   let PERM=null, PERR='';
   window.koPattiPerm=function(ok,err){ PERM=!!ok; PERR=String(err||''); const o=$('kxLiveOv'); if(o&&o.classList.contains('on')) paintPerm(); };
-  function permCard(){ if(!window.KoPatti||PERM!==false) return '';
+  function permCard(){ if(!window.KoPatti) return '';
+    if(PERM===true) return `<div class="kx-perm ok"><b>📺 Patti chalu hai ✓</b><small>ऐप band karne par bhi har screen par dikhegi. Phone kabhi-kabhi band kar de to: Battery → "No restrictions" aur Autostart ON karein.</small>${PERR?`<small class="er">Pichhli galti: ${E(PERR)}</small>`:''}<div class="r"><button onclick="try{KoPatti.postMessage(JSON.stringify({t:'test'}))}catch(e){}">📺 Abhi test karein</button><button class="l" onclick="try{KoPatti.postMessage(JSON.stringify({t:'batt'}))}catch(e){}">🔋 Battery setting</button></div></div>`;
+    if(PERM!==false) return '';
     return `<div class="kx-perm"><b>📺 Patti abhi band hai</b><small>Doosra ऐप chalate hue order, OTP aur Rani dekhne ke liye "doosre ऐप ke upar dikhayein" ki anumati dein.</small>${PERR?`<small class="er">Kaaran: ${E(PERR)}</small>`:''}<button onclick="try{KoPatti.postMessage(JSON.stringify({t:'perm'}))}catch(e){}">Anumati dein ›</button></div>`; }
   function paintPerm(){ const w=$('kxPermBox'); if(w) w.innerHTML=permCard(); }
   const ords=()=>{ try{ return JSON.parse(localStorage.getItem('ko_ots')||'[]').filter(o=>o&&o.st>=0&&!o.end&&o.st<4); }catch(e){ return []; } };
