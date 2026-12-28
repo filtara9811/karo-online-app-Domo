@@ -18,6 +18,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'splash.dart';
+import 'patti.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Karo Online — Customer app
 /// LIVE: ऐप khulte hi GitHub Pages se taaza version load hota hai — GitHub par
@@ -27,6 +29,13 @@ const kLiveUrl = 'https://filtara9811.github.io/karo-online-app-Domo/';
 
 /// ऐप-के-अंदर update: GitHub Release (latest) me rakhi version.json + APK
 const kRel = 'https://github.com/filtara9811/karo-online-app-Domo/releases/latest/download';
+/// Floating patti (doosre ऐप ke upar) — flutter_overlay_window isi naam ka entry dhoondhta hai
+@pragma('vm:entry-point')
+void overlayMain() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const PattiApp());
+}
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -108,6 +117,7 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
       ..addJavaScriptChannel('KaroFile', onMessageReceived: (m) => _onFile(m.message))
       ..addJavaScriptChannel('KoAuth', onMessageReceived: (m) => _onAuth(m.message))
       ..addJavaScriptChannel('KoVoice', onMessageReceived: (m) => _onVoice(m.message))
+      ..addJavaScriptChannel('KoPatti', onMessageReceived: (m) => _onPatti(m.message))
       ..setNavigationDelegate(NavigationDelegate(
         onPageFinished: (_) async {
           await _c.runJavaScript(_bridge);
@@ -116,6 +126,7 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
             await _c.runJavaScript("document.documentElement.style.setProperty('--sat','${sat.toStringAsFixed(1)}px');document.documentElement.classList.add('in-app');");
           }
           if (mounted) setState(() => _loading = false);
+          Future.delayed(const Duration(seconds: 3), _fromPatti);
         },
         onWebResourceError: (err) {
           // live page na mile (net nahi / Pages band) to offline copy
@@ -199,10 +210,71 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  // ---- floating patti: web se data, ऐप band par dikhe, khulte hi chhupe ----
+  bool _pAskShown = false;
+  Future<void> _onPatti(String raw) async {
+    try {
+      final j = jsonDecode(raw);
+      if (j is Map && j['t'] == 'perm') {
+        final p = await SharedPreferences.getInstance();
+        await p.setBool('kpOn', true);
+        if (!await Patti.ok()) await Patti.ask();
+        return;
+      }
+    } catch (_) {}
+    await Patti.save(raw);
+    if (_pAskShown) return;
+    _pAskShown = true;
+    try {
+      final p = await SharedPreferences.getInstance();
+      if ((p.getBool('kpAsked') ?? false) || await Patti.ok()) return;
+      await Future.delayed(const Duration(seconds: 25));
+      if (!mounted) return;
+      await p.setBool('kpAsked', true);
+      final yes = await showModalBottomSheet<bool>(
+        context: context,
+        backgroundColor: const Color(0xFFFDFAF3),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        builder: (c) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('📺 Karo Live patti', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            const Text('Order kahan hai, OTP, aaj ke offer aur roz ka spin — phone ke kinare ek chhoti patti me, doosra ऐप chalate hue bhi. Kabhi bhi band kar sakte hain.',
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, height: 1.45, color: Color(0xFF6D5F43))),
+            const SizedBox(height: 14),
+            SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: FilledButton(
+                    style: FilledButton.styleFrom(backgroundColor: const Color(0xFFEE6A0D)), onPressed: () => Navigator.pop(c, true), child: const Text('Haan, chalu karein', style: TextStyle(fontWeight: FontWeight.w800)))),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Abhi nahi')),
+          ]),
+        ),
+      );
+      if (yes == true) await Patti.ask();
+    } catch (_) {}
+  }
+
+  Future<void> _fromPatti() async {
+    final t = await Patti.takeOpen();
+    if (t == null || t.isEmpty) return;
+    final i = t.indexOf(':');
+    final k = i < 0 ? t : t.substring(0, i), id = i < 0 ? '' : t.substring(i + 1);
+    try {
+      await _c.runJavaScript('window.koPattiOpen&&koPattiOpen(${jsonEncode(k)},${jsonEncode(id)})');
+    } catch (_) {}
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState st) {
-    if (st == AppLifecycleState.paused) _pausedAt = DateTime.now();
+    if (st == AppLifecycleState.paused) {
+      _pausedAt = DateTime.now();
+      Patti.show();
+    }
     if (st == AppLifecycleState.resumed) {
+      Patti.hide();
+      Future.delayed(const Duration(milliseconds: 900), _fromPatti);
       _checkUpdate();
       // 10 minute se zyada band rahi to screens ka taaza version
       if (DateTime.now().difference(_pausedAt).inMinutes >= 10 && !_offline) {

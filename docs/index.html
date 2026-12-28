@@ -35237,7 +35237,8 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
       <div class="kx-sec">ABHI ${S.length?'· '+S.length:''}</div>${S.length?S.map(s=>`<div class="kx-li" onclick="koSlotOpen(${s.id})"><span class="ic">${E(String(s.em||'✨').split(' ')[0])}</span><div class="tx"><b>${E(s.title)}</b><small>${E((s.sponsor?s.sponsor+' · ':'')+(s.body||''))}</small></div><span class="go">${E(s.cta||'Dekhein')} ›</span></div>`).join(''):'<div class="kx-nt">Abhi koi offer nahi — thodi der me naye aayenge</div>'}
       ${later.length?`<div class="kx-sec">AAJ AAGE</div>`+later.map(s=>`<div class="kx-li" style="opacity:.75"><span class="ic" style="background:#efe7d6;color:#8a7a5a;font-size:11px">${E(s.from)}</span><div class="tx"><b>${E(s.title)}</b><small>${E(s.from)}–${E(s.to)} baje</small></div></div>`).join(''):''}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="kx-btn" style="margin:0" onclick="koSpin()">🎡 Roz ka spin${spunToday()?' ✓':''}</button><button class="kx-btn d" style="margin:0" onclick="koWallet()">🪙 Wallet</button></div>
-      <button class="kx-btn l" onclick="koWallet('refer')">🎁 Dost ko bulayein — dono ko coin</button>`); };
+      <button class="kx-btn l" onclick="koWallet('refer')">🎁 Dost ko bulayein — dono ko coin</button>
+      ${window.KoPatti?`<button class="kx-btn l" onclick="try{KoPatti.postMessage(JSON.stringify({t:'perm'}))}catch(e){}">📺 Patti doosre ऐप ke upar bhi dikhe</button>`:''}`); };
 
   /* Offer ki chaudi screen */
   window.koSlotOpen=function(id){ const s=(FEED.slots||[]).find(x=>x.id===id); if(!s) return; RPC('ko_slot_hit',{p_id:id,p_who:DEV,p_kind:'tap',p_city:me().city,p_phone:null}).catch(()=>{});

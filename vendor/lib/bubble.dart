@@ -159,7 +159,8 @@ class _R {
 
 class _PattiState extends State<_Patti> with TickerProviderStateMixin {
   List<_R> leads = [], ords = [];
-  List<Map<String, dynamic>> prog = [], low = [];
+  List<Map<String, dynamic>> prog = [], low = [], slots = [];
+  bool spun = false;
   String sale = '₹0', plan = 'free', planL = 'FREE';
   int orders = 0;
   bool mute = false, online = true, vib = true, menu = false;
@@ -274,6 +275,16 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
         ords = OO;
         prog = P;
         low = _maps(w['low']);
+        try {
+          final sj = jsonDecode(p.getString('ovSlots') ?? '{}') as Map;
+          final tn = DateTime.now().hour * 60 + DateTime.now().minute;
+          int mm(String x) => (int.tryParse(x.split(':').first) ?? 0) * 60 + (int.tryParse(x.split(':').length > 1 ? x.split(':')[1] : '0') ?? 0);
+          slots = _maps(sj['slots']).where((s) {
+            final a = mm('${s['from'] ?? '0:0'}'), b = mm('${s['to'] ?? '23:59'}');
+            return a <= b ? (tn >= a && tn <= b) : (tn >= a || tn <= b);
+          }).toList();
+          spun = sj['spun'] == true;
+        } catch (_) {}
         plan = '${w['plan'] ?? 'free'}';
         planL = '${w['pl'] ?? 'FREE'}';
         sale = s;
@@ -538,6 +549,21 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
     final e = ords.isNotEmpty ? ords.first : (leads.isNotEmpty ? leads.first : null);
     final pr = prog.isNotEmpty ? prog.first : null;
     final cnt = [if (ords.isNotEmpty) '${ords.length} order', if (leads.isNotEmpty) '${leads.length} lead', if (prog.isNotEmpty) '${prog.length} chal rahe'].join(' · ');
+    final sl = slots.isNotEmpty ? slots[(DateTime.now().minute ~/ 1) % slots.length] : null;
+    if (e == null && pr == null && sl != null && online) {
+      return Container(
+        width: 150,
+        padding: const EdgeInsets.only(left: 9),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${'${sl['em'] ?? '✨'}'.split(' ').first} ${sl['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(12, FontWeight.w800, Colors.white)),
+          Text('${sl['body'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(10.5, FontWeight.w600, const Color(0xFFEDE6D6))),
+          const SizedBox(height: 5),
+          Text('Aaj: $sale · $orders order', maxLines: 1, style: _ts(9.5, FontWeight.w700, const Color(0xFF4ADE80))),
+          const SizedBox(height: 2),
+          Text('Dobara tap → list + inaam', maxLines: 1, style: _ts(9.5, FontWeight.w700, const Color(0xFFFFD27A))),
+        ]),
+      );
+    }
     return Container(
       width: 150,
       padding: const EdgeInsets.only(left: 9),
@@ -824,6 +850,41 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
                             Text('Koi nayi ${tab == 0 ? 'lead' : 'order'} nahi. Aate hi ghanti bajegi.', textAlign: TextAlign.center, style: _ts(11, FontWeight.w600, _mut)),
                           ]),
                         ),
+                      if (list.isEmpty) ...[
+                        Padding(padding: const EdgeInsets.fromLTRB(2, 4, 2, 0), child: Text('💰 KAMAI & INAAM', style: _ts(10.5, FontWeight.w800, const Color(0xFF7C3AED)))),
+                        GestureDetector(
+                          onTap: () => _openApp('sp:'),
+                          child: Container(
+                            margin: const EdgeInsets.only(top: 6),
+                            height: 36,
+                            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFEE6A0D), Color(0xFFF59E0B)]), borderRadius: BorderRadius.circular(11)),
+                            alignment: Alignment.center,
+                            child: Text(spun ? '🎡 Aaj ka spin ✓' : '🎡 Roz ka spin — lead coin', style: _ts(12, FontWeight.w800, Colors.white)),
+                          ),
+                        ),
+                        ...slots.where((s) => s['kind'] != 'spin').take(3).map((s) => GestureDetector(
+                              onTap: () => _openApp('sl:${s['id']}'),
+                              child: Container(
+                                margin: const EdgeInsets.only(top: 6),
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFEFE5D2))),
+                                child: Row(children: [
+                                  Text('${s['em'] ?? '✨'}'.split(' ').first, style: const TextStyle(fontSize: 16, decoration: TextDecoration.none)),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    Text('${s['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(11.5, FontWeight.w800, _ink)),
+                                    Text('${s['body'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(10, FontWeight.w600, _mut)),
+                                  ])),
+                                  Text('${s['cta'] ?? 'Kholein'} ›', style: _ts(10, FontWeight.w800, const Color(0xFFC2410C))),
+                                ]),
+                              ),
+                            )),
+                        GestureDetector(
+                          onTap: () => _openApp('km:'),
+                          child: Padding(padding: const EdgeInsets.only(top: 8), child: Text('🎁 Dukaan bulao, 50 lead coin paao ›', textAlign: TextAlign.center, style: _ts(11, FontWeight.w800, const Color(0xFF7C3AED)))),
+                        ),
+                      ],
                       ...list.map(_card),
                       if (tab == 1 && prog.isNotEmpty) ...[
                         Padding(padding: const EdgeInsets.fromLTRB(2, 10, 2, 0), child: Text('CHAL RAHE ORDER · ${prog.length}', style: _ts(10.5, FontWeight.w800, const Color(0xFFB45309)))),
