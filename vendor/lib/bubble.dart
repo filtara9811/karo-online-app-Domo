@@ -50,7 +50,10 @@ class Bubble {
       }
       if (!await ok()) return;
       if (await FlutterOverlayWindow.isActive()) return;
-      final dpr = ui.PlatformDispatcher.instance.views.first.devicePixelRatio;
+      // background service me screen (view) nahi hoti — pichhli baar ka dpr lo
+      final views = ui.PlatformDispatcher.instance.views;
+      final dpr = views.isNotEmpty ? views.first.devicePixelRatio : (p.getDouble('dpr') ?? 2.75);
+      if (views.isNotEmpty) await p.setDouble('dpr', dpr);
       await FlutterOverlayWindow.showOverlay(
         width: (_wSmall * dpr).round(),
         height: (_hSmall * dpr).round(),

@@ -127,6 +127,7 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
           }
           if (mounted) setState(() => _loading = false);
           Future.delayed(const Duration(seconds: 3), _fromPatti);
+          Future.delayed(const Duration(seconds: 4), _permToWeb);
         },
         onWebResourceError: (err) {
           // live page na mile (net nahi / Pages band) to offline copy
@@ -219,6 +220,7 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
         final p = await SharedPreferences.getInstance();
         await p.setBool('kpOn', true);
         if (!await Patti.ok()) await Patti.ask();
+        Future.delayed(const Duration(seconds: 2), _permToWeb);
         return;
       }
     } catch (_) {}
@@ -230,7 +232,17 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
       if ((p.getBool('kpAsked') ?? false) || await Patti.ok()) return;
       await Future.delayed(const Duration(seconds: 25));
       if (!mounted) return;
+      await _askPatti();
+    } catch (_) {}
+  }
+
+  /// Patti ki anumati (doosre ऐप ke upar dikhna) — saaf samjhakar maango
+  Future<void> _askPatti() async {
+    try {
+      final p = await SharedPreferences.getInstance();
       await p.setBool('kpAsked', true);
+      await p.setInt('kpAskedAt', DateTime.now().millisecondsSinceEpoch);
+      if (!mounted) return;
       final yes = await showModalBottomSheet<bool>(
         context: context,
         backgroundColor: const Color(0xFFFDFAF3),
@@ -242,6 +254,13 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
             const SizedBox(height: 8),
             const Text('Order kahan hai, OTP, aaj ke offer aur roz ka spin — phone ke kinare ek chhoti patti me, doosra ऐप chalate hue bhi. Kabhi bhi band kar sakte hain.',
                 textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, height: 1.45, color: Color(0xFF6D5F43))),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: const Color(0xFFFFF7ED), borderRadius: BorderRadius.circular(12)),
+              child: const Text('Agli screen par "Karo Online" chunein aur "Doosre ऐप ke upar dikhayein / Display over other apps" ko ON karein, phir wapas aayein.',
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.4, fontWeight: FontWeight.w700, color: Color(0xFF9A3412))),
+            ),
             const SizedBox(height: 14),
             SizedBox(
                 width: double.infinity,
@@ -252,7 +271,19 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
           ]),
         ),
       );
-      if (yes == true) await Patti.ask();
+      if (yes == true) {
+        await p.setBool('kpOn', true);
+        await Patti.ask();
+      }
+      _permToWeb();
+    } catch (_) {}
+  }
+
+  Future<void> _permToWeb() async {
+    try {
+      final ok = await Patti.ok();
+      final e = await Patti.err();
+      await _c.runJavaScript('window.koPattiPerm&&koPattiPerm(${ok ? 'true' : 'false'},${jsonEncode(e)})');
     } catch (_) {}
   }
 
@@ -275,6 +306,14 @@ class _WebHomeState extends State<WebHome> with WidgetsBindingObserver {
     if (st == AppLifecycleState.resumed) {
       Patti.hide();
       Future.delayed(const Duration(milliseconds: 900), _fromPatti);
+      Future.delayed(const Duration(milliseconds: 1500), () async {
+        _permToWeb();
+        try {
+          final p = await SharedPreferences.getInstance();
+          final at = p.getInt('kpAskedAt') ?? 0;
+          if (!await Patti.ok() && (p.getBool('kpOn') ?? true) && DateTime.now().millisecondsSinceEpoch - at > 2 * 86400000) _askPatti();
+        } catch (_) {}
+      });
       _checkUpdate();
       // 10 minute se zyada band rahi to screens ka taaza version
       if (DateTime.now().difference(_pausedAt).inMinutes >= 10 && !_offline) {

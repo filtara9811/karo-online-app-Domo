@@ -8,6 +8,7 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'bubble.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'api.dart';
@@ -219,6 +220,12 @@ Future<void> bgMain(ServiceInstance service) async {
       final p = await SharedPreferences.getInstance();
       await p.reload();
       if (!(p.getBool('online') ?? true)) return;
+      // Patti ka chaukidaar: ऐप band ho aur patti Android ne hata di ho to wapas lagao (~har 30 sec)
+      if (st % 4 == 0 && !(p.getBool('appFg') ?? false)) {
+        try {
+          await Bubble.show();
+        } catch (_) {}
+      }
       if (++st % 2 == 0) await shopTick(p);
       final vid = p.getString('vendorId') ?? '';
       if (vid.isEmpty) return;

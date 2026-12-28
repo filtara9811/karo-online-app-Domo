@@ -71,7 +71,22 @@ class Patti {
         overlayTitle: 'Karo Online',
         overlayContent: 'Aapke order aur aaj ke offer',
       );
-    } catch (_) {}
+      await p.remove('kpErr');
+    } catch (e) {
+      try {
+        (await SharedPreferences.getInstance()).setString('kpErr', '$e'.substring(0, '$e'.length.clamp(0, 160)));
+      } catch (_) {}
+    }
+  }
+
+  static Future<String> err() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.reload();
+      return p.getString('kpErr') ?? '';
+    } catch (_) {
+      return '';
+    }
   }
 
   static Future<void> hide() async {

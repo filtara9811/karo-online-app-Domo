@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=342;
+window.KO_V=343;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -35194,7 +35194,7 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
     if(x.s) return {b:x.s.title||'Offer',s:(x.s.sponsor?x.s.sponsor+' · ':'')+(x.s.body||''),u:'Dobara tap → '+(x.s.cta||'Dekhein'),st:-2};
     return {b:'🙏 Namaste! Karo Live',s:'Order, offer, spin — sab yahan',u:'Dobara tap → kholein',st:-2}; }
   function paint(){ if(VEND()) return; ensure(); if(!P) return; const off=!OFF().patti;
-    const busy=document.querySelector('.kx-ov.on, #adOv.on, #sdOv.on, .sm-ov.on, #kbGate.on, #sgOv.on');
+    const busy=document.querySelector('.kx-ov.on, #adOv.on, #sdOv.on, .sm-ov.on, #kbGate.on, #sgOv.on, #raniOv.on, #kxFull.on');
     P.classList.toggle('on',!off&&!busy&&!document.body.classList.contains('splashing')&&!((()=>{ const sp=document.getElementById('splash'); return sp&&sp.offsetParent!==null&&getComputedStyle(sp).display!=='none'&&getComputedStyle(sp).visibility!=='hidden'&&+getComputedStyle(sp).opacity>0.05; })()));
     const x=current(); if(!x) return; if(x.s) view(x.s); const m=msg(x);
     P.innerHTML=koTileHTML(x)+`<div class="m"><b>${E(m.b)}</b><small>${E(m.s)}</small>${m.st>=0?`<div class="kx-br">${[0,1,2,3,4].map(i=>`<s class="${i<m.st?'d':i===m.st?'c':''}"></s>`).join('')}</div>`:''}<u>${E(m.u)}</u></div>`; }
@@ -35543,5 +35543,67 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
   /* home ke naksho par lagao */
   function tryMini(){ if(VEND()) return; [$('mapHdr'),$('shopMap')].forEach(b=>{ if(b&&b.offsetParent!==null) mini(b); }); }
   setTimeout(tryMini,2500); setInterval(tryMini,4000);
+})();
+</script>
+<style id="v343-css">
+.kx-tabs{display:flex;gap:4px;background:#efe7d6;border-radius:14px;padding:4px;margin:0 0 10px}
+.kx-tabs button{flex:1;height:38px;border:0;border-radius:11px;background:transparent;font:800 13px Poppins,system-ui;color:#8a7a5a}
+.kx-tabs button.on{background:#1d1a14;color:#f7e9c8}
+.kx-tabs i{font-style:normal;background:#16a34a;color:#fff;border-radius:9px;padding:1px 7px;font-size:11px;margin-left:4px}
+.kx-rm{background:#fff;border:1px solid #efe5d2;border-radius:4px 16px 16px 16px;padding:11px 13px;font:600 13.5px/1.55 Poppins,'Noto Sans Devanagari',system-ui;color:#1d1a14}
+.kx-rch{display:flex;gap:7px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}.kx-rch::-webkit-scrollbar{display:none}
+.kx-rch button{flex:none;border:1.5px solid #e8dcc5;background:#fff;border-radius:99px;padding:8px 13px;font:700 12.5px Poppins;color:#3d3426}
+.kx-rin{display:flex;gap:7px;align-items:center;margin-top:10px}
+.kx-rin input{flex:1;min-width:0;height:46px;border:1.5px solid #e8dcc5;border-radius:23px;padding:0 16px;font:600 14px Poppins;background:#fff;color:#1d1a14}
+.kx-rin button{width:46px;height:46px;border-radius:50%;border:0;font-size:18px;flex:none}.kx-rin .mic{background:#fff7ed;border:1.5px solid #fed7aa}.kx-rin .go{background:#ee6a0d;color:#fff}
+.kx-perm{background:#fff7ed;border:1.5px solid #fdba74;border-radius:14px;padding:11px 12px;margin-bottom:10px;font-family:Poppins,system-ui}
+.kx-perm b{display:block;font:800 13.5px Poppins;color:#9a3412}.kx-perm small{display:block;font:600 11.5px/1.45 Poppins;color:#7c2d12;margin-top:3px}.kx-perm small.er{color:#b91c1c;font-size:10.5px;word-break:break-word}
+.kx-perm button{margin-top:8px;height:38px;border:0;border-radius:11px;background:#ee6a0d;color:#fff;font:800 12.5px Poppins;padding:0 16px}
+</style>
+<script id="v343">
+(function(){
+  /* ===== v343: ऐप ke andar wala Live popup bhi Rani + Order status · patti ki anumati dikhana · naksha par purane gol icon/zoom hatana ===== */
+  const $=id=>document.getElementById(id);
+  const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  let PERM=null, PERR='';
+  window.koPattiPerm=function(ok,err){ PERM=!!ok; PERR=String(err||''); const o=$('kxLiveOv'); if(o&&o.classList.contains('on')) paintPerm(); };
+  function permCard(){ if(!window.KoPatti||PERM!==false) return '';
+    return `<div class="kx-perm"><b>📺 Patti abhi band hai</b><small>Doosra ऐप chalate hue order, OTP aur Rani dekhne ke liye "doosre ऐप ke upar dikhayein" ki anumati dein.</small>${PERR?`<small class="er">Kaaran: ${E(PERR)}</small>`:''}<button onclick="try{KoPatti.postMessage(JSON.stringify({t:'perm'}))}catch(e){}">Anumati dein ›</button></div>`; }
+  function paintPerm(){ const w=$('kxPermBox'); if(w) w.innerHTML=permCard(); }
+  const ords=()=>{ try{ return JSON.parse(localStorage.getItem('ko_ots')||'[]').filter(o=>o&&o.st>=0&&!o.end&&o.st<4); }catch(e){ return []; } };
+  const _live=window.koLive;
+  let TAB='r';
+  window.koLive=function(tab){ if(typeof _live!=='function') return; _live();
+    const o=$('kxLiveOv'); const sh=o&&o.querySelector('.kx-sh'); if(!sh) return;
+    const hd=sh.querySelector('.kx-hd'); const rest=[...sh.children].filter(c=>c!==hd);
+    const O=document.createElement('div'); O.id='kxLvO'; rest.forEach(c=>O.appendChild(c));
+    const n=ords().length; TAB=tab||(ords().some(x=>x.st===3)?'o':'r');
+    const me=(()=>{ try{ return JSON.parse(localStorage.getItem('ko_cust')||'{}'); }catch(e){ return {}; } })();
+    const nm=String(me.name||'').trim().split(' ')[0];
+    const R=document.createElement('div'); R.id='kxLvR';
+    const CH=['Plumber chahiye','AC repair','Kapda wholesale','Silai karwani hai','Electrician','5 kilo aata, 1 litre tel'];
+    R.innerHTML=`<div class="kx-rm">हाँ जी${nm?' '+E(nm)+' जी':''} 🙏 मैं <b>रानी</b> हूँ। बताइए क्या चाहिए — जैसे <b>“प्लम्बर चाहिए”</b>, <b>“कपड़ा wholesale”</b> या <b>“5 किलो आटा”</b>। मैं आस-पास के vendor और दुकानें ढूँढकर लाती हूँ।</div>
+      <div class="kx-rch">${CH.map(c=>`<button onclick="kxRaniAsk('${E(c)}')">${E(c)}</button>`).join('')}</div>
+      <div class="kx-rin"><input id="kxRq" placeholder="Kya chahiye? jaise &quot;plumber chahiye&quot;" onkeydown="if(event.key==='Enter')kxRaniAsk(this.value)"><button class="mic" onclick="kxRaniMic()" aria-label="Bolein">🎤</button><button class="go" onclick="kxRaniAsk(document.getElementById('kxRq').value)" aria-label="Bhejein">➤</button></div>
+      <div class="kx-nt">Rani ka poora chat khulega — wahan 5 vendor/dukaan dekhkar request bhejein</div>`;
+    const tb=document.createElement('div'); tb.className='kx-tabs';
+    tb.innerHTML=`<button data-t="r">✦ Rani</button><button data-t="o">📦 Order status${n?` <i>${n}</i>`:''}</button>`;
+    tb.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) set(b.dataset.t); });
+    const pb=document.createElement('div'); pb.id='kxPermBox';
+    hd.after(tb); tb.after(pb); pb.after(R); R.after(O); paintPerm();
+    const ttl=hd.querySelector('b');
+    function set(t){ TAB=t; tb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); R.style.display=t==='r'?'':'none'; O.style.display=t==='o'?'':'none';
+      if(ttl&&ttl.firstChild) ttl.firstChild.nodeValue=t==='r'?'✦ Rani ':'✦ Karo Live '; }
+    set(TAB); };
+  window.kxRaniAsk=function(q){ q=String(q||'').trim(); if(!q){ const i=$('kxRq'); if(i) i.focus(); return; }
+    try{ kxClose('kxLiveOv'); }catch(e){} try{ raniOpen('k'); }catch(e){} setTimeout(()=>{ try{ raniSend(q); }catch(e){} },380); };
+  window.kxRaniMic=function(){ try{ kxClose('kxLiveOv'); }catch(e){} try{ raniOpen('k'); }catch(e){} setTimeout(()=>{ try{ raniRec&&raniRec(); }catch(e){} },420); };
+  /* naksha: asli naksha aa gaya ho to purane gol icon, purana zoom aur purana 'me' chhupao */
+  setInterval(()=>{ document.querySelectorAll('.kxm-real').forEach(box=>{
+      box.querySelectorAll(':scope > .cs-zoom, :scope > .cs-me, :scope > .mini-pin, :scope > .map-route').forEach(x=>{ x.style.visibility='hidden'; });
+      [...box.querySelectorAll('*')].forEach(el=>{ if(el.closest('.kxm-mini,.kxm-ctl,.pin-wrap,.profile-corner,.top-bar,.loc-tag,.cs-gift,.cs-dock')||el._kxh) return; const cs=getComputedStyle(el); if(cs.position!=='absolute') return;
+        const r=el.getBoundingClientRect(); if(r.width<28||r.width>72||Math.abs(r.width-r.height)>6) return;
+        const z=parseInt(cs.zIndex)||0; if(z>=6) return; if(!(parseFloat(cs.borderTopLeftRadius)>=r.width/2-2||cs.borderTopLeftRadius.includes('50%'))) return;
+        if((el.textContent||'').trim().length>2) return; el._kxh=1; el.style.visibility='hidden'; }); }); },1500);
 })();
 </script>
