@@ -16,7 +16,7 @@ const kActivity = 'com.filipra.karo_online.MainActivity';
 const _sb = 'https://goyvhgpfxjpxkytpeigr.supabase.co';
 const _key = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdveXZoZ3BmeGpweGt5dHBlaWdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2MDU4NzMsImV4cCI6MjEwODE4MTg3M30.5IYnhNkUtzjr8IvPoKezo-qnU1cLbXLbND9Kh6wOcmg';
 
-const _wS = 58, _hS = 62, _wP = 226, _hP = 92, _wO = 336, _hO = 480;
+const _wS = 58, _hS = 62, _wP = 226, _hP = 92, _wO = 340, _hO = 540;
 
 Future<dynamic> _rpc(String fn, Map<String, dynamic> p) async {
   final r = await http
@@ -123,6 +123,13 @@ class _PS extends State<_P> with TickerProviderStateMixin {
   double y = 120;
   double? yOpen;
   final Map<String, Map<String, dynamic>> live = {}; // asli order: server ki taaza haalat
+  // ---- Rani (popup ke andar) ----
+  String tabK = 'r';
+  final List<Map<String, dynamic>> msgs = [];
+  final TextEditingController inp = TextEditingController();
+  final FocusNode fn = FocusNode();
+  final ScrollController sc = ScrollController();
+  bool focusable = false, busy = false;
   late final AnimationController glow = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
 
   @override
@@ -142,6 +149,9 @@ class _PS extends State<_P> with TickerProviderStateMixin {
     peekT?.cancel();
     trk?.cancel();
     glow.dispose();
+    inp.dispose();
+    fn.dispose();
+    sc.dispose();
     super.dispose();
   }
 
@@ -298,6 +308,7 @@ class _PS extends State<_P> with TickerProviderStateMixin {
         await FlutterOverlayWindow.moveOverlay(OverlayPosition(0, y.clamp(-lim, lim).toDouble()));
         return;
       }
+      if (focusable) await _focus(false);
       await FlutterOverlayWindow.resizeOverlay(m == _M.small ? _wS : _wP, m == _M.small ? _hS : _hP, m == _M.small);
       if (was == _M.open && yOpen != null) {
         y = yOpen!;
@@ -311,6 +322,8 @@ class _PS extends State<_P> with TickerProviderStateMixin {
       _size(_M.small);
     } else if (mode == _M.peek) {
       peekT?.cancel();
+      tabK = _ords.any((o) => (o['st'] as num? ?? 0) == 3) ? 'o' : 'r';
+      _greet();
       _size(_M.open);
       final x = _cur();
       if (x.tap.startsWith('sl:')) _hit(int.tryParse(x.tap.substring(3)) ?? 0);
@@ -478,18 +491,6 @@ class _PS extends State<_P> with TickerProviderStateMixin {
         ),
       );
 
-  Widget _chip(String e, String t, String tgt) => Expanded(
-        child: GestureDetector(
-          onTap: () => _app(tgt),
-          child: Container(
-            margin: const EdgeInsets.all(3),
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11), border: Border.all(color: const Color(0xFFE8DCC5))),
-            child: Column(children: [Text(e, style: const TextStyle(fontSize: 16, decoration: TextDecoration.none)), Text(t, style: _ts(9.5, FontWeight.w700, const Color(0xFF3D3426)))]),
-          ),
-        ),
-      );
-
   Widget _btn(String t, Color bg, Color fg, String tgt) => Expanded(
         child: GestureDetector(
           onTap: () => _app(tgt),
@@ -497,10 +498,440 @@ class _PS extends State<_P> with TickerProviderStateMixin {
         ),
       );
 
+  // ================= Rani (popup ke andar) =================
+  Map<String, dynamic> get _me => d['me'] is Map ? Map<String, dynamic>.from(d['me'] as Map) : {};
+  int _h(String x) {
+    var h = 7;
+    for (final c in x.codeUnits) {
+      h = (h * 31 + c) & 0x7fffffff;
+    }
+    return h;
+  }
+
+  void _greet() {
+    if (msgs.isNotEmpty) return;
+    final n = '${_me['name'] ?? ''}'.trim().split(' ').first;
+    msgs.add({'k': 'txt', 't': 'हाँ जी${n.isNotEmpty ? ' $n जी' : ''} 🙏 मैं रानी हूँ। बताइए क्या चाहिए — “प्लम्बर चाहिए”, “कपड़ा wholesale”, “AC repair”…'});
+  }
+
+  static final _svc = <List<dynamic>>[
+    ['Plumber', '🔧', RegExp(r'plumb|plamb|प्लम्बर|प्लंबर|\bnal\b|नल|pipe|leak|tanki', caseSensitive: false), 260],
+    ['Electrician', '⚡', RegExp(r'electric|bijli|बिजली|wiring|switch|\bfan\b|light', caseSensitive: false), 250],
+    ['AC repair', '❄️', RegExp(r'\bac\b|a\.c|एसी|cooler|fridge|फ्रिज', caseSensitive: false), 450],
+    ['Carpenter', '🪚', RegExp(r'carpent|badhai|बढ़ई|furniture|darwaza|दरवाज', caseSensitive: false), 350],
+    ['Painter', '🎨', RegExp(r'paint|पेंट|putty|पुट्टी', caseSensitive: false), 500],
+    ['Safai', '🧹', RegExp(r'clean|safai|सफाई|sofa|bathroom|kitchen clean', caseSensitive: false), 400],
+    ['Silai / Darzi', '🧵', RegExp(r'silai|सिलाई|tailor|darzi|दर्जी|stitch|alter', caseSensitive: false), 200],
+    ['Salon / Beauty', '💇', RegExp(r'salon|parlou?r|beauty|facial|haircut|makeup|मेकअप|massage|मसाज|mehendi', caseSensitive: false), 300],
+    ['Mechanic', '🔩', RegExp(r'mechanic|मैकेनिक|bike|scooty|car repair|puncture|गाड़ी', caseSensitive: false), 300],
+    ['Mobile repair', '📱', RegExp(r'mobile repair|phone repair|screen|battery', caseSensitive: false), 350],
+    ['Pest control', '🐜', RegExp(r'pest|cockroach|termite|दीमक|keede', caseSensitive: false), 600],
+    ['Packers & movers', '🚚', RegExp(r'packer|shifting|shift karna|tempo|samaan le jaana', caseSensitive: false), 1500],
+    ['Tuition', '📚', RegExp(r'tutor|tuition|ट्यूशन|padhai', caseSensitive: false), 800],
+    ['Vakil / Legal', '⚖️', RegExp(r'lawyer|vakil|वकील|legal|notary|affidavit', caseSensitive: false), 700],
+    ['CA / GST', '🧾', RegExp(r'\bca\b|gst|\btax\b|itr|accountant', caseSensitive: false), 900],
+  ];
+  static final _shopKw = <List<dynamic>>[
+    [RegExp(r'kapd|कपड़|cloth|garment|kurta|kurti|saree|साड़ी|suit|lehenga|jeans|shirt|readymade|fabric', caseSensitive: false), RegExp(r'cloth|garment|fashion|boutique|saree|textile|fabric', caseSensitive: false), '👗', 'Kapde'],
+    [RegExp(r'kirana|किराना|grocery|aata|atta|dal|chawal|tel\b|cheeni', caseSensitive: false), RegExp(r'grocery|kirana|general|mart|provision', caseSensitive: false), '🛒', 'Kirana'],
+    [RegExp(r'mithai|मिठाई|sweet|cake|bakery|बेकरी', caseSensitive: false), RegExp(r'sweet|bakery|cake|mithai', caseSensitive: false), '🍰', 'Mithai / Bakery'],
+    [RegExp(r'khana|खाना|tiffin|restaurant|food|thali|biryani', caseSensitive: false), RegExp(r'food|restaurant|tiffin|dhaba|cafe', caseSensitive: false), '🍱', 'Khana'],
+    [RegExp(r'dawai|दवा|medical|medicine|pharma|chemist', caseSensitive: false), RegExp(r'medical|pharma|health|clinic|chemist', caseSensitive: false), '💊', 'Dawai'],
+    [RegExp(r'mobile|phone|charger|earphone|electronic', caseSensitive: false), RegExp(r'mobile|electronic|phone', caseSensitive: false), '📱', 'Mobile / Electronics'],
+    [RegExp(r'jute|joote|shoe|chappal|sandal|footwear', caseSensitive: false), RegExp(r'foot|shoe', caseSensitive: false), '👟', 'Joote-chappal'],
+    [RegExp(r'gold|sona|सोना|jewel|zevar', caseSensitive: false), RegExp(r'jewel|gold', caseSensitive: false), '💍', 'Gold / Jewellery'],
+  ];
+
+  Future<void> _focus(bool on) async {
+    try {
+      await FlutterOverlayWindow.updateFlag(on ? OverlayFlag.focusPointer : OverlayFlag.defaultFlag);
+      focusable = on;
+      if (on) {
+        // keyboard neeche khulega — popup ko upar le jao
+        final top = -((_h - _hO) / 2 - 24);
+        await FlutterOverlayWindow.moveOverlay(OverlayPosition(0, top));
+      } else if (mode == _M.open) {
+        final lim = (_h - _hO) / 2 - 8;
+        await FlutterOverlayWindow.moveOverlay(OverlayPosition(0, (yOpen ?? y).clamp(-lim, lim).toDouble()));
+      }
+    } catch (_) {}
+  }
+
+  void _scroll() => Future.delayed(const Duration(milliseconds: 80), () {
+        if (sc.hasClients) sc.animateTo(sc.position.maxScrollExtent, duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
+      });
+
+  void _say(Map<String, dynamic> m) {
+    setState(() => msgs.add(m));
+    _scroll();
+  }
+
+  Future<void> _ask(String q) async {
+    q = q.trim();
+    if (q.isEmpty || busy) return;
+    inp.clear();
+    setState(() {
+      msgs.add({'me': true, 't': q});
+      busy = true;
+    });
+    _scroll();
+    await Future.delayed(const Duration(milliseconds: 550));
+    final low = q.toLowerCase();
+    final rp = d['rp'] is Map ? Map<String, dynamic>.from(d['rp'] as Map) : <String, dynamic>{};
+    // order ke baare me?
+    if (RegExp(r'order|ऑर्डर|kahan hai|कहाँ|otp|delivery|rider').hasMatch(low) && !_svc.any((x) => (x[2] as RegExp).hasMatch(low))) {
+      busy = false;
+      final O = _ords;
+      _say({'k': 'txt', 't': O.isEmpty ? 'अभी कोई order नहीं चल रहा 🙂' : 'आपके ${O.length} order चल रहे हैं — 📦 Order status टैब में देखें। पहला: ${O.first['shop']} · ${O.first['strip']}'});
+      return;
+    }
+    final sv = _svc.firstWhere((x) => (x[2] as RegExp).hasMatch(low), orElse: () => const []);
+    final wholesale = RegExp(r'wholesale|whole sale|thok|थोक|bulk|godown').hasMatch(low);
+    if (sv.isNotEmpty && !wholesale) {
+      final name = sv[0] as String, ic = sv[1] as String, base = sv[3] as int;
+      final pool = ((rp['v'] as List?) ?? []).cast<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      if (pool.isEmpty) {
+        pool.addAll([
+          {'n': 'Giddu', 'e': '🧔', 'r': 4.8, 'km': 0.0},
+          {'n': 'Abdulla', 'e': '👨', 'r': 4.8, 'km': 0.1},
+          {'n': 'Filtara', 'e': '🧑', 'r': 4.7, 'km': 0.3},
+          {'n': 'Sameer', 'e': '👨‍🍳', 'r': 4.7, 'km': 1.6},
+          {'n': 'Rajesh Kumar', 'e': '👨‍🔧', 'r': 4.6, 'km': 0.6},
+        ]);
+      }
+      pool.sort((a, b) => (_h('${a['n']}$name') % 97).compareTo(_h('${b['n']}$name') % 97));
+      const etas = ['आज शाम', '1 घंटे में', 'कल सुबह', 'आज 2 घंटे में', 'कल शाम'];
+      final V = pool.take(5).toList().asMap().entries.map((e) {
+        final p = e.value, h = _h('${p['n']}$name');
+        return {
+          'n': '${p['n']}',
+          'e': '${p['e'] ?? '🧑'}',
+          'r': (p['r'] as num?)?.toDouble() ?? 4.6,
+          'km': ((p['km'] as num?)?.toDouble() ?? .5) + .1 + (h % 9) / 10,
+          'p': ((base + (h % 5) * 40) / 10).round() * 10,
+          'eta': etas[h % 5],
+          'jobs': 40 + h % 260,
+        };
+      }).toList();
+      busy = false;
+      _say({'k': 'vend', 'svc': name, 'ic': ic, 'q': q, 'V': V, 'sel': 0, 'sent': ''});
+      _lead(name, ic, q);
+      return;
+    }
+    // dukaan / wholesaler
+    final sk = _shopKw.firstWhere((x) => (x[0] as RegExp).hasMatch(low), orElse: () => const []);
+    if (sk.isNotEmpty || wholesale) {
+      final all = ((rp['s'] as List?) ?? []).cast<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      final re = sk.isNotEmpty ? sk[1] as RegExp : RegExp(r'.');
+      var L = all.where((x) => re.hasMatch('${x['ty']} ${x['n']}')).toList();
+      if (L.length < 3) L = [...L, ...all.where((x) => !L.contains(x))].take(5).toList();
+      L.sort((a, b) => (double.tryParse('${b['r']}') ?? 0).compareTo(double.tryParse('${a['r']}') ?? 0));
+      L = L.take(5).toList();
+      final what = sk.isNotEmpty ? sk[3] as String : 'Saaman';
+      busy = false;
+      if (L.isEmpty) {
+        _say({'k': 'txt', 't': 'माफ़ कीजिए, अभी पास में ${wholesale ? 'wholesaler' : 'दुकान'} नहीं मिली 🙏 ऐप में "सारी दुकानें" देखें।', 'go': 'lv:'});
+        return;
+      }
+      _say({'k': 'shops', 'q': q, 'ic': sk.isNotEmpty ? sk[2] : '🏪', 'what': what, 'w': wholesale, 'S': L, 'sent': <String>[]});
+      return;
+    }
+    busy = false;
+    _say({'k': 'txt', 't': 'माफ़ कीजिए, समझ नहीं आया 🙏 ऐसे बोलिए: “प्लम्बर चाहिए”, “AC repair”, “कपड़ा wholesale”, “5 किलो आटा”…', 'go': 'rn:'});
+  }
+
+  /// asli Quick Service request (Lead Bazar ke online vendors tak)
+  Future<void> _lead(String svc, String ic, String need, {String cat = ''}) async {
+    final ph = '${_me['phone'] ?? ''}'.replaceAll(RegExp(r'\D'), '');
+    if (ph.length < 10) return;
+    try {
+      final j = await _rpc('ko_lead_create', {
+        'p': {'customer_name': '${_me['name'] ?? ''}'.isEmpty ? 'Customer' : _me['name'], 'customer_phone': ph.substring(ph.length - 10), 'service': '$ic $svc', 'icon': ic, 'need': need, 'area': '${_me['city'] ?? 'Delhi'}', if (cat.isNotEmpty) 'category': cat}
+      });
+      if (j is Map && (j['vendors'] ?? 0) is num && (j['vendors'] as num) > 0) _say({'k': 'txt', 't': '📡 ${j['vendors']} asli vendor online hain — unko bhi request chali gayi 🔔'});
+    } catch (_) {}
+  }
+
+  Widget _bubble(Map<String, dynamic> m) {
+    if (m['me'] == true) {
+      return Align(
+        alignment: Alignment.centerRight,
+        child: Container(
+          margin: const EdgeInsets.only(top: 6, left: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(color: const Color(0xFFE8F5EE), border: Border.all(color: const Color(0xFFCFE9D9)), borderRadius: const BorderRadius.only(topLeft: Radius.circular(13), bottomLeft: Radius.circular(13), bottomRight: Radius.circular(13), topRight: Radius.circular(4))),
+          child: Text('${m['t']}', style: _ts(11.5, FontWeight.w700, _ink)),
+        ),
+      );
+    }
+    final k = m['k'];
+    Widget body;
+    if (k == 'vend') {
+      body = _vend(m);
+    } else if (k == 'shops') {
+      body = _shops(m);
+    } else {
+      body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('${m['t']}', style: _ts(11, FontWeight.w600, _ink).copyWith(height: 1.45)),
+        if (m['go'] != null)
+          GestureDetector(
+              onTap: () => _app('${m['go']}'),
+              child: Padding(padding: const EdgeInsets.only(top: 6), child: Text(m['go'] == 'rn:' ? 'Poori Rani ऐप me kholein ›' : 'ऐप me dekhein ›', style: _ts(10.5, FontWeight.w800, const Color(0xFFC2410C))))),
+      ]);
+    }
+    return Container(
+      margin: EdgeInsets.only(top: 6, right: k == 'txt' ? 24 : 0),
+      padding: const EdgeInsets.all(9),
+      decoration: BoxDecoration(color: Colors.white, border: Border.all(color: const Color(0xFFEFE5D2)), borderRadius: const BorderRadius.only(topRight: Radius.circular(13), bottomLeft: Radius.circular(13), bottomRight: Radius.circular(13), topLeft: Radius.circular(4))),
+      child: body,
+    );
+  }
+
+  Widget _vend(Map<String, dynamic> m) {
+    final V = (m['V'] as List).cast<Map<String, dynamic>>();
+    final sel = (m['sel'] as int).clamp(0, V.length - 1).toInt();
+    final cheap = V.reduce((a, b) => (a['p'] as int) <= (b['p'] as int) ? a : b), top = V.reduce((a, b) => (a['r'] as double) >= (b['r'] as double) ? a : b);
+    final v = V[sel], sent = '${m['sent']}';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Container(width: 22, height: 22, decoration: const BoxDecoration(color: Color(0xFF16A34A), shape: BoxShape.circle), alignment: Alignment.center, child: const Icon(Icons.check_rounded, size: 14, color: Colors.white)),
+        const SizedBox(width: 7),
+        Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${m['ic']} ${m['svc']} — ${V.length} मिले', style: _ts(12, FontWeight.w800, _ink)),
+          Text('खिसकाकर देखें · दबाकर चुनें', style: _ts(9.5, FontWeight.w700, const Color(0xFFB45309))),
+        ])),
+      ]),
+      const SizedBox(height: 8),
+      SizedBox(
+        height: 100,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: V.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 6),
+          itemBuilder: (_, j) {
+            final x = V[j], on = j == sel;
+            final tg = x == cheap ? '💰 सस्ता' : (x == top ? '⭐ टॉप' : '');
+            return GestureDetector(
+              onTap: () => setState(() => m['sel'] = j),
+              child: Container(
+                width: 72,
+                padding: const EdgeInsets.fromLTRB(3, 8, 3, 5),
+                decoration: BoxDecoration(color: on ? const Color(0xFFFFF7ED) : const Color(0xFFFAF6EE), border: Border.all(color: on ? const Color(0xFFEE6A0D) : const Color(0xFFEFE5D2), width: 1.5), borderRadius: BorderRadius.circular(12)),
+                child: Column(children: [
+                  if (tg.isNotEmpty)
+                    Container(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1), decoration: BoxDecoration(color: x == cheap ? const Color(0xFF16A34A) : const Color(0xFF2563EB), borderRadius: BorderRadius.circular(6)), child: Text(tg, style: _ts(7.5, FontWeight.w800, Colors.white)))
+                  else
+                    const SizedBox(height: 12),
+                  Text('${x['e']}', style: const TextStyle(fontSize: 20, decoration: TextDecoration.none)),
+                  Text('${x['n']}'.split(' ').first, maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(10, FontWeight.w800, _ink)),
+                  Text('⭐${x['r']} · ${(x['km'] as double).toStringAsFixed(1)}km', maxLines: 1, style: _ts(8, FontWeight.w600, _mut)),
+                  Text('₹${x['p']}', style: _ts(11, FontWeight.w900, _ink)),
+                ]),
+              ),
+            );
+          },
+        ),
+      ),
+      Container(
+        margin: const EdgeInsets.only(top: 7),
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(color: const Color(0xFFFAF4E6), borderRadius: BorderRadius.circular(10)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${v['e']} ${v['n']}', style: _ts(12, FontWeight.w800, _ink)),
+          Text('📍 ${(v['km'] as double).toStringAsFixed(1)} km · ${v['eta']} · ✅ ${v['jobs']} काम पूरे · ₹${v['p']} se', style: _ts(9.5, FontWeight.w600, _mut)),
+        ]),
+      ),
+      const SizedBox(height: 7),
+      if (sent.isEmpty)
+        GestureDetector(
+          onTap: () {
+            setState(() => m['sent'] = '${v['n']}');
+            _say({'k': 'txt', 't': '✅ ${v['n']} को request भेज दी! वो हाँ कहते ही आपको घंटी आएगी 🔔 बात करने के लिए नीचे दबाएँ।', 'go': 'rq:${m['svc']}|${m['ic']}|${V.map((x) => x['n']).join(',')}|$sel'});
+          },
+          child: Container(height: 36, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFEE6A0D), Color(0xFFF59E0B)]), borderRadius: BorderRadius.circular(11)), alignment: Alignment.center, child: Text('✓ ${'${v['n']}'.split(' ').first} को request भेजें', style: _ts(12, FontWeight.w800, Colors.white))),
+        )
+      else
+        Container(height: 34, decoration: BoxDecoration(color: const Color(0xFFECFDF3), borderRadius: BorderRadius.circular(11)), alignment: Alignment.center, child: Text('✓ $sent को भेज दी', style: _ts(11.5, FontWeight.w800, const Color(0xFF15803D)))),
+    ]);
+  }
+
+  Widget _shops(Map<String, dynamic> m) {
+    final S = (m['S'] as List).cast<Map<String, dynamic>>();
+    final sent = (m['sent'] as List).cast<String>();
+    void send(Map<String, dynamic> x) {
+      if (sent.contains('${x['i']}')) return;
+      setState(() => sent.add('${x['i']}'));
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('${m['ic']} ${S.length} ${m['w'] == true ? 'wholesaler' : 'दुकानें'} मिलीं आपके पास — किसे request भेजूँ?', style: _ts(11.5, FontWeight.w800, _ink)),
+      ...S.map((x) {
+        final on = sent.contains('${x['i']}');
+        return Container(
+          margin: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(color: const Color(0xFFFAF6EE), border: Border.all(color: const Color(0xFFEFE5D2)), borderRadius: BorderRadius.circular(11)),
+          child: Row(children: [
+            Container(width: 32, height: 32, decoration: BoxDecoration(color: const Color(0xFFFFF3E2), borderRadius: BorderRadius.circular(9)), alignment: Alignment.center, child: Text('${x['ic']}', style: const TextStyle(fontSize: 16, decoration: TextDecoration.none))),
+            const SizedBox(width: 7),
+            Expanded(
+              child: GestureDetector(
+                onTap: () => _app('sh:${x['i']}'),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${x['n']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(11, FontWeight.w800, _ink)),
+                  Text('⭐${x['r']} · ${x['km']} · ${x['ty']}${x['on'] == 1 ? ' · 🟢 खुला' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(9, FontWeight.w600, _mut)),
+                ]),
+              ),
+            ),
+            GestureDetector(
+              onTap: () => send(x),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(color: on ? const Color(0xFFECFDF3) : const Color(0xFFEE6A0D), borderRadius: BorderRadius.circular(8)),
+                child: Text(on ? '✓ गया' : 'भेजें', style: _ts(10, FontWeight.w800, on ? const Color(0xFF15803D) : Colors.white)),
+              ),
+            ),
+          ]),
+        );
+      }),
+      const SizedBox(height: 7),
+      if (sent.length < S.length)
+        GestureDetector(
+          onTap: () {
+            setState(() => sent
+              ..clear()
+              ..addAll(S.map((x) => '${x['i']}')));
+            _lead('${m['what']}${m['w'] == true ? ' wholesale' : ''}', '${m['ic']}', '${m['q']}', cat: '${m['what']}');
+            _say({'k': 'txt', 't': '✅ ${S.length} दुकानों को भेज दिया! जो हाँ कहेगा उसका जवाब घंटी के साथ आएगा 🔔 किसी दुकान पर दबाकर उसकी दुकान देखें।'});
+          },
+          child: Container(height: 36, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFEE6A0D), Color(0xFFF59E0B)]), borderRadius: BorderRadius.circular(11)), alignment: Alignment.center, child: Text('📡 सबको एक साथ request भेजें', style: _ts(12, FontWeight.w800, Colors.white))),
+        ),
+    ]);
+  }
+
+  Widget _raniTab() {
+    const ch = ['Plumber chahiye', 'AC repair', 'Kapda wholesale', 'Silai karwani hai', 'Electrician', 'Kirana dukaan'];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(child: ListView.builder(controller: sc, padding: const EdgeInsets.only(bottom: 4), itemCount: msgs.length + (busy ? 1 : 0), itemBuilder: (_, j) => j < msgs.length ? _bubble(msgs[j]) : Padding(padding: const EdgeInsets.only(top: 8, left: 4), child: Text('Rani dhoondh rahi hai…', style: _ts(10.5, FontWeight.w700, _mut))))),
+      SizedBox(
+        height: 30,
+        child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: ch
+                .map((c) => GestureDetector(
+                    onTap: () => _ask(c),
+                    child: Container(
+                        margin: const EdgeInsets.only(right: 5),
+                        padding: const EdgeInsets.symmetric(horizontal: 9),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: Colors.white, border: Border.all(color: const Color(0xFFE8DCC5)), borderRadius: BorderRadius.circular(99)),
+                        child: Text(c, style: _ts(10, FontWeight.w700, const Color(0xFF3D3426))))))
+                .toList()),
+      ),
+      const SizedBox(height: 6),
+      Row(children: [
+        Expanded(
+          child: GestureDetector(
+            onTap: () async {
+              if (!focusable) await _focus(true);
+              fn.requestFocus();
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(color: Colors.white, border: Border.all(color: const Color(0xFFE8DCC5)), borderRadius: BorderRadius.circular(20)),
+              alignment: Alignment.centerLeft,
+              child: focusable
+                  ? TextField(
+                      controller: inp,
+                      focusNode: fn,
+                      autofocus: true,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: _ask,
+                      style: _ts(12, FontWeight.w600, _ink),
+                      decoration: const InputDecoration(isDense: true, border: InputBorder.none, hintText: 'Kya chahiye? (keyboard ka 🎤 bhi)'),
+                    )
+                  : Text('Kya chahiye? likhein ya 🎤 bolein', style: _ts(11, FontWeight.w600, const Color(0xFFA99A7C))),
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        GestureDetector(
+          onTap: () async {
+            if (inp.text.trim().isNotEmpty) {
+              await _ask(inp.text);
+              if (focusable) {
+                fn.unfocus();
+                await _focus(false);
+              }
+            } else {
+              if (!focusable) await _focus(true);
+              fn.requestFocus();
+            }
+          },
+          child: Container(width: 40, height: 40, decoration: const BoxDecoration(color: Color(0xFFEE6A0D), shape: BoxShape.circle), alignment: Alignment.center, child: const Icon(Icons.send_rounded, size: 18, color: Colors.white)),
+        ),
+      ]),
+    ]);
+  }
+
+  Widget _ordTab() {
+    final O = _ords, S = _slots;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(
+        child: ListView(padding: EdgeInsets.zero, children: [
+          if (O.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(2, 4, 2, 0), child: Text('CHAL RAHA · ${O.length}', style: _ts(10, FontWeight.w800, const Color(0xFFB45309)))),
+          ...O.map((o) {
+            final st = (o['st'] as num?)?.toInt() ?? 0;
+            return _row(st == 3 ? '🛵' : st == 2 ? '📦' : st == 4 ? '⭐' : '⏳', '${o['shop'] ?? 'Order'}${(o['tot'] ?? 0) != 0 ? ' · ₹${o['tot']}' : ''}', '${o['strip']}${st == 3 ? ' · rider ko batayein' : ''}', st == 4 ? 'Rating' : 'Dekhein', 'o:${o['id']}', st: st);
+          }),
+          if (O.isEmpty) Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 4), child: Text('Abhi koi order nahi chal raha 🙂', style: _ts(11.5, FontWeight.w700, _mut))),
+          Padding(padding: const EdgeInsets.fromLTRB(2, 10, 2, 0), child: Text(S.isEmpty ? 'ABHI KOI OFFER NAHI' : 'ABHI · ${S.length}', style: _ts(10, FontWeight.w800, const Color(0xFFB45309)))),
+          ...S.map((s) => _row('${s['em'] ?? '✨'}'.split(' ').first, '${s['title'] ?? ''}', '${(s['sponsor'] ?? '') != '' ? '${s['sponsor']} · ' : ''}${s['body'] ?? ''}', '${s['cta'] ?? 'Dekhein'}', 'sl:${s['id']}')),
+        ]),
+      ),
+      const SizedBox(height: 6),
+      Row(children: [_btn(d['spun'] == true ? '🎡 Spin ✓' : '🎡 Spin', const Color(0xFFEE6A0D), Colors.white, 'sp:'), _btn('🪙 Wallet', _ink, const Color(0xFFF7D98C), 'wl:'), _btn('🎁 Refer', const Color(0xFF7C3AED), Colors.white, 'rf:')]),
+      const SizedBox(height: 6),
+      GestureDetector(
+          onTap: () => _app('lv:'),
+          child: Container(height: 34, decoration: BoxDecoration(color: const Color(0xFFF2EEE5), borderRadius: BorderRadius.circular(11)), alignment: Alignment.center, child: Text('🏬 Saari dukaan ऐप me ›', style: _ts(11.5, FontWeight.w800, _ink)))),
+      GestureDetector(onTap: _offPatti, child: Padding(padding: const EdgeInsets.only(top: 6), child: Text('Patti band karein', textAlign: TextAlign.center, style: _ts(10, FontWeight.w700, _mut)))),
+    ]);
+  }
+
+  Widget _tabBtn(String k, String t, int n) {
+    final on = tabK == k;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () async {
+          if (k == 'o' && focusable) {
+            fn.unfocus();
+            await _focus(false);
+          }
+          setState(() => tabK = k);
+          if (k == 'r') _scroll();
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          height: 32,
+          decoration: BoxDecoration(color: on ? _ink : Colors.transparent, borderRadius: BorderRadius.circular(9)),
+          alignment: Alignment.center,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(t, style: _ts(11.5, FontWeight.w800, on ? const Color(0xFFF7E9C8) : _mut)),
+            if (n > 0) Container(margin: const EdgeInsets.only(left: 5), padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1), decoration: BoxDecoration(color: const Color(0xFF16A34A), borderRadius: BorderRadius.circular(8)), child: Text('$n', style: _ts(9.5, FontWeight.w800, Colors.white))),
+          ]),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (mode != _M.open) return Material(color: Colors.transparent, child: Align(alignment: Alignment.centerRight, child: _tab()));
-    final O = _ords, S = _slots;
+    final O = _ords;
+    final r = tabK == 'r';
     return Material(
       color: Colors.transparent,
       child: Row(children: [
@@ -511,32 +942,35 @@ class _PS extends State<_P> with TickerProviderStateMixin {
             decoration: BoxDecoration(color: const Color(0xFFFDFAF3), borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 20)]),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Container(width: 30, height: 30, decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFFFF9A5A), Color(0xFFEE6A0D)])), alignment: Alignment.center, child: Text('✦', style: _ts(13, FontWeight.w900, Colors.white))),
-                const SizedBox(width: 7),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Karo Live', style: _ts(15, FontWeight.w800, _ink)), Text('Order · offer · spin', style: _ts(9.5, FontWeight.w600, _mut))])),
-                GestureDetector(onTap: _offPatti, child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFEFE7D6), borderRadius: BorderRadius.circular(9)), child: Text('Patti band', style: _ts(9.5, FontWeight.w700, _ink)))),
-                const SizedBox(width: 6),
-                GestureDetector(onTap: () => _size(_M.small), child: Container(width: 28, height: 28, decoration: const BoxDecoration(color: Color(0xFFEFE7D6), shape: BoxShape.circle), alignment: Alignment.center, child: const Icon(Icons.close_rounded, size: 17, color: _ink))),
+                Container(
+                  width: 32,
+                  height: 32,
+                  padding: const EdgeInsets.all(2),
+                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: SweepGradient(colors: [Color(0xFFEE6A0D), Color(0xFFDB2777), Color(0xFF7C3AED), Color(0xFFEE6A0D)])),
+                  child: Container(decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), alignment: Alignment.center, child: Text('✦', style: _ts(14, FontWeight.w900, const Color(0xFFEE6A0D)))),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(r ? 'Rani' : 'Karo Live', style: _ts(15, FontWeight.w800, _ink)),
+                  Text(r ? 'Aapki madadgaar · bolkar poochhein' : (O.isEmpty ? 'Order · offer · spin' : '${O.length} order chal rahe'), maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(9.5, FontWeight.w600, _mut)),
+                ])),
+                GestureDetector(
+                    onTap: () async {
+                      fn.unfocus();
+                      if (focusable) await _focus(false);
+                      _size(_M.small);
+                    },
+                    child: Container(width: 30, height: 30, decoration: const BoxDecoration(color: Color(0xFFEFE7D6), shape: BoxShape.circle), alignment: Alignment.center, child: const Icon(Icons.close_rounded, size: 17, color: _ink))),
               ]),
-              const SizedBox(height: 6),
-              Row(children: [_chip('🔧', 'Plumber', 'lv:'), _chip('⚡', 'Electrician', 'lv:'), _chip('❄️', 'AC', 'lv:'), _chip('🍱', 'Khana', 'lv:')]),
-              Expanded(
-                child: ListView(padding: EdgeInsets.zero, children: [
-                  if (O.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(2, 8, 2, 0), child: Text('CHAL RAHA · ${O.length}', style: _ts(10, FontWeight.w800, const Color(0xFFB45309)))),
-                  ...O.map((o) {
-                    final st = (o['st'] as num?)?.toInt() ?? 0;
-                    return _row(st == 3 ? '🛵' : st == 2 ? '📦' : st == 4 ? '⭐' : '⏳', '${o['shop'] ?? 'Order'}${(o['tot'] ?? 0) != 0 ? ' · ₹${o['tot']}' : ''}', '${o['strip']}${st == 3 ? ' · rider ko batayein' : ''}', st == 4 ? 'Rating' : 'Dekhein', 'o:${o['id']}', st: st);
-                  }),
-                  Padding(padding: const EdgeInsets.fromLTRB(2, 10, 2, 0), child: Text(S.isEmpty ? 'ABHI KOI OFFER NAHI' : 'ABHI · ${S.length}', style: _ts(10, FontWeight.w800, const Color(0xFFB45309)))),
-                  ...S.map((s) => _row('${s['em'] ?? '✨'}'.split(' ').first, '${s['title'] ?? ''}', '${(s['sponsor'] ?? '') != '' ? '${s['sponsor']} · ' : ''}${s['body'] ?? ''}', '${s['cta'] ?? 'Dekhein'}', 'sl:${s['id']}')),
-                ]),
+              const SizedBox(height: 7),
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(color: const Color(0xFFEFE7D6), borderRadius: BorderRadius.circular(12)),
+                child: Row(children: [_tabBtn('r', '✦ Rani', 0), const SizedBox(width: 3), _tabBtn('o', '📦 Order status', O.length)]),
               ),
               const SizedBox(height: 6),
-              Row(children: [_btn(d['spun'] == true ? '🎡 Spin ✓' : '🎡 Roz ka spin', const Color(0xFFEE6A0D), Colors.white, 'sp:'), _btn('🪙 Wallet', _ink, const Color(0xFFF7D98C), 'wl:'), _btn('🎁 Refer', const Color(0xFF7C3AED), Colors.white, 'rf:')]),
-              const SizedBox(height: 6),
-              GestureDetector(
-                  onTap: () => _app('lv:'),
-                  child: Container(height: 34, decoration: BoxDecoration(color: const Color(0xFFF2EEE5), borderRadius: BorderRadius.circular(11)), alignment: Alignment.center, child: Text('🏬 Saari dukaan ऐप me ›', style: _ts(11.5, FontWeight.w800, _ink)))),
+              Expanded(child: r ? _raniTab() : _ordTab()),
             ]),
           ),
         ),

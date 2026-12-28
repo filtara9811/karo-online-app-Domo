@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=340;
+window.KO_V=342;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -35195,18 +35195,19 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
     return {b:'🙏 Namaste! Karo Live',s:'Order, offer, spin — sab yahan',u:'Dobara tap → kholein',st:-2}; }
   function paint(){ if(VEND()) return; ensure(); if(!P) return; const off=!OFF().patti;
     const busy=document.querySelector('.kx-ov.on, #adOv.on, #sdOv.on, .sm-ov.on, #kbGate.on, #sgOv.on');
-    P.classList.toggle('on',!off&&!busy&&!document.body.classList.contains('splashing'));
+    P.classList.toggle('on',!off&&!busy&&!document.body.classList.contains('splashing')&&!((()=>{ const sp=document.getElementById('splash'); return sp&&sp.offsetParent!==null&&getComputedStyle(sp).display!=='none'&&getComputedStyle(sp).visibility!=='hidden'&&+getComputedStyle(sp).opacity>0.05; })()));
     const x=current(); if(!x) return; if(x.s) view(x.s); const m=msg(x);
     P.innerHTML=koTileHTML(x)+`<div class="m"><b>${E(m.b)}</b><small>${E(m.s)}</small>${m.st>=0?`<div class="kx-br">${[0,1,2,3,4].map(i=>`<s class="${i<m.st?'d':i===m.st?'c':''}"></s>`).join('')}</div>`:''}<u>${E(m.u)}</u></div>`; }
   setInterval(()=>{ paint(); },1500); setInterval(()=>{ ROT++; },12000);
 
   /* ---------- 6) ऐप ko bhejo (customer: KoPatti · vendor: KoBiz) ---------- */
-  let lastPost='';
+  let lastPost='', RPc=null;
+  const RP=()=>{ if(RPc) return RPc; try{ RPc={v:(typeof FV_POOL!=='undefined'?FV_POOL:[]).slice(0,24).map(x=>({n:x.n,e:x.e,r:x.r,km:x.km})),s:(typeof SHOPS!=='undefined'?SHOPS:[]).slice(0,80).map((x,i)=>({i,n:x[0],ic:x[1],ty:x[2],km:x[3],r:x[4],on:x[7]?1:0}))}; }catch(e){ RPc={v:[],s:[]}; } return RPc; };
   function post(){ try{
       const real=LS('ko_ots',[]).filter(o=>o&&o.real&&o.lead&&o.lkey&&o.st>=0&&!o.end).slice(0,5).map(o=>({id:o.lead,key:o.lkey,shop:o.shop,pin:o.pin,tot:o.tot,st:o.st}));
       const local=ords().slice(0,5).map(o=>{ const t=ordTile(o); return {em:t.em,i:t.i,strip:t.strip,c:t.c,st:t.st,shop:o.shop,tot:o.tot||0,pin:o.pin||'',id:o.id}; });
       const sl=(FEED.day===today()?FEED.slots:[]).slice(0,12).map(s=>({id:s.id,kind:s.kind,em:s.em,sub:s.sub,strip:s.strip,c:s.color,title:s.title,body:s.body,cta:s.cta,from:s.from,to:s.to,sponsor:s.sponsor,coupon:s.coupon}));
-      const m={t:'patti',day:FEED.day,slots:sl,orders:local,real,dev:DEV,spun:spunToday(),off:OFF()};
+      const M=me(); const m={t:'patti',day:FEED.day,slots:sl,orders:local,real,dev:DEV,spun:spunToday(),off:OFF(),me:{name:M.name||'',phone:M.phone||'',city:M.city||'delhi'},rp:RP()};
       const j=JSON.stringify(m); if(j===lastPost) return; lastPost=j;
       if(VEND()){ if(window.KoBiz) KoBiz.postMessage(JSON.stringify({t:'slots',slots:sl,spun:spunToday()})); }
       else if(window.KoPatti) KoPatti.postMessage(j); }catch(e){} }
@@ -35332,7 +35333,7 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
   /* ऐप se: koBizOpen('km') / koBizOpen('sp') */
   setTimeout(()=>{ const o=window.koBizOpen; if(typeof o!=='function'||o._kx340) return; const w=function(k,id){ if(k==='km') return koKamai(); if(k==='sp') return koSpin(); if(k==='sl') return koSlotOpen(+id); return o.apply(this,arguments); }; w._kx340=1; window.koBizOpen=w; },2500);
   /* customer ऐप se: koPattiOpen(kind,id) */
-  window.koPattiOpen=function(k,id){ setTimeout(()=>{ try{ if(k==='sl') koSlotOpen(+id); else if(k==='sp') koSpin(); else if(k==='wl') koWallet(); else if(k==='rf') koWallet('refer'); else if(k==='o') o2Open(id); else koLive(); }catch(e){} },600); };
+  window.koPattiOpen=function(k,id){ setTimeout(()=>{ try{ if(k==='sl') koSlotOpen(+id); else if(k==='sp') koSpin(); else if(k==='wl') koWallet(); else if(k==='rf') koWallet('refer'); else if(k==='o') o2Open(id); else if(k==='sh'){ try{ ksfOpen(+id); }catch(e){ openShop(+id); } } else if(k==='rq'){ const q=String(id).split('|'); qmFromRani(q[0]||'Seva',q[1]||'🛠️',String(q[2]||'').split(',').filter(Boolean),+q[3]||0); } else if(k==='rn'){ raniOpen('k'); } else koLive(); }catch(e){} },600); };
 
   /* ---------- 9) Admin: Patti Slots, pasand, spin, referral ---------- */
   try{ AD_NAV[1][1].splice(1,0,['slot','📺','Patti Slots & Inaam']); }catch(e){}
@@ -35410,5 +35411,137 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
         <div class="tx"><b>${E(s.title)} ${s.sponsor?`<small style="display:inline;color:#b45309">· ${E(s.sponsor)}${s.sponsor_paid?' '+R(s.sponsor_paid):''}</small>`:''}</b><small>${s.aud==='vend'?'🏪':s.aud==='both'?'👥':'🛍️'} ${String(s.t_from).slice(0,5)}–${String(s.t_to).slice(0,5)} · ${(s.cities||[]).join(', ')||'sab shehar'}${s.radius_km?' · '+s.radius_km+'km':''} · ${(s.cats||[]).map(catName).join(', ')||'sab pasand'}</small>${tmBar(s)}</div>
         <div class="st"><span><b>${s.views}</b>dekha</span><span><b>${s.taps}</b>tap</span><span><b>${s.claims}</b>liya</span></div>
         <div class="ac"><button onclick="asTog(${s.id})">${s.active?'⏸':'▶'}</button><button onclick="asEdit(${s.id})">✏️</button><button onclick="asDel(${s.id})">🗑</button></div></div>`).join('')||'<p>Abhi koi slot nahi — ➕ se banayein</p>'}</div>`; };
+})();
+</script>
+<style id="v342-css">
+/* v342: asli naksha */
+.kxm-mini{position:absolute;inset:0;z-index:0;opacity:0;transition:opacity .5s}
+.kxm-real .kxm-mini{opacity:1}
+.kxm-real #mapSkin,.kxm-real>.mx-skin,.kxm-real .mini-pin,.kxm-real .map-route{visibility:hidden}
+.kxm-ctl{position:absolute;right:10px;top:42%;z-index:6;display:none;flex-direction:column;gap:0;background:#fff;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.18);overflow:hidden}
+.kxm-real .kxm-ctl{display:flex}
+.kxm-ctl button{width:40px;height:40px;border:0;background:#fff;font:700 20px/1 system-ui;color:#1d1a14;display:flex;align-items:center;justify-content:center}
+.kxm-ctl button+button{border-top:1px solid #efe7d6}
+.kxm-pin{position:relative;width:46px;display:flex;flex-direction:column;align-items:center;cursor:pointer;filter:drop-shadow(0 3px 4px rgba(0,0,0,.28));transform-origin:bottom center;transition:transform .15s}
+.kxm-pin:active{transform:scale(1.12)}
+.kxm-pin .aw{width:40px;height:11px;border-radius:7px 7px 2px 2px;background:repeating-linear-gradient(90deg,#EE6A0D 0 8px,#fff 8px 10px);border:2px solid #EE6A0D;box-sizing:border-box}
+.kxm-pin .bx{width:38px;height:30px;margin-top:-1px;background:#fff;border:2.5px solid #EE6A0D;border-top:0;border-radius:0 0 9px 9px;display:flex;align-items:center;justify-content:center;font-size:16px;box-sizing:border-box}
+.kxm-pin .tp{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid #EE6A0D;margin-top:-1px}
+.kxm-pin i.on{position:absolute;top:-4px;right:1px;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+.kxm-pin b{position:absolute;top:100%;margin-top:3px;white-space:nowrap;font:600 12px/1.15 Poppins,system-ui;color:#2b2b2b;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+.kxm-pin.s{width:34px}.kxm-pin.s .aw{width:30px;height:8px}.kxm-pin.s .bx{width:28px;height:22px;font-size:12px}
+.kxm-me{position:relative;width:56px;display:flex;flex-direction:column;align-items:center}
+.kxm-me .ring{width:50px;height:50px;border-radius:50%;background:#fff;border:4px solid #2563eb;box-shadow:0 4px 10px rgba(37,99,235,.35);overflow:hidden}
+.kxm-me .ring span{display:block;width:100%;height:100%;background:#ddd center/cover}
+.kxm-me i{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:13px solid #2563eb;margin-top:-2px}
+.kxm-me u{position:absolute;top:58px;width:70px;height:34px;border-radius:50%;background:rgba(37,99,235,.14);border:1px solid rgba(37,99,235,.35);z-index:-1}
+.kxm-full{position:fixed;inset:0;z-index:2147483050;background:#f3ece0;display:none}
+.kxm-full.on{display:block}
+.kxm-fmap{position:absolute;inset:0}
+.kxm-bk,.kxm-ly{position:absolute;top:calc(var(--sat,0px) + 14px);width:52px;height:52px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;z-index:3}
+.kxm-bk{left:14px}.kxm-ly{right:14px}
+.kxm-zc{position:absolute;right:14px;top:calc(var(--sat,0px) + 84px);z-index:3;display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.18);overflow:hidden}
+.kxm-zc button{width:48px;height:48px;border:0;background:#fff;font:600 22px system-ui;color:#1d1a14;display:flex;align-items:center;justify-content:center}.kxm-zc button+button{border-top:1px solid #efe7d6}
+.kxm-load{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#fff;padding:10px 16px;border-radius:12px;font:700 13px Poppins,system-ui;color:#5a4a2a;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:2}
+.kxm-card{position:absolute;left:0;right:0;bottom:0;z-index:4;background:#fdfaf3;border-radius:22px 22px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -8px 26px rgba(0,0,0,.18);transform:translateY(110%);transition:transform .32s cubic-bezier(.22,1,.36,1);font-family:Poppins,system-ui}
+.kxm-card.on{transform:none}
+.kxm-card .gr{width:44px;height:5px;border-radius:3px;background:#e3d6bd;margin:0 auto 10px}
+.kxm-card .hd{display:flex;gap:12px;align-items:center}
+.kxm-card .ic{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
+.kxm-card .tx{flex:1;min-width:0}.kxm-card .tx b{display:block;font:800 16px Poppins;color:#1d1a14}.kxm-card .tx small{display:block;font:600 11.5px Poppins;color:#8a7a5a;margin-top:2px}
+.kxm-card .on{color:#16a34a;font-weight:800}.kxm-card .off{color:#b91c1c;font-weight:800}
+.kxm-card .x{width:34px;height:34px;border-radius:50%;border:0;background:#efe7d6;font:800 14px Poppins;align-self:flex-start}
+.kxm-card .pr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.kxm-card .pr div{text-align:center}.kxm-card .pr span{display:flex;align-items:center;justify-content:center;height:64px;border-radius:12px;background:#f3ece0 center/cover;font-size:24px}
+.kxm-card .pr b{display:block;font:700 10.5px Poppins;color:#1d1a14;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kxm-card .pr small{font:700 10px Poppins;color:#c2410c}
+.kxm-card .ac{display:flex;gap:8px;margin-top:12px}.kxm-card .ac button{flex:1;height:44px;border-radius:13px;border:1.5px solid #e3d6bd;background:#fff;font:800 12.5px Poppins;color:#1d1a14}
+.kxm-card .ac button.g{flex:1.5;background:linear-gradient(90deg,#ee6a0d,#f59e0b);border:0;color:#fff}
+</style>
+<script id="v342">
+(function(){
+  /* ===== v342: Asli naksha (MapLibre + OpenFreeMap) · dukaan ke narangi icon · ⛶ poora naksha · dukaan dabao = neeche profile ===== */
+  const $=id=>document.getElementById(id);
+  const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const LS=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(e){ return d; } };
+  const T=m=>{ try{ toast(m); }catch(e){} };
+  const H=s=>{ let h=7; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
+  const VER='4.7.1', CDN='https://cdn.jsdelivr.net/npm/maplibre-gl@'+VER+'/dist/maplibre-gl';
+  const STY={std:'https://tiles.openfreemap.org/styles/liberty',lite:'https://tiles.openfreemap.org/styles/positron',bright:'https://tiles.openfreemap.org/styles/bright'};
+  let ML=null;
+  function loadML(){ if(ML) return ML; ML=new Promise((ok,no)=>{ if(window.maplibregl) return ok(window.maplibregl);
+      const l=document.createElement('link'); l.rel='stylesheet'; l.href=CDN+'.css'; document.head.appendChild(l);
+      const s=document.createElement('script'); s.src=CDN+'.js'; s.async=true; s.onload=()=>window.maplibregl?ok(window.maplibregl):no(new Error('ml')); s.onerror=()=>no(new Error('ml')); document.head.appendChild(s);
+      setTimeout(()=>no(new Error('timeout')),15000); }); ML.catch(()=>{ ML=null; }); return ML; }
+  const VEND=()=>!!window.KO_DK;
+  /* grahak kahan hai */
+  function me(){ const c=LS('ko_cust',{}), g=LS('ko_geo',null); if(g&&g.lat) return [+g.lng,+g.lat]; if(c.lat&&c.lng) return [+c.lng,+c.lat]; return [77.2093,28.6586]; }
+  let geoAsked=0;
+  function geo(cb){ if(geoAsked||!navigator.geolocation) return; geoAsked=1; try{ navigator.geolocation.getCurrentPosition(p=>{ try{ localStorage.setItem('ko_geo',JSON.stringify({lat:p.coords.latitude,lng:p.coords.longitude,t:Date.now()})); }catch(e){} cb&&cb([p.coords.longitude,p.coords.latitude]); },()=>{}, {timeout:8000,maximumAge:600000}); }catch(e){} }
+  /* dukaan ki jagah: asli lat/lng ho to wahi, warna doori ke hisaab se grahak ke aas-paas */
+  function shopLL(i){ const S=(typeof SHOPS!=='undefined'&&SHOPS[i])||[]; const x=S[8]||{}; if(x.lat&&x.lng) return [+x.lng,+x.lat];
+    const [lng,lat]=me(); const km=Math.max(.15,parseFloat(S[3])||(.3+(H(S[0])%20)/10)); const a=(H(S[0]+'ang')%360)*Math.PI/180;
+    return [lng+km/(111.32*Math.cos(lat*Math.PI/180))*Math.sin(a), lat+km/110.57*Math.cos(a)]; }
+  const GL={Salon:'💅',Clothing:'👕',Legal:'⚖️',Repair:'🔧',Food:'🍱',Grocery:'🛒',Pets:'🐾',Cleaning:'🧹',Finance:'💳',Tutor:'📚',Auto:'🚗',Health:'💊',Electronics:'📱',Tailor:'🧵'};
+  function pinEl(i,small){ const S=SHOPS[i]; const el=document.createElement('div'); el.className='kxm-pin'+(small?' s':'');
+    el.innerHTML=`<div class="aw"></div><div class="bx">${E(S[1]||GL[S[2]]||'🏪')}</div>${S[7]?'<i class="on"></i>':''}<div class="tp"></div>${small?'':`<b>${E(String(S[0]).length>18?String(S[0]).slice(0,17)+'…':S[0])}</b>`}`;
+    el.addEventListener('click',ev=>{ ev.stopPropagation(); kxShopCard(i); }); return el; }
+  function meEl(){ const el=document.createElement('div'); el.className='kxm-me'; let img=''; try{ img=(document.querySelector('.profile-corner img,.pr-av img')||{}).src||''; }catch(e){} if(!img) img='avatar-ashu.jpg';
+    el.innerHTML=`<div class="ring"><span style="background-image:url('${E(img)}')"></span></div><i></i><u></u>`; return el; }
+  function shopsIdx(){ try{ return SHOPS.map((s,i)=>i).filter(i=>SHOPS[i]&&SHOPS[i][0]); }catch(e){ return []; } }
+  function addMarkers(m,small,noMe){ const ML_=window.maplibregl; const out=[]; shopsIdx().slice(0,80).forEach(i=>{ try{ out.push(new ML_.Marker({element:pinEl(i,small),anchor:'bottom'}).setLngLat(shopLL(i)).addTo(m)); }catch(e){} });
+    if(!noMe) try{ out.push(new ML_.Marker({element:meEl(),anchor:'bottom'}).setLngLat(me()).addTo(m)); }catch(e){} return out; }
+  function b3d(m){ try{ const st=m.getStyle(); const has=st.layers.some(l=>l.type==='fill-extrusion'); if(has) return;
+      const src=Object.keys(st.sources).find(k=>st.sources[k].type==='vector'); if(!src) return;
+      m.addLayer({id:'kx-3d',source:src,'source-layer':'building',type:'fill-extrusion',minzoom:14,paint:{'fill-extrusion-color':'#e8dcc8','fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.85}}); }catch(e){} }
+  /* ---------- chhota naksha (home par, purane khinche naksha ki jagah) ---------- */
+  const MINI=[];
+  async function mini(box){ if(!box||box._kxm||VEND()) return; box._kxm=1;
+    let ML_; try{ ML_=await loadML(); }catch(e){ box._kxm=0; return; }
+    const d=document.createElement('div'); d.className='kxm-mini'; const sk=box.querySelector(':scope>#mapSkin,:scope>.mx-skin'); if(sk) sk.after(d); else box.prepend(d);
+    let m; try{ m=new ML_.Map({container:d,style:STY.std,center:me(),zoom:15.3,pitch:0,attributionControl:false,interactive:false,fadeDuration:0}); }catch(e){ d.remove(); return; }
+    m.on('error',()=>{});
+    m.on('load',()=>{ box.classList.add('kxm-real'); document.body.classList.add('kxm-on'); MINI.push(m); });
+    addMarkers(m,false,true);
+    const c=document.createElement('div'); c.className='kxm-ctl';
+    c.innerHTML=`<button aria-label="Bada" data-a="in">＋</button><button aria-label="Chhota" data-a="out">－</button><button aria-label="Poora naksha" data-a="full"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d1a14" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button aria-label="Meri jagah" data-a="me" class="me"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EE6A0D" stroke-width="2.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>`;
+    c.addEventListener('click',ev=>{ const b=ev.target.closest('button'); if(!b) return; ev.stopPropagation(); const a=b.dataset.a;
+      if(a==='in') m.zoomTo(m.getZoom()+1); else if(a==='out') m.zoomTo(m.getZoom()-1); else if(a==='full') kxMapFull(); else { geo(ll=>m.flyTo({center:ll})); m.flyTo({center:me(),zoom:15.5}); } });
+    box.appendChild(c);
+    d.addEventListener('click',()=>kxMapFull());
+    geo(ll=>{ try{ m.setCenter(ll); }catch(e){} }); }
+  /* ---------- poora naksha ---------- */
+  let FM=null, FMk=[];
+  window.kxMapFull=async function(i){ let o=$('kxFull'); if(!o){ o=document.createElement('div'); o.id='kxFull'; o.className='kxm-full';
+      o.innerHTML=`<div class="kxm-fmap" id="kxFm"></div><button class="kxm-bk" onclick="kxMapClose()" aria-label="Wapas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d1a14" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="kxm-ly" onclick="kxMapLayer()" aria-label="Naksha badlein"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d1a14" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/></svg></button>
+        <div class="kxm-zc"><button onclick="FMz(1)">＋</button><button onclick="FMz(-1)">－</button><button onclick="FMme()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d1a14" stroke-width="2.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
+        <div class="kxm-load" id="kxFl">🗺️ Naksha khul raha hai…</div><div class="kxm-card" id="kxCard"></div>`; document.body.appendChild(o); }
+    o.classList.add('on'); try{ history.pushState({kxm:1},''); }catch(e){}
+    let ML_; try{ ML_=await loadML(); }catch(e){ $('kxFl').textContent='⚠️ Naksha load nahi hua — net check karein'; return; }
+    if(!FM){ FM=new ML_.Map({container:'kxFm',style:STY[LS('ko_kxm_sty','std')]||STY.std,center:me(),zoom:16,pitch:55,bearing:-12,attributionControl:{compact:true},maxPitch:70});
+      FM.on('error',()=>{}); FM.on('load',()=>{ $('kxFl').style.display='none'; b3d(FM); }); FM.on('style.load',()=>b3d(FM));
+      FM.on('click',()=>{ const c=$('kxCard'); if(c) c.classList.remove('on'); });
+      FMk=addMarkers(FM,false); geo(ll=>{ try{ FM.flyTo({center:ll}); }catch(e){} }); }
+    setTimeout(()=>{ try{ FM.resize(); }catch(e){} },60);
+    if(i!=null) setTimeout(()=>kxShopCard(i),300); };
+  window.kxMapClose=function(){ const o=$('kxFull'); if(o) o.classList.remove('on'); const c=$('kxCard'); if(c) c.classList.remove('on'); };
+  window.addEventListener('popstate',()=>{ const o=$('kxFull'); if(o&&o.classList.contains('on')) kxMapClose(); });
+  window.FMz=d=>{ if(FM) FM.zoomTo(FM.getZoom()+d); };
+  window.FMme=()=>{ if(FM) FM.flyTo({center:me(),zoom:16.5,pitch:55}); geoAsked=0; geo(ll=>FM&&FM.flyTo({center:ll})); };
+  window.kxMapLayer=function(){ if(!FM) return; const ks=['std','bright','lite'], cur=LS('ko_kxm_sty','std'); const nx=ks[(ks.indexOf(cur)+1)%ks.length];
+    try{ localStorage.setItem('ko_kxm_sty',JSON.stringify(nx)); }catch(e){} FM.setStyle(STY[nx]); T({std:'🏙️ 3D naksha',bright:'🗺️ Saaf naksha',lite:'⬜ Halka naksha'}[nx]); };
+  /* ---------- dukaan dabao → neeche profile ---------- */
+  window.kxShopCard=function(i){ const S=SHOPS[i]; if(!S) return; const x=S[8]||{}; let o=$('kxCard');
+    if(!o||!o.closest('.kxm-full.on')){ kxMapFull(i); return; }
+    try{ FM&&FM.flyTo({center:shopLL(i),zoom:Math.max(FM.getZoom(),16.5),offset:[0,-120]}); }catch(e){}
+    let P=[]; try{ P=(PROD[S[2]]||[]).slice(0,4); }catch(e){}
+    const [la,ln]=[shopLL(i)[1],shopLL(i)[0]];
+    o.innerHTML=`<div class="gr"></div><div class="hd"><span class="ic" style="background:${S[6]||'#FFF3E2'}">${E(S[1])}</span><div class="tx"><b>${E(S[0])}</b><small>${E(S[2])} · ⭐ ${E(S[4])} (${E(S[5])}) · ${E(S[3])}</small><small>${S[7]?'<span class="on">● Abhi khula</span>':'<span class="off">● Band</span>'}${x.addr||x.area?' · 📍 '+E(x.addr||x.area):''}</small></div><button class="x" onclick="document.getElementById('kxCard').classList.remove('on')">✕</button></div>
+      ${P.length?`<div class="pr">${P.map(p=>`<div><span style="${p[3]?`background-image:url('${E(p[3])}')`:''}">${p[3]?'':E(p[0])}</span><b>${E(p[1])}</b><small>${E(p[2]||'')}</small></div>`).join('')}</div>`:''}
+      <div class="ac"><button class="g" onclick="kxMapClose();setTimeout(()=>{try{ksfOpen(${i})}catch(e){openShop(${i})}},200)">🏪 Dukaan kholein</button><button onclick="try{KaroApp.postMessage('https://www.google.com/maps/dir/?api=1&destination=${la},${ln}')}catch(e){window.open('https://www.google.com/maps/dir/?api=1&destination=${la},${ln}')}">🧭 Raasta</button><button onclick="kxMapClose();setTimeout(()=>{try{raniOpen('k')}catch(e){}},200)">✦ Rani</button></div>`;
+    o.classList.add('on'); try{ koInterest&&koInterest(S[0]+' '+S[2],2); }catch(e){} };
+  /* home ke naksho par lagao */
+  function tryMini(){ if(VEND()) return; [$('mapHdr'),$('shopMap')].forEach(b=>{ if(b&&b.offsetParent!==null) mini(b); }); }
+  setTimeout(tryMini,2500); setInterval(tryMini,4000);
 })();
 </script>
