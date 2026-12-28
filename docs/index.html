@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=346;
+window.KO_V=347;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -35641,11 +35641,19 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
 .k9b .sg button{border:0;background:none;border-radius:7px;padding:4px 7px;font:700 10px Poppins,'Noto Sans Devanagari';color:#8a7a5a;cursor:pointer}
 .k9b .sg button.on{background:#17130f;color:#fff}
 /* rows */
-#o5Rows .o5-r.k9r{display:flex!important;align-items:center!important;gap:8px!important;padding:7px!important;margin-bottom:6px!important;border-radius:12px!important;position:relative}
+#o5Rows .o5-r.k9r{display:grid!important;grid-template-columns:46px minmax(0,1fr) auto auto;grid-template-areas:'im nm nm nm' 'im pr st lt' 'im tg tg tg';align-items:center!important;column-gap:8px!important;row-gap:3px;padding:7px!important;margin-bottom:6px!important;border-radius:12px!important;position:relative}
 .k9r .im{width:46px!important;height:46px!important;border-radius:10px!important;flex:none;overflow:hidden;display:grid;place-items:center;cursor:pointer;font-size:22px}
 .k9r .im img{width:100%;height:100%;object-fit:cover}
 .k9r .im.lt{font:800 16px Poppins;color:#fff}
-.k9r .t{flex:1;min-width:0}
+.k9r .t{display:contents}
+.k9r .im{grid-area:im;align-self:start}
+.k9r .t>b{grid-area:nm;padding-right:14px}
+.k9r .m{grid-area:pr;margin-top:0!important;min-width:0}
+.k9r .er{grid-column:2 / 5}
+.k9r .tg{grid-area:tg;margin-top:0!important}
+.k9r .k9s{grid-area:st;justify-self:center}
+.k9r .lt{grid-area:lt;font:800 13px Poppins;color:#17130f;text-align:right;min-width:54px;white-space:nowrap}
+.k9r .lt small{display:block;font:500 9.5px Poppins;color:#8a7a5a}
 .k9r .t>b{display:block;font:700 12.5px Poppins!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .k9r .m{display:flex;align-items:center;gap:5px;margin-top:3px;font:600 11px Poppins;color:#8a7a5a;flex-wrap:wrap}
 .k9r .m .pe{border:1.5px solid #E3D6BD;border-radius:7px;padding:0 6px;color:#17130f;font:800 12px Poppins;cursor:pointer;border-bottom-style:solid!important}
@@ -35660,9 +35668,9 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
 .k9r .tg .ws{background:#E0F2FE;color:#0369A1}
 .k9r .tg .lp{background:#FFF7ED;color:#C2410C;font-weight:600}
 .k9s{display:flex;align-items:center;gap:2px;background:#ECFDF3;border:1px solid #BBF0CF;border-radius:10px;padding:2px;flex:none}
-.k9s button{width:26px;height:26px;border-radius:7px;border:0;background:#fff;color:#15803D;display:grid;place-items:center;cursor:pointer;padding:0}
+.k9s button{width:22px;height:22px;border-radius:7px;border:0;background:#fff;color:#15803D;display:grid;place-items:center;cursor:pointer;padding:0}
 .k9s button svg{width:13px;height:13px;stroke-width:2.6}
-.k9s span{min-width:40px;text-align:center;font:800 14px Poppins;color:#15803D;cursor:pointer;white-space:nowrap}
+.k9s span{min-width:32px;text-align:center;font:800 13px Poppins;color:#15803D;cursor:pointer;white-space:nowrap}
 .k9s span em{font:400 9px Poppins;font-style:normal;color:#5F8F70;margin-left:2px}
 .k9r .x{position:absolute!important;top:-6px!important;right:-5px!important;width:19px!important;height:19px!important;border-radius:50%!important;background:#fff!important;border:1px solid #F3C8C8!important;color:#DC2626!important;display:grid!important;place-items:center;padding:0!important;font-size:0!important;cursor:pointer}
 .k9r .x svg{width:10px;height:10px;stroke-width:3}
@@ -35866,36 +35874,50 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
         L.how==='bk'&&L.sl?`<span class="bk" onclick="k9Set(${j})">${t('bulk')} · ${E(L.sl.f)}+ ${E(un)}</span>`:'',
         L.how==='ws'?`<span class="ws" onclick="k9Set(${j})">${t('whole')}</span>`:'',
         lp&&Math.abs(lp.u-L.u)>0.001?`<span class="lp" onclick="k9PrSet('${kq}',${lp.u})">${t('last')} ₹${r2(lp.u)} · ${ago(lp.ts)}</span>`:''].join('');
-      return `<div class="o5-r k9r">${im}<div class="t"><b>${E(b)}</b><div class="m">${er?`<span class="pe bad" onclick="k9Pr(this,'${kq}')">₹${r2(er.v)}</span>`:`<span class="pe" onclick="k9Pr(this,'${kq}')">₹${r2(L.u)}</span>`}${strike}${un!=='pc'?`<span>/${E(un)} · ${money(L.u*L.q)}</span>`:(L.q>1?`<span>· ${money(L.u*L.q)}</span>`:'')}</div>${er?`<div class="er">${t('below')} ₹${r2(er.buy)} (${t('cost')})</div>`:''}${tg?`<div class="tg">${tg}</div>`:''}</div>
+      return `<div class="o5-r k9r">${im}<div class="t"><b>${E(b)}</b><div class="m">${er?`<span class="pe bad" onclick="k9Pr(this,'${kq}')">₹${r2(er.v)}</span>`:`<span class="pe" onclick="k9Pr(this,'${kq}')">₹${r2(L.u)}</span>`}${strike}${un!=='pc'?`<span>/${E(un)}</span>`:''}</div>${er?`<div class="er">${t('below')} ₹${r2(er.buy)} (${t('cost')})</div>`:''}${tg?`<div class="tg">${tg}</div>`:''}</div>
         <div class="k9s"><button onclick="k9Q('${kq}',-1)" aria-label="Kam">${I.minus}</button><span onclick="o6Qty(this,'${kq}')">${r2(L.q)}<em>${E(un)}</em></span><button onclick="k9Q('${kq}',1)" aria-label="Zyada">${I.plus}</button></div>
-        <button class="x" onclick="o5X('${kq}')" aria-label="Hatayein">${I.x}</button></div>`; }).join(''); }
+        <div class="lt">${money(L.u*L.q)}</div><button class="x" onclick="o5X('${kq}')" aria-label="Hatayein">${I.x}</button></div>`; }).join(''); }
   try{ const _pc=posCart; posCart=function(){ const r=_pc.apply(this,arguments); try{ const sh=$('sdSh'); if(sh&&sh.classList.contains('o5')){ rows(); scan(); } }catch(e){ console.log('k9',e); } return r; }; window.posCart=posCart; }catch(e){}
 })();
 </script>
 <style id="v346-css">
 /* ===== v346: neeche ek line (staff · Bill Now · total · +), Sab products popup, barcode print me tick + Generate, 2 naye label style, bill check smooth, invoice ke saaf button ===== */
-#sdSh.o5 .inv-pay{display:none!important}
-#sdSh.o5 .inv-cs{align-items:center!important;border-bottom:0!important;margin-bottom:0!important;padding-bottom:2px!important;gap:8px!important}
-#sdSh.o5 .inv-cs .inv-cl{flex:0 1 auto!important;min-width:0}
-#sdSh.o5 .inv-cs .o6-sb{flex:none}
-#sdSh.o5 .inv-cs .inv-go{flex:0 0 auto!important;margin-left:auto!important;padding:10px 18px!important;font-size:15px!important;border-radius:14px!important;min-height:0!important;height:42px!important}
-#sdSh.o5 .inv-cs .k9tt{flex:none;text-align:right;color:#fff;margin-right:auto;line-height:1.15}
-#sdSh.o5 .inv-cs .k9tt b{display:block;font:900 17px Poppins}
-#sdSh.o5 .inv-cs .k9tt small{font:600 10.5px Poppins;color:rgba(255,255,255,.65);white-space:nowrap}
-.k9all{margin-left:auto;border:1px solid #E3D6BD;background:#fff;border-radius:99px;padding:3px 10px;font:700 11px Poppins;color:#C2540A;cursor:pointer;text-transform:none;letter-spacing:0}
+#sdSh.o5 .inv-pay .o6-pb{display:none!important}
+#sdSh.o5 .inv-chips button{font-size:11px!important;padding:6px 10px!important;border-radius:9px!important}
+#sdSh.o5 .inv-chips{gap:5px!important;padding-bottom:6px!important}
+.k9all{margin-left:auto;flex:none;border:0;background:none;padding:2px 0;font:700 11.5px Poppins;color:#C2540A;cursor:pointer;text-transform:none;letter-spacing:0;white-space:nowrap}
+.bk-h.k9h .k9ht{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bk-h.k9h{display:flex!important;align-items:center}
-/* sab products */
-.k9ap .srch{margin-bottom:10px}
-.k9ap .gr{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:58vh;overflow:auto;padding-bottom:6px}
-.k9ap .pc{border:1.5px solid #EFE5D2;border-radius:14px;background:#fff;overflow:hidden;cursor:pointer;position:relative}
-.k9ap .pc.on{border-color:#16A34A}
-.k9ap .pc .ph{height:96px;background:#F3EBDD center/cover;display:grid;place-items:center;font:800 22px Poppins;color:#fff}
-.k9ap .pc .tx{padding:6px 8px 8px}.k9ap .pc b{display:block;font:700 11.5px Poppins;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.k9ap .pc small{display:flex;justify-content:space-between;font:600 10.5px Poppins;color:#8a7a5a;margin-top:2px}.k9ap .pc small em{font-style:normal;color:#17130f;font-weight:800}
-.k9ap .pc .ad{position:absolute;right:6px;top:66px;height:26px;min-width:26px;padding:0 8px;border-radius:99px;border:0;background:#17130f;color:#fff;font:800 11px Poppins;cursor:pointer}
-.k9ap .pc.on .ad{background:#16A34A}
-.k9ap .pc.out{opacity:.45;pointer-events:none}
-.k9ap .ct{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}.k9ap .ct button{flex:none;border:1.5px solid #E3D6BD;background:#fff;border-radius:99px;padding:5px 11px;font:700 11px Poppins;cursor:pointer}.k9ap .ct button.on{background:#17130f;color:#fff;border-color:#17130f}
+/* sab products: neeche se sheet · baayein category · upar filter */
+#k9Ap{position:fixed;inset:0;z-index:100990;background:rgba(20,16,12,.45);animation:k9fd .2s}
+@keyframes k9fd{from{opacity:0}}
+#k9Ap .sh{position:absolute;left:0;right:0;bottom:0;height:72vh;background:#FBF7EF;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:k9up .28s cubic-bezier(.22,1,.36,1)}
+#k9Ap .hd{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+#k9Ap .hd b{font:800 15px Poppins;flex:none}
+#k9Ap .hd input{flex:1;min-width:0;height:36px;border:1.5px solid #E8DCC5;border-radius:10px;padding:0 10px;font:600 12.5px Poppins;outline:none;background:#fff}
+#k9Ap .hd .x{width:32px;height:32px;border-radius:50%;border:0;background:#EFE7D6;font-size:14px;cursor:pointer;flex:none}
+#k9Ap .bd{flex:1;display:flex;min-height:0;border-top:1px solid #EFE5D2}
+#k9Ap .sb{width:76px;flex:none;overflow-y:auto;background:#fff;border-right:1px solid #EFE5D2;scrollbar-width:none}
+#k9Ap .sb button{display:block;width:100%;border:0;background:none;padding:9px 4px 8px;cursor:pointer;position:relative;font:600 10.5px Poppins;color:#6b5d45;text-align:center}
+#k9Ap .sb button i{display:block;width:46px;height:46px;margin:0 auto 4px;border-radius:50%;background:#F3EBDD center/cover;font-style:normal;display:grid;place-items:center;font:800 14px Poppins;color:#fff}
+#k9Ap .sb button.on{color:#17130f;font-weight:800;background:#FFF7E8}
+#k9Ap .sb button.on:before{content:'';position:absolute;right:0;top:10px;bottom:10px;width:3px;border-radius:3px 0 0 3px;background:#16A34A}
+#k9Ap .mn{flex:1;min-width:0;display:flex;flex-direction:column}
+#k9Ap .fl{display:flex;gap:6px;overflow-x:auto;padding:8px;scrollbar-width:none;flex:none}
+#k9Ap .fl button{flex:none;border:1.5px solid #E3D6BD;background:#fff;border-radius:10px;padding:6px 10px;font:700 11px Poppins;cursor:pointer;white-space:nowrap}
+#k9Ap .fl button.on{background:#17130f;color:#fff;border-color:#17130f}
+#k9Ap .gr{flex:1;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 8px 10px;align-content:start}
+#k9Ap .pc{background:#fff;border:1.5px solid #F0E4C8;border-radius:16px;padding:6px 6px 8px;cursor:pointer;position:relative}
+#k9Ap .pc .ph{height:112px;background-position:center 15%!important;border-radius:12px;background:#F3EBDD center/cover;display:grid;place-items:center;font:800 22px Poppins;color:#fff}
+#k9Ap .pc .ad{position:absolute;right:10px;top:94px;border:0;border-radius:99px;padding:5px 12px;font:900 12px Poppins;background:linear-gradient(180deg,#FFD36B,#F5A623);color:#3b2a00;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+#k9Ap .pc.on .ad{background:#16A34A;color:#fff}
+#k9Ap .pc b{display:block;margin-top:8px;font:800 12.5px Poppins;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#k9Ap .pc small{display:block;font:700 11px Poppins;color:#C2540A}
+#k9Ap .pc small span{color:#8a7a5a;font-weight:600}
+#k9Ap .pc.out{opacity:.45;pointer-events:none}
+#k9Ap .ft{flex:none;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #EFE5D2}
+#k9Ap .ft button{width:100%;height:44px;border:0;border-radius:12px;background:#16A34A;color:#fff;font:800 13.5px Poppins;cursor:pointer}
+#k9Ap .nt{grid-column:1/-1;text-align:center;color:#8a7a5a;font:600 12px Poppins;padding:30px 0}
 /* barcode print rows: tick · photo · size · stock · qty (beech) · Generate */
 #qeOv .q5-bl>div.k9bl{display:grid!important;grid-template-columns:20px 30px 30px minmax(0,1fr) auto auto;align-items:center;gap:5px!important;padding-right:6px!important;overflow:hidden}
 #qeOv .q5-bl>div.k9bl img{width:30px!important;height:36px!important;object-fit:cover;border-radius:6px}
@@ -35946,29 +35968,33 @@ body.k9q #ivShO{display:none!important}
   const GC=['#0f766e','#7c3aed','#b45309','#0369a1','#be123c','#15803d'], gc=s=>GC[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%6];
   const ini=n=>String(n||'?').split(' – ')[0].split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
   /* ---------- 1) neeche ek line: staff · (dusre bill) · Bill Now · total · + ---------- */
-  function foot(){ const sh=$('sdSh'); if(!sh||!sh.classList.contains('o5')) return; const cs=sh.querySelector('.inv-cs'), go=sh.querySelector('.inv-go'); if(!cs||!go) return;
-    const ca=cs.querySelector('.inv-ca'); if(go.parentNode!==cs) cs.insertBefore(go,ca||null); go.innerHTML='Bill Now';
-    let tt=cs.querySelector('.k9tt'); if(!tt){ tt=document.createElement('div'); tt.className='k9tt'; cs.insertBefore(tt,ca||null); }
-    const C=posCalc(), q=Object.keys(sdCart).reduce((s,k)=>s+(+sdCart[k]||0),0); tt.innerHTML=`<b>${money(C.grand)}</b><small>${C.lines.length} item · ${Math.round(q*100)/100} qty</small>`;
-    // "Sab products" — Recommended ke saamne
-    const h=[...sh.querySelectorAll('.bk-h')].find(x=>/recommended/i.test(x.textContent)); if(h&&!h.querySelector('.k9all')){ h.classList.add('k9h'); h.insertAdjacentHTML('beforeend','<button class="k9all" onclick="k9All()">Sab products ›</button>'); } }
+  function foot(){ const sh=$('sdSh'); if(!sh||!sh.classList.contains('o5')) return;
+    const sm=sh.querySelector('.o8-sum small'); if(sm){ const C=posCalc(), q=Object.keys(sdCart).reduce((s,k)=>s+(+sdCart[k]||0),0); sm.textContent=C.lines.length+' item · '+(Math.round(q*100)/100)+' qty'; }
+    const h=[...sh.querySelectorAll('.bk-h')].find(x=>/recommended/i.test(x.textContent)); if(h&&!h.querySelector('.k9all')){ h.classList.add('k9h'); const t=h.textContent.trim(); h.innerHTML=`<span class="k9ht">✨ Recommended</span><button class="k9all" onclick="k9All()">Sab products ›</button>`; } }
   try{ const _pc=posCart; posCart=function(){ const r=_pc.apply(this,arguments); try{ foot(); }catch(e){ console.log('k9f',e); } return r; }; window.posCart=posCart; }catch(e){}
   /* ---------- 2) Sab products popup ---------- */
-  const AP={q:'',c:'All'};
+  const AP={q:'',c:'All',f:'all'};
   const catOf=p=>{ try{ return posCat(p); }catch(e){ return (p[6]&&p[6].cat)||'Other'; } };
+  const tot=p=>{ try{ return posTot(p); }catch(e){ return +p[4]||0; } }, outP=p=>{ try{ return posOut(p)||tot(p)<=0; }catch(e){ return false; } };
+  const inC=p=>Object.keys(sdCart).filter(k=>k===p[1]||k.startsWith(p[1]+' · ')).reduce((a,k)=>a+(+sdCart[k]||0),0);
+  const FL=[['all','Sab'],['stk','Stock me'],['lo','Daam ↑'],['hi','Daam ↓'],['cart','Bill me']];
   window.k9All=function(){ const P=posP(), cats=['All',...new Set(P.map(catOf))], ql=AP.q.toLowerCase();
-    const L=P.map((p,j)=>[p,j]).filter(([p])=>(AP.c==='All'||catOf(p)===AP.c)&&(!ql||p[1].toLowerCase().includes(ql)));
-    const inC=p=>Object.keys(sdCart).filter(k=>k===p[1]||k.startsWith(p[1]+' · ')).reduce((a,k)=>a+(+sdCart[k]||0),0);
-    const sx=$('k9Aq'), had=sx&&document.activeElement===sx;
-    o2Sheet(`<div class="k9sh k9ap"><div class="hd2"><b>Sab products · ${P.length}</b><button class="x" onclick="o2X()">✕</button></div>
-      <input class="srch" id="k9Aq" placeholder="Naam se dhoondhein…" value="${E(AP.q)}" oninput="AP_q(this.value)">
-      <div class="ct">${cats.map(c=>`<button class="${c===AP.c?'on':''}" onclick="AP_c('${E(c).replace(/'/g,"\\'")}')">${E(c)}</button>`).join('')}</div>
-      <div class="gr">${L.map(([p,j])=>{ const n=inC(p), out=(()=>{ try{ return posOut(p)||posTot(p)<=0; }catch(e){ return false; } })();
-        return `<div class="pc ${n?'on':''} ${out?'out':''}" onclick="k9ApAdd(${j})"><div class="ph" style="${p[3]?`background-image:url('${E(p[3])}')`:'background:'+gc(p[1])}">${p[3]?'':E(ini(p[1]))}</div><button class="ad">${n?'✓ '+n:'+'}</button><div class="tx"><b>${E(p[1])}</b><small><em>${money(posPrice(p))}</em>${out?'khatam':(()=>{ try{ return posTot(p)+' stock'; }catch(e){ return ''; } })()}</small></div></div>`; }).join('')||'<p class="nt">Kuch nahi mila</p>'}</div>
-      <button class="go" onclick="o2X();posCart()">✓ Ho gaya · bill par wapas</button></div>`);
-    if(had){ const i=$('k9Aq'); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } } };
-  window.AP_q=v=>{ AP.q=v; k9All(); }; window.AP_c=c=>{ AP.c=c; k9All(); };
-  window.k9ApAdd=function(j){ const p=posP()[j]; if(!p) return; if(posSizes(p).length){ window._k9back=1; k9Sz(p[1]); SZm('multi'); return; }
+    let L=P.map((p,j)=>[p,j]).filter(([p])=>(AP.c==='All'||catOf(p)===AP.c)&&(!ql||p[1].toLowerCase().includes(ql)));
+    if(AP.f==='stk') L=L.filter(([p])=>!outP(p)); if(AP.f==='cart') L=L.filter(([p])=>inC(p)>0);
+    if(AP.f==='lo') L.sort((a,b)=>posPrice(a[0])-posPrice(b[0])); if(AP.f==='hi') L.sort((a,b)=>posPrice(b[0])-posPrice(a[0]));
+    const cimg=c=>{ const p=P.find(x=>(c==='All'||catOf(x)===c)&&x[3]); return p?`<i style="background-image:url('${E(p[3])}')"></i>`:`<i style="background:${gc(c)}">${E(c[0])}</i>`; };
+    let o=$('k9Ap'); const fresh=!o; if(!o){ o=document.createElement('div'); o.id='k9Ap'; o.onclick=e=>{ if(e.target===o) k9ApX(); }; document.body.appendChild(o); }
+    const gs=o.querySelector('.gr'), sc=gs?gs.scrollTop:0, sx=o.querySelector('.hd input'), foc=sx&&document.activeElement===sx;
+    o.innerHTML=`<div class="sh" style="${fresh?'':'animation:none'}"><div class="hd"><b>Sab products</b><input placeholder="Dhoondhein…" value="${E(AP.q)}" oninput="AP_q(this.value)"><button class="x" onclick="k9ApX()">✕</button></div>
+      <div class="bd"><div class="sb">${cats.map(c=>`<button class="${c===AP.c?'on':''}" onclick="AP_c('${E(c).replace(/'/g,"\\'")}')">${cimg(c)}${E(c==='All'?'Sab':c)}</button>`).join('')}</div>
+      <div class="mn"><div class="fl">${FL.map(f=>`<button class="${AP.f===f[0]?'on':''}" onclick="AP_f('${f[0]}')">${f[1]}</button>`).join('')}</div>
+      <div class="gr">${L.map(([p,j])=>{ const n=inC(p), out=outP(p);
+        return `<div class="pc ${n?'on':''} ${out?'out':''}" onclick="k9ApAdd(${j})"><div class="ph" style="${p[3]?`background-image:url('${E(p[3])}')`:'background:'+gc(p[1])}">${p[3]?'':E(ini(p[1]))}</div><button class="ad">${n?'✓ '+n:'+ Add'}</button><b>${E(p[1])}</b><small>${money(posPrice(p))} <span>· ${out?'khatam':tot(p)+' pcs'}</span></small></div>`; }).join('')||'<div class="nt">Kuch nahi mila</div>'}</div></div></div>
+      <div class="ft"><button onclick="k9ApX()">✓ Ho gaya · bill par wapas</button></div></div>`;
+    const g2=o.querySelector('.gr'); if(g2) g2.scrollTop=sc; if(foc){ const i=o.querySelector('.hd input'); i.focus(); i.setSelectionRange(i.value.length,i.value.length); } };
+  window.k9ApX=()=>{ const o=$('k9Ap'); if(o) o.remove(); try{ posCart(); }catch(e){} };
+  window.AP_q=v=>{ AP.q=v; k9All(); }; window.AP_c=c=>{ AP.c=c; const g=document.querySelector('#k9Ap .gr'); if(g) g.scrollTop=0; k9All(); }; window.AP_f=f=>{ AP.f=f; k9All(); };
+  window.k9ApAdd=function(j){ const p=posP()[j]; if(!p) return; if(posSizes(p).length){ window._k9back=1; const o=$('k9Ap'); if(o) o.remove(); k9Sz(p[1]); SZm('multi'); return; }
     const k=p[1], st=(p[6]&&+p[6].step)||((p[6]&&p[6].un&&!['pc','dozen','box','set','jodi'].includes(p[6].un))?0.5:1), q=Math.round(((+sdCart[k]||0)+st)*100)/100;
     if(q>posStk(p)){ T('Stock sirf '+posStk(p)); return; } sdCart[k]=q; try{ posBeep(1); }catch(e){} try{ sdPosGrid(); sdCartUi(); }catch(e){} k9All(); };
   try{ const _ok=k9SzOk; k9SzOk=function(){ const r=_ok.apply(this,arguments); if(window._k9back){ window._k9back=0; setTimeout(k9All,60); } return r; }; window.k9SzOk=k9SzOk; }catch(e){}
