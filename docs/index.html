@@ -35858,7 +35858,7 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
   try{ const _s=o5Sc; o5Sc=function(on){ const r=_s.apply(this,arguments); try{ const mi=document.querySelector('#o5Scn .o5-mi'); scan(); }catch(e){} return r; }; window.o5Sc=o5Sc; }catch(e){}
   /* ---------- rows ---------- */
   function rows(){ const sh=$('sdSh'), wrap=sh&&sh.querySelector('#o5Rows'); if(!wrap) return; const C=posCalc();
-    const h3=sh.querySelector('.sx-hd h3'); if(h3) h3.innerHTML=`${E(bLabel(BCUR))} · ${C.lines.length} ${t('items')}<small>${E(window.SHN||'Ashu Garments')}</small>`;
+    const h3=sh.querySelector('.sx-hd h3'); if(h3) h3.innerHTML=`${E(bLabel(BCUR))} · ${C.lines.length} ${C.lines.length===1&&LG==='en'?'item':t('items')}<small>${E(window.SHN||'Ashu Garments')}</small>`;
     wrap.innerHTML=C.lines.map(L=>{ const k=L.k, p=L.p, [b,s]=posSplit(k), j=posP().indexOf(p), S=posSizes(p), un=unitOf(k,p), kq=Q(k), er=ERR[k], lp=lastPx(k);
       const im=p[3]?`<div class="im" onclick="posQE(${j})"><img src="${E(p[3])}" alt=""></div>`:`<div class="im lt" style="background:${gc(p[1])}" onclick="posQE(${j})">${E(initials(p[1]))}</div>`;
       const base=posPrice(p), strike=L.u<base?`<s>₹${r2(base)}</s>`:'';
