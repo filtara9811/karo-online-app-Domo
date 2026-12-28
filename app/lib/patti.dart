@@ -500,7 +500,7 @@ class _PS extends State<_P> with TickerProviderStateMixin {
 
   // ================= Rani (popup ke andar) =================
   Map<String, dynamic> get _me => d['me'] is Map ? Map<String, dynamic>.from(d['me'] as Map) : {};
-  int _h(String x) {
+  int _hs(String x) {
     var h = 7;
     for (final c in x.codeUnits) {
       h = (h * 31 + c) & 0x7fffffff;
@@ -599,10 +599,10 @@ class _PS extends State<_P> with TickerProviderStateMixin {
           {'n': 'Rajesh Kumar', 'e': '👨‍🔧', 'r': 4.6, 'km': 0.6},
         ]);
       }
-      pool.sort((a, b) => (_h('${a['n']}$name') % 97).compareTo(_h('${b['n']}$name') % 97));
+      pool.sort((a, b) => (_hs('${a['n']}$name') % 97).compareTo(_hs('${b['n']}$name') % 97));
       const etas = ['आज शाम', '1 घंटे में', 'कल सुबह', 'आज 2 घंटे में', 'कल शाम'];
       final V = pool.take(5).toList().asMap().entries.map((e) {
-        final p = e.value, h = _h('${p['n']}$name');
+        final p = e.value, h = _hs('${p['n']}$name');
         return {
           'n': '${p['n']}',
           'e': '${p['e'] ?? '🧑'}',
