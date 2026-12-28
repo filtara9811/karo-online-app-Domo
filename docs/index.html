@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=336;
+window.KO_V=340;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -35032,5 +35032,382 @@ body.ko-dk #sdSeg2{margin-bottom:12px!important}
     return _open(k,id); };
   /* web me awaaz badli → patti ko bhi */
   try{ const _s=window.sdInSnd; if(_s) window.sdInSnd=function(){ const r=_s.apply(this,arguments); last=''; snap(); return r; }; }catch(e){}
+})();
+</script>
+<style id="v340-css">
+/* v340: Patti slots, spin, wallet, refer, admin slot manager */
+.kx-tile{position:relative;width:42px;height:46px;border-radius:9px;background:#1d1a14;color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;padding-bottom:7px;flex:none;font-family:Poppins,system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.kx-tile.v{background:#1f3a2a}
+.kx-tile b{display:block;font:800 11.5px/1 Poppins,system-ui}.kx-tile em{display:block;font:800 8px/1.15 Poppins,system-ui;font-style:normal;color:#ffb27a;white-space:nowrap;overflow:hidden;max-width:40px;margin:0 auto}.kx-tile.v em{color:#4ade80}
+.kx-tile i{display:block;font:600 6.5px/1.15 Poppins,system-ui;font-style:normal;color:#d9cfc0;white-space:nowrap;overflow:hidden;max-width:40px;margin:0 auto}
+.kx-tile .pl{position:absolute;left:0;right:0;bottom:0;height:7px;border-radius:0 0 9px 9px;font:900 5.3px/7px Poppins,system-ui;letter-spacing:.3px;color:#fff;white-space:nowrap;overflow:hidden}
+.kx-tile .bd{position:absolute;top:-6px;left:-6px;min-width:14px;height:14px;border-radius:8px;background:#16a34a;border:1.3px solid #fff;color:#fff;font:800 7.5px/11px Poppins,system-ui;text-align:center;padding:0 2px}
+.kx-c-o{background:linear-gradient(90deg,#ee6a0d,#ffb066)}.kx-c-gr{background:linear-gradient(90deg,#16a34a,#4ade80)}.kx-c-sk{background:linear-gradient(90deg,#0284c7,#7dd3fc)}.kx-c-rd{background:linear-gradient(90deg,#dc2626,#f87171)}.kx-c-pu{background:linear-gradient(90deg,#7c3aed,#c4b5fd)}.kx-c-go{background:linear-gradient(90deg,#d4a017,#ffe08a);color:#4a3300!important}.kx-c-te{background:linear-gradient(90deg,#0f766e,#5eead4)}.kx-c-gy{background:linear-gradient(90deg,#57534e,#a8a29e)}.kx-c-pk{background:linear-gradient(90deg,#db2777,#f9a8d4)}.kx-c-bl{background:linear-gradient(90deg,#1d4ed8,#93c5fd)}
+.kx-tile.glow{box-shadow:0 0 0 2px #f5c54299,0 0 12px #f5c542;animation:kxGl 1.6s ease-in-out infinite}
+@keyframes kxGl{50%{box-shadow:0 0 0 3px #f5c542cc,0 0 18px #f5c542}}
+/* web ki patti (ऐप ke bahar / web par) */
+#kxP{position:fixed;right:0;top:46%;z-index:2147483000;display:none;align-items:center;padding:4px 5px;border-radius:12px 0 0 12px;background:rgba(60,60,60,.34);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;transition:background .25s,transform .25s;touch-action:none;user-select:none}
+#kxP.on{display:flex}#kxP.pk{background:rgba(36,32,26,.9)}
+#kxP .m{display:none;width:156px;padding-left:8px;text-align:left;color:#fff;font-family:Poppins,system-ui}#kxP.pk .m{display:block}
+#kxP .m b{display:block;font:800 11.5px Poppins;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#kxP .m small{display:block;font:600 10px Poppins;color:#ede6d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#kxP .m u{display:block;text-decoration:none;font:700 9px Poppins;color:#ffd27a;margin-top:3px}
+.kx-br{display:flex;gap:2px;margin-top:4px}.kx-br s{flex:1;height:4px;border-radius:2px;background:#ffffff40;text-decoration:none}.kx-br s.d{background:#22c55e}.kx-br s.c{background:#f59e0b}
+.kx-br.l s{background:#e7dfcf}.kx-br.l s.d{background:#22c55e}.kx-br.l s.c{background:#f59e0b}
+/* sheets */
+.kx-ov{position:fixed;inset:0;z-index:2147483100;background:rgba(10,8,5,.5);display:none;align-items:flex-end;justify-content:center;font-family:Poppins,'Noto Sans Devanagari',system-ui,sans-serif}
+.kx-ov.on{display:flex}
+.kx-sh{background:#fdfaf3;width:100%;max-width:480px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);animation:kxUp .32s cubic-bezier(.22,1,.36,1);color:#1d1a14}
+@keyframes kxUp{from{transform:translateY(100%)}}
+.kx-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}.kx-hd b{flex:1;font:800 17px Poppins}.kx-hd b small{display:block;font:600 11px Poppins;color:#8a7a5a}
+.kx-x{width:32px;height:32px;border-radius:50%;border:0;background:#efe7d6;font:800 14px Poppins;color:#3d3426}
+.kx-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:46px;border:0;border-radius:14px;background:linear-gradient(90deg,#ee6a0d,#f59e0b);color:#fff;font:800 14px Poppins;margin-top:10px;box-shadow:0 8px 18px rgba(238,106,13,.25)}
+.kx-btn.d{background:#1d1a14;color:#f7d98c;box-shadow:none}.kx-btn.l{background:#f2eee5;color:#3d3426;box-shadow:none}.kx-btn:disabled{opacity:.55}
+.kx-wh{position:relative;width:240px;height:240px;margin:14px auto 4px}
+.kx-wh .w{position:absolute;inset:0;border-radius:50%;border:7px solid #1d1a14;box-shadow:0 10px 24px rgba(0,0,0,.2);transition:transform 4.2s cubic-bezier(.17,.67,.12,1)}
+.kx-wh .w span{position:absolute;left:50%;top:50%;width:0;height:0;font:900 11px Poppins;color:#1d1a14;white-space:nowrap}
+.kx-wh .w span i{position:absolute;transform:translate(-50%,-50%);font-style:normal;text-align:center;line-height:1.1;width:54px;font-size:9.5px;white-space:normal}
+.kx-wh .ct{position:absolute;inset:84px;border-radius:50%;background:#1d1a14;color:#f7d98c;font:900 12px/1.1 Poppins;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 0 4px #fdfaf3}
+.kx-wh .pin{position:absolute;left:50%;top:-14px;margin-left:-10px;border-left:10px solid transparent;border-right:10px solid transparent;border-top:20px solid #1d1a14;z-index:2}
+.kx-stk{display:flex;gap:4px;margin-top:12px}.kx-stk span{flex:1;height:38px;border-radius:10px;background:#efe7d6;font:800 9.5px/1.2 Poppins;color:#8a7a5a;display:flex;flex-direction:column;align-items:center;justify-content:center}.kx-stk span.d{background:#16a34a;color:#fff}.kx-stk span.t{background:#ee6a0d;color:#fff}
+.kx-nt{font:600 11px/1.5 Poppins;color:#8a7a5a;text-align:center;margin-top:8px}
+.kx-win{margin-top:12px;background:#ecfdf3;border:1px solid #bbf7d0;border-radius:14px;padding:12px;text-align:center;font:800 15px Poppins;color:#15803d}.kx-win small{display:block;font:600 11.5px Poppins;color:#3f6b4e;margin-top:3px}
+.kx-hero{position:relative;border-radius:16px;padding:16px;color:#fff;background:linear-gradient(135deg,#f97316,#be185d);min-height:120px;background-size:cover;background-position:center}
+.kx-hero b{display:block;font:900 22px/1.15 Poppins;text-shadow:0 2px 8px rgba(0,0,0,.25)}.kx-hero small{display:block;font:700 12px/1.4 Poppins;margin-top:4px;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+.kx-hero .sp{position:absolute;right:10px;bottom:10px;font:800 9.5px Poppins;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:7px}
+.kx-cp{margin-top:10px;border:1.5px dashed #ee6a0d;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font:800 14px Poppins;color:#c2410c;background:#fff7ed}.kx-cp button{border:0;background:#ee6a0d;color:#fff;font:800 12px Poppins;border-radius:9px;padding:6px 10px}
+.kx-li{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #efe5d2;border-radius:14px;padding:10px;margin-top:8px}
+.kx-li .ic{width:40px;height:40px;border-radius:11px;background:#1d1a14;color:#ffb27a;display:flex;align-items:center;justify-content:center;font:900 15px Poppins;flex:none}
+.kx-li .tx{flex:1;min-width:0}.kx-li .tx b{display:block;font:800 13px Poppins}.kx-li .tx small{display:block;font:600 11px Poppins;color:#8a7a5a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kx-li .go{font:800 12px Poppins;color:#c2410c;border:0;background:#fff7ed;border-radius:9px;padding:7px 10px}
+.kx-sec{font:800 11px Poppins;color:#b45309;letter-spacing:.4px;margin:14px 2px 2px}
+.kx-bal{border-radius:16px;background:#1d1a14;color:#fff;padding:14px}.kx-bal small{font:700 11px Poppins;color:#d9cfc0}.kx-bal b{display:block;font:900 28px Poppins;color:#f7d98c}.kx-bal i{font:600 11px Poppins;font-style:normal;color:#d9cfc0}
+.kx-row{display:flex;justify-content:space-between;font:700 12px Poppins;color:#3d3426;padding:9px 2px;border-bottom:1px solid #efe5d2}.kx-row em{font-style:normal;color:#15803d}.kx-row em.m{color:#b91c1c}
+.kx-warn{margin-top:10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:9px 10px;font:700 11px/1.5 Poppins;color:#9a3412}
+.kx-in{width:100%;height:44px;border:1px solid #e3d6bd;border-radius:12px;padding:0 12px;font:700 14px Poppins;background:#fff;margin-top:8px;box-sizing:border-box}
+.kx-code{font:900 26px Poppins;letter-spacing:3px;text-align:center;background:#fff;border:2px dashed #7c3aed;border-radius:14px;padding:12px;color:#5b21b6;margin-top:10px}
+.kx-st3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.kx-st3 div{background:#fff;border:1px solid #efe5d2;border-radius:12px;padding:9px;text-align:center}.kx-st3 b{display:block;font:900 18px Poppins}.kx-st3 small{font:700 10px Poppins;color:#8a7a5a}
+.kx-chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:99px;border:0;background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;font:800 12px Poppins;margin:6px 6px 0 0}
+/* admin */
+.kxa-tb{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.kxa-tb button{border:1px solid #E1E2EA;background:#fff;border-radius:99px;padding:7px 12px;font:700 12.5px inherit;cursor:pointer}.kxa-tb button.on{background:#1d1a14;color:#f7d98c;border-color:#1d1a14}
+.kxa-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.kxa-k div{background:#fff;border:1px solid #ECEDF2;border-radius:14px;padding:12px}.kxa-k small{display:block;font:600 11px inherit;color:#6b7280}.kxa-k b{font:800 20px inherit}
+.kxa-sl{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #ECEDF2;border-radius:14px;padding:10px 12px;margin-top:8px}
+.kxa-sl .pv{background:#1f2833;border-radius:10px;padding:5px 0 5px 7px;display:flex}.kxa-sl .tx{flex:1;min-width:0}.kxa-sl .tx b{display:block;font:800 13.5px inherit}.kxa-sl .tx small{display:block;font:600 11.5px inherit;color:#6b7280}
+.kxa-sl .st{display:flex;gap:10px;font:700 11px inherit;color:#374151;text-align:center}.kxa-sl .st span b{display:block;font:800 14px inherit}
+.kxa-sl .ac{display:flex;gap:6px}.kxa-sl .ac button{border:1px solid #E1E2EA;background:#fff;border-radius:9px;padding:6px 9px;font:700 12px inherit;cursor:pointer}
+.kxa-off{opacity:.5}
+.kxa-f{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kxa-f label{display:flex;flex-direction:column;gap:4px;font:700 11.5px inherit;color:#4b5563}.kxa-f label.w{grid-column:1/-1}
+.kxa-f input,.kxa-f select,.kxa-f textarea{border:1px solid #E1E2EA;border-radius:10px;padding:9px 10px;font:600 13px inherit;background:#fff;color:#111}
+.kxa-f textarea{min-height:56px;resize:vertical}
+.kxa-ch{display:flex;flex-wrap:wrap;gap:6px}.kxa-ch button{border:1px solid #E1E2EA;background:#fff;border-radius:99px;padding:5px 10px;font:700 11.5px inherit;cursor:pointer}.kxa-ch button.on{background:#ee6a0d;color:#fff;border-color:#ee6a0d}
+.kxa-pv{display:flex;align-items:center;gap:14px;background:#1f2833;border-radius:14px;padding:14px;margin:12px 0}.kxa-pv .pk{display:flex;align-items:center;background:rgba(36,32,26,.9);border-radius:12px 0 0 12px;padding:5px}
+.kxa-pv .pk .m{width:170px;padding-left:8px;color:#fff;font-family:Poppins,system-ui}.kxa-pv .pk .m b{display:block;font:800 12px Poppins}.kxa-pv .pk .m small{display:block;font:600 10.5px Poppins;color:#ede6d6}
+.kxa-it{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.kxa-it span{background:#fff7ed;border:1px solid #fed7aa;border-radius:99px;padding:3px 9px;font:700 11.5px inherit;color:#9a3412}
+.kxa-tm{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:6px;height:22px}.kxa-tm i{background:#F1F2F6;border-radius:3px}.kxa-tm i.on{background:#ee6a0d}
+.kxa-help{font:600 12px/1.55 inherit;color:#6b7280;background:#F8F9FB;border-radius:12px;padding:10px 12px;margin-top:10px}
+</style>
+<script id="v340">
+(function(){
+  /* ===== v340: Patti = chhota Live Display · slot (samay + shehar + pasand) · roz ka spin · wallet · refer ===== */
+  const $=id=>document.getElementById(id);
+  const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const LS=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(e){ return d; } };
+  const SV=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const T=m=>{ try{ toast(m); }catch(e){} };
+  const RPC=(f,p)=>window.koRpc?koRpc(f,p):Promise.reject(new Error('Net nahi'));
+  const ERR=e=>String((e&&(e.message||e.msg||e.error))||e||'Kuch gadbad').replace(/^Error:\s*/,'');
+  const R=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+  let DEV=localStorage.getItem('ko_dev'); if(!DEV){ DEV='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); try{ localStorage.setItem('ko_dev',DEV); }catch(e){} }
+  const VEND=()=>!!window.KO_DK;
+  const me=()=>{ const c=LS('ko_cust',{}); let ph=String(c.phone||'').replace(/\D/g,'').slice(-10); try{ if(!ph&&typeof PCD!=='undefined'&&PCD.phone) ph=String(PCD.phone).replace(/\D/g,'').slice(-10); }catch(e){} return {phone:ph,name:c.name||'',city:String(c.city||'').split(',')[0].trim().toLowerCase()||'delhi'}; };
+  const shop=()=>{ try{ return (window.koMyShop&&koMyShop())||null; }catch(e){ return null; } };
+  const hm=()=>{ const d=new Date(); return d.getHours()*60+d.getMinutes(); };
+  const toMin=s=>{ const p=String(s||'0:0').split(':'); return (+p[0]||0)*60+(+p[1]||0); };
+  const WD=['Ravivar','Somvar','Mangal','Budhvar','Guruvar','Shukra','Shanivar'];
+  const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  const openExt=u=>{ try{ if(window.KaroApp){ KaroApp.postMessage(u); return; } }catch(e){} try{ window.open(u,'_blank'); }catch(e){ location.href=u; } };
+
+  /* ---------- 1) Pasand (interest) — grahak kya dekhta hai ---------- */
+  const KW=[['service.plumber',/plumb|\bnal\b|नल|प्लंबर/i],['service.electrician',/electric|bijli|wiring|बिजली/i],['service.ac',/\bac\b|a\.c\.|एसी|cooler/i],['service.clean',/clean|safai|सफाई|sofa|bathroom/i],
+    ['service.tailor',/tailor|silai|सिलाई|darzi|stitch|टेलर/i],['beauty',/salon|beauty|parlou?r|haircut|makeup|massage|\bspa\b|नाई|मसाज/i],['fashion.women',/saree|lehenga|kurti|ladies|women|mahila|anarkali|gown/i],
+    ['fashion.men',/\bmen\b|shirt|purush|pajama|trouser|jeans/i],['fashion.kids',/kids|baby|bachch/i],['fashion',/kapd|cloth|kurta|garment|fashion|dress|readymade|कपड़|suit/i],['footwear',/joot|shoe|chappal|sandal|footwear/i],
+    ['dairy',/doodh|milk|dairy|paneer|दूध/i],['grocery',/kirana|grocery|\batta\b|\bdal\b|chawal|किराना/i],['sweets',/mithai|sweet|मिठाई/i],['food',/food|tiffin|khana|meal|cake|restaurant|खाना|टिफिन/i],
+    ['electronics',/mobile|phone|electronic|\btv\b|laptop|charger/i],['health',/dawai|medical|pharma|health|\bvet\b|doctor|दवा/i],['gold',/gold|jewel|sona|सोना/i],['home',/furniture|carpenter|ghar ka|home decor/i],
+    ['service',/repair|service|legal|\btax\b|finance|auto|bike|car wash|photo/i]];
+  let INT=LS('ko_int',{}), ADD={};
+  window.koInterest=function(text,w){ const t=String(text||''); if(!t) return; let n=0; KW.forEach(([c,re])=>{ if(n<3&&re.test(t)){ n++; INT[c]=Math.min(50,(INT[c]||0)+(w||1)); ADD[c]=(ADD[c]||0)+(w||1); } }); if(n) SV('ko_int',INT); };
+  function intPush(){ if(!Object.keys(ADD).length) return; const a=ADD; ADD={}; RPC('ko_interest_push',{p:{who:DEV,aud:VEND()?'vend':'cust',city:me().city,cats:a}}).catch(()=>{}); }
+  setInterval(intPush,60000); document.addEventListener('visibilitychange',()=>{ if(document.hidden) intPush(); });
+  const wrap=(name,fn)=>{ const o=window[name]; if(typeof o!=='function'||o._kx) return; const w=function(){ try{ fn.apply(this,arguments); }catch(e){} return o.apply(this,arguments); }; w._kx=1; window[name]=w; };
+  setTimeout(()=>{
+    wrap('openShop',i=>{ const x=(typeof SHOPS!=='undefined'&&SHOPS[i])||[]; koInterest(x[0]+' '+x[2],2); });
+    wrap('openCategorySheet',k=>{ let nm=''; try{ nm=(CATS[k]||[])[0]||''; }catch(e){} koInterest(k+' '+nm,1); });
+    wrap('openProd',(si)=>{ const x=(typeof SHOPS!=='undefined'&&SHOPS[si])||[]; koInterest(x[2]+' '+x[0],1); });
+    wrap('cartAdd',it=>koInterest(it&&(it.name||it.n||it.t)||'',3));
+  },1500);
+  document.addEventListener('change',e=>{ const t=e.target; if(t&&t.tagName==='INPUT'&&/search|dhoond|khoj|kya chahiye/i.test((t.type||'')+' '+(t.placeholder||''))) koInterest(t.value,2); },true);
+
+  /* ---------- 2) koRpc ke saath: lead se pasand, register se referral ---------- */
+  try{ const q=new URLSearchParams(location.search); const rf=(q.get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(rf.length>=5) localStorage.setItem('ko_ref',rf); }catch(e){}
+  setTimeout(()=>{ const o=window.koRpc; if(!o||o._kx) return; const w=function(f,p){ const r=o.apply(this,arguments);
+      try{ if(f==='ko_lead_create'&&p&&p.p) koInterest((p.p.svc||'')+' '+(p.p.need||''),4); }catch(e){}
+      try{ const ref=localStorage.getItem('ko_ref'); if(ref&&(f==='ko_shop_register'||f==='ko_customer_save')) Promise.resolve(r).then(()=>{ const ph=(p&&p.p&&p.p.phone)||''; o('ko_ref_mark',{p:{aud:f==='ko_shop_register'?'vend':'cust',code:ref,phone:ph}}).then(ok=>{ if(ok) localStorage.removeItem('ko_ref'); }).catch(()=>{}); }).catch(()=>{}); }catch(e){}
+      return r; }; w._kx=1; window.koRpc=w; },1200);
+
+  /* ---------- 3) Aaj ke slot (server se, din me 1-2 baar; net na ho to purana) ---------- */
+  const FK=()=>'ko_feed_'+(VEND()?'v':'c');
+  let FEED=LS(FK(),{day:'',slots:[],at:0});
+  async function feedLoad(force){ if(!force&&FEED.day===today()&&Date.now()-FEED.at<15*60e3) return;
+    try{ const r=await RPC('ko_feed',{p:{aud:VEND()?'vend':'cust',city:me().city,who:DEV,cats:INT}}); FEED={day:(r&&r.day)||today(),slots:(r&&r.slots)||[],at:Date.now()}; SV(FK(),FEED); paint(); post(); }catch(e){} }
+  const OFF=()=>LS('ko_kx_off',{kinds:[],patti:true});
+  const nowSlots=()=>{ const t=hm(), off=OFF().kinds||[]; return (FEED.day===today()?FEED.slots:[]).filter(s=>{ const a=toMin(s.from), b=toMin(s.to); return (a<=b?(t>=a&&t<=b):(t>=a||t<=b))&&!off.includes(s.kind); }); };
+  window.koSlots=()=>({all:FEED.slots,now:nowSlots()});
+  const seen={};
+  function view(s){ if(!s||seen[s.id]) return; seen[s.id]=1; RPC('ko_slot_hit',{p_id:s.id,p_who:DEV,p_kind:'view',p_city:me().city,p_phone:null}).catch(()=>{}); }
+
+  /* ---------- 4) Grahak ke order ki haalat (patti par sabse upar) ---------- */
+  const ords=()=>LS('ko_ots',[]).filter(o=>o&&((o.st>=0&&!o.end&&o.st<4)||(o.st>=4&&!o.rate&&Date.now()-(o.t||0)<8*3600e3)||(o.rf&&o.rf.st>0&&o.rf.st<4)));
+  function ordTile(o){ const sh=String(o.shop||'Dukaan').split(' ')[0];
+    if(o.rf&&o.rf.st>0&&o.rf.st<4) return {em:o.rf.st>=3?R(o.rf.amt):'↩ return',i:o.rf.st>=3?'refund aa raha':sh,strip:o.rf.st>=3?'REFUND':'RETURN',c:o.rf.st>=3?'te':'gy',st:-1,o};
+    if(o.st===0||o.st===1) return {em:'⏳ '+(o.st===0?'verify':'2m'),i:'dukaan dekh rahi',strip:'ORDER GAYA',c:'o',st:0,o};
+    if(o.st===2) return {em:'📦 pack',i:sh,strip:'● LIVE',c:'gr',st:2,o};
+    if(o.st===3) return {em:'🛵 raste me',i:'OTP '+(o.pin||''),strip:'🔐 OTP '+(o.pin||''),c:'bl',st:3,glow:1,o};
+    return {em:'⭐ rating',i:sh,strip:'+10 COIN',c:'go',st:4,o}; }
+  function slotTile(s){ return {em:s.em||'✨',i:s.sub||'',strip:s.strip||String(s.kind||'').toUpperCase(),c:s.color||'o',s,glow:s.kind==='spin'&&!spunToday()}; }
+  const spunToday=()=>LS('ko_spin_day_'+(VEND()?'v':'c'),'')===today();
+  function samay(){ const d=new Date(); return {em:d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true}).replace(/\s?[ap]m/i,''),i:WD[d.getDay()],strip:'✦ AI',c:'o'}; }
+  let ROT=0;
+  function current(){ const L=ords(); if(L.length) return Object.assign(ordTile(L[0]),{n:L.length});
+    const S=nowSlots().slice(0,3); const pool=S.map(slotTile).concat([samay()]); return pool[ROT%pool.length]; }
+  window.koTileHTML=function(x,vend){ const d=new Date(); return `<div class="kx-tile ${vend?'v':''} ${x.glow?'glow':''}">${x.n>1?`<span class="bd">${x.n}</span>`:''}<b>${d.getDate()}</b><em>${E(x.em)}</em><i>${E(x.i)}</i><div class="pl kx-c-${E(x.c||'o')}">${E(x.strip)}</div></div>`; };
+
+  /* ---------- 5) Web par patti (grahak side) ---------- */
+  let P=null, pkT=null, open=0;
+  function ensure(){ if(P||VEND()) return; P=document.createElement('div'); P.id='kxP'; document.body.appendChild(P);
+    const y=LS('ko_kx_y',60); P.style.top=Math.max(12,Math.min(80,y))+'%';
+    let sy=0, st=0, moved=0;
+    P.addEventListener('pointerdown',e=>{ sy=e.clientY; st=P.getBoundingClientRect().top; moved=0; try{ P.setPointerCapture(e.pointerId); }catch(_){} });
+    P.addEventListener('pointermove',e=>{ if(!e.buttons&&e.pointerType==='mouse') return; if(sy===0) return; const dy=e.clientY-sy; if(Math.abs(dy)>6){ moved=1; const t=Math.max(60,Math.min(innerHeight-90,st+dy)); P.style.top=t+'px'; } });
+    P.addEventListener('pointerup',()=>{ if(moved){ const pc=Math.round(P.getBoundingClientRect().top/innerHeight*100); SV('ko_kx_y',pc); P.style.top=pc+'%'; } sy=0; });
+    P.addEventListener('click',()=>{ if(moved){ moved=0; return; } if(P.classList.contains('pk')){ P.classList.remove('pk'); clearTimeout(pkT); koLive(); } else { P.classList.add('pk'); clearTimeout(pkT); pkT=setTimeout(()=>P.classList.remove('pk'),6000); const x=current(); if(x&&x.s) RPC('ko_slot_hit',{p_id:x.s.id,p_who:DEV,p_kind:'tap',p_city:me().city,p_phone:null}).catch(()=>{}); } });
+  }
+  function msg(x){ if(x.o){ const o=x.o, S=['Verify','Dukaan dekh rahi','Packing','Raste me','Mil gaya'];
+      return {b:'🛍️ '+(o.shop||'Order'),s:(x.st===3?'OTP '+(o.pin||'')+' · rider raste me':x.st===-1?(x.strip==='REFUND'?'Refund '+R(o.rf.amt)+' aa raha':'Return chal raha'):S[x.st]||'')+(o.tot?' · '+R(o.tot):''),u:x.st===4?'Tap → rating de kar +10 coin':'Dobara tap → poori khabar',st:x.st}; }
+    if(x.s) return {b:x.s.title||'Offer',s:(x.s.sponsor?x.s.sponsor+' · ':'')+(x.s.body||''),u:'Dobara tap → '+(x.s.cta||'Dekhein'),st:-2};
+    return {b:'🙏 Namaste! Karo Live',s:'Order, offer, spin — sab yahan',u:'Dobara tap → kholein',st:-2}; }
+  function paint(){ if(VEND()) return; ensure(); if(!P) return; const off=!OFF().patti;
+    const busy=document.querySelector('.kx-ov.on, #adOv.on, #sdOv.on, .sm-ov.on, #kbGate.on, #sgOv.on');
+    P.classList.toggle('on',!off&&!busy&&!document.body.classList.contains('splashing'));
+    const x=current(); if(!x) return; if(x.s) view(x.s); const m=msg(x);
+    P.innerHTML=koTileHTML(x)+`<div class="m"><b>${E(m.b)}</b><small>${E(m.s)}</small>${m.st>=0?`<div class="kx-br">${[0,1,2,3,4].map(i=>`<s class="${i<m.st?'d':i===m.st?'c':''}"></s>`).join('')}</div>`:''}<u>${E(m.u)}</u></div>`; }
+  setInterval(()=>{ paint(); },1500); setInterval(()=>{ ROT++; },12000);
+
+  /* ---------- 6) ऐप ko bhejo (customer: KoPatti · vendor: KoBiz) ---------- */
+  let lastPost='';
+  function post(){ try{
+      const real=LS('ko_ots',[]).filter(o=>o&&o.real&&o.lead&&o.lkey&&o.st>=0&&!o.end).slice(0,5).map(o=>({id:o.lead,key:o.lkey,shop:o.shop,pin:o.pin,tot:o.tot,st:o.st}));
+      const local=ords().slice(0,5).map(o=>{ const t=ordTile(o); return {em:t.em,i:t.i,strip:t.strip,c:t.c,st:t.st,shop:o.shop,tot:o.tot||0,pin:o.pin||'',id:o.id}; });
+      const sl=(FEED.day===today()?FEED.slots:[]).slice(0,12).map(s=>({id:s.id,kind:s.kind,em:s.em,sub:s.sub,strip:s.strip,c:s.color,title:s.title,body:s.body,cta:s.cta,from:s.from,to:s.to,sponsor:s.sponsor,coupon:s.coupon}));
+      const m={t:'patti',day:FEED.day,slots:sl,orders:local,real,dev:DEV,spun:spunToday(),off:OFF()};
+      const j=JSON.stringify(m); if(j===lastPost) return; lastPost=j;
+      if(VEND()){ if(window.KoBiz) KoBiz.postMessage(JSON.stringify({t:'slots',slots:sl,spun:spunToday()})); }
+      else if(window.KoPatti) KoPatti.postMessage(j); }catch(e){} }
+  setInterval(post,5000); document.addEventListener('visibilitychange',()=>{ if(document.hidden){ lastPost=''; post(); } else feedLoad(); });
+  setTimeout(()=>feedLoad(true),3500); setInterval(()=>feedLoad(),10*60e3);
+
+  /* ---------- 7) Sheets ---------- */
+  function sheet(id,html){ let o=$(id); if(!o){ o=document.createElement('div'); o.id=id; o.className='kx-ov'; o.onclick=e=>{ if(e.target===o) o.classList.remove('on'); }; document.body.appendChild(o); }
+    o.innerHTML=`<div class="kx-sh">${html}</div>`; o.classList.add('on'); return o; }
+  const close=id=>{ const o=$(id); if(o) o.classList.remove('on'); };
+  window.kxClose=close;
+  function go(url,s){ url=String(url||'').trim();
+    if(!url){ if(s&&s.kind==='spin') return koSpin(); return; }
+    const [k,v]=url.split(':');
+    try{ if(k==='spin') return koSpin(); if(k==='wallet') return koWallet(); if(k==='refer') return VEND()?koKamai():koWallet('refer'); if(k==='kamai') return koKamai();
+      if(k==='shop'){ closeAll(); return openShop(+v); } if(k==='cat'){ closeAll(); return openCategorySheet(v); } if(k==='qs'){ closeAll(); return qsOpen(); }
+      if(k==='dash'){ closeAll(); return openSellerDash(+v||0); } }catch(e){}
+    if(/^https?:/i.test(url)) openExt(url); }
+  const closeAll=()=>document.querySelectorAll('.kx-ov.on').forEach(o=>o.classList.remove('on'));
+
+  /* Live hub (grahak): chal rahe order + aaj ke slot + spin/wallet */
+  window.koLive=function(){ const L=ords(), S=nowSlots(), all=(FEED.day===today()?FEED.slots:[]);
+    const later=all.filter(s=>!S.includes(s)&&toMin(s.from)>hm()).slice(0,4);
+    const Q=[['🔧','Plumber','repair'],['⚡','Electrician','repair'],['❄️','AC repair','repair'],['🧹','Safai','cleaning'],['🍱','Khana','food'],['💇','Salon','salon']];
+    sheet('kxLiveOv',`<div class="kx-hd"><b>✦ Karo Live<small>${E(new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long'}))}</small></b><button class="kx-x" onclick="koPattiSet()">⋮</button><button class="kx-x" onclick="kxClose('kxLiveOv')">✕</button></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${Q.map(q=>`<button onclick="kxClose('kxLiveOv');try{openCategorySheet('${q[2]}')}catch(e){}" style="border:1px solid #e8dcc5;background:#fff;border-radius:12px;padding:8px 2px;font:700 11px Poppins;color:#3d3426"><span style="display:block;font-size:18px">${q[0]}</span>${q[1]}</button>`).join('')}</div>
+      ${L.length?`<div class="kx-sec">CHAL RAHA · ${L.length}</div>`+L.map(o=>{ const t=ordTile(o); return `<div class="kx-li" onclick="kxClose('kxLiveOv');try{o2Open('${E(o.id)}')}catch(e){}"><span class="ic" style="font-size:18px">${t.st===3?'🛵':t.st===2?'📦':t.st===4?'⭐':t.st===-1?'↩':'⏳'}</span><div class="tx"><b>${E(o.shop||'Order')} · ${R(o.tot)}</b><small>${E(t.strip)}${t.st===3?' · rider ko OTP batayein':''}</small>${t.st>=0?`<div class="kx-br l">${[0,1,2,3,4].map(i=>`<s class="${i<t.st?'d':i===t.st?'c':''}"></s>`).join('')}</div>`:''}</div><span class="go">›</span></div>`; }).join(''):''}
+      <div class="kx-sec">ABHI ${S.length?'· '+S.length:''}</div>${S.length?S.map(s=>`<div class="kx-li" onclick="koSlotOpen(${s.id})"><span class="ic">${E(String(s.em||'✨').split(' ')[0])}</span><div class="tx"><b>${E(s.title)}</b><small>${E((s.sponsor?s.sponsor+' · ':'')+(s.body||''))}</small></div><span class="go">${E(s.cta||'Dekhein')} ›</span></div>`).join(''):'<div class="kx-nt">Abhi koi offer nahi — thodi der me naye aayenge</div>'}
+      ${later.length?`<div class="kx-sec">AAJ AAGE</div>`+later.map(s=>`<div class="kx-li" style="opacity:.75"><span class="ic" style="background:#efe7d6;color:#8a7a5a;font-size:11px">${E(s.from)}</span><div class="tx"><b>${E(s.title)}</b><small>${E(s.from)}–${E(s.to)} baje</small></div></div>`).join(''):''}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="kx-btn" style="margin:0" onclick="koSpin()">🎡 Roz ka spin${spunToday()?' ✓':''}</button><button class="kx-btn d" style="margin:0" onclick="koWallet()">🪙 Wallet</button></div>
+      <button class="kx-btn l" onclick="koWallet('refer')">🎁 Dost ko bulayein — dono ko coin</button>`); };
+
+  /* Offer ki chaudi screen */
+  window.koSlotOpen=function(id){ const s=(FEED.slots||[]).find(x=>x.id===id); if(!s) return; RPC('ko_slot_hit',{p_id:id,p_who:DEV,p_kind:'tap',p_city:me().city,p_phone:null}).catch(()=>{});
+    if(s.kind==='spin') return koSpin(); if(s.kind==='refer') return VEND()?koKamai():koWallet('refer');
+    const tag=s.sponsor?(s.kind==='partner'?'Partner · ':'Sponsored · ')+s.sponsor:'';
+    sheet('kxOffOv',`<div class="kx-hd"><b>${E(s.kind==='task'?'Aaj ka kaam':s.kind==='tip'?'Aaj ka gyaan':'Offer')}<small>${E(s.from)}–${E(s.to)} baje tak</small></b><button class="kx-x" onclick="kxClose('kxOffOv')">✕</button></div>
+      <div class="kx-hero" style="${s.img?`background-image:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,.05)),url('${E(s.img)}')`:''}"><b>${E(s.title)}</b><small>${E(s.body)}</small>${tag?`<span class="sp">${E(tag)}</span>`:''}</div>
+      ${s.coupon?`<div class="kx-cp"><span>🎟️ ${E(s.coupon)}</span><button onclick="koClaim(${s.id},1)">Copy</button></div>`:''}
+      ${s.reward?`<div class="kx-warn" style="background:#ecfdf3;border-color:#bbf7d0;color:#15803d">🪙 Ye kaam karne par +${s.reward} coin</div>`:''}
+      <button class="kx-btn" onclick="koClaim(${s.id})">${E(s.cta||'Dekhein')} ›</button>
+      <div class="kx-nt">⋮ me jaakar aap ye offer band bhi kar sakte hain</div>`); };
+  window.koClaim=async function(id,copyOnly){ const s=(FEED.slots||[]).find(x=>x.id===id); if(!s) return;
+    try{ const r=await RPC('ko_slot_hit',{p_id:id,p_who:DEV,p_kind:'claim',p_city:me().city,p_phone:VEND()?null:me().phone||null});
+      const c=(r&&r.coupon)||s.coupon; if(c){ try{ await navigator.clipboard.writeText(c); }catch(e){} T('🎟️ '+c+' copy ho gaya'+(r&&r.again?'':' · checkout par lagayein')); }
+      if(r&&r.reward) T('🪙 +'+r.reward+' coin wallet me'); if(r&&r.ok===false) T(r.msg||'Offer khatam');
+      if(!copyOnly){ close('kxOffOv'); close('kxLiveOv'); go(s.url,s); } }catch(e){ T('❌ '+ERR(e)); } };
+
+  /* Roz ka spin */
+  window.koSpin=async function(){ const V=VEND(), S=shop(), M=me();
+    const ph=V?(S&&S.phone):M.phone;
+    const body=x=>sheet('kxSpOv',`<div class="kx-hd"><b>🎡 Aaj ka spin<small>Muft · din me 1 baar${V?' · lead coin':' · coin ya coupon'}</small></b><button class="kx-x" onclick="kxClose('kxSpOv')">✕</button></div>${x}`);
+    if(!ph){ if(V){ body('<div class="kx-nt">Pehle dukaan me login karein</div>'); return; }
+      body(`<div class="kx-nt" style="font-size:13px;color:#3d3426">Inaam aapke mobile number ke wallet me aayega</div><input id="kxPh" class="kx-in" inputmode="numeric" maxlength="10" placeholder="10 ank ka mobile number"><button class="kx-btn" onclick="koSpinPh()">Aage badhein ›</button>`); return; }
+    body('<div class="kx-nt">⏳ Spin taiyaar ho raha hai…</div>');
+    let st; try{ st=await RPC('ko_spin_status',{p:{aud:V?'vend':'cust',phone:ph}}); }catch(e){ body(`<div class="kx-nt">❌ ${E(ERR(e))}</div>`); return; }
+    const W=st.wheel||[], n=W.length||1, cols=['#ee6a0d','#fde68a','#16a34a','#fff','#7c3aed','#fde68a','#dc2626','#fff'];
+    const grad=W.map((w,i)=>`${cols[i%cols.length]} ${i*360/n}deg ${(i+1)*360/n}deg`).join(',');
+    const days=['Som','Mangal','Budh','Guru','Shukr','Shani','Ravi'], sk=+st.streak||0;
+    body(`<div class="kx-wh"><div class="pin"></div><div class="w" id="kxW" style="background:conic-gradient(${grad})">${W.map((w,i)=>{ const a=(i+.5)*360/n; return `<span style="transform:rotate(${a}deg) translateY(-78px) rotate(${-a}deg)"><i style="color:${[0,2,4,6].includes(i%8)&&cols[i%8]!=='#fde68a'?'#fff':'#1d1a14'}">${E(w.l)}</i></span>`; }).join('')}</div><div class="ct">SPIN<br>KAREIN</div></div>
+      <div id="kxWin">${st.done?`<div class="kx-win">Aaj ka inaam: ${E((st.prize||{}).l||'')}<small>Kal phir aayiye — streak ${sk} din 🔥</small></div>`:''}</div>
+      <button class="kx-btn" id="kxSpB" ${st.done?'disabled':''} onclick="koSpinGo()">${st.done?'✓ Aaj ho gaya':'🎡 Ghumaayein'}</button>
+      <div class="kx-stk">${days.map((d,i)=>`<span class="${i<sk%7?'d':i===sk%7&&!st.done?'t':''}">${d}<br>${i<sk%7?'✓':i===6?'2x':''}</span>`).join('')}</div>
+      <div class="kx-nt">7 din lagaataar = 7ve din 2x inaam 🎁 · ${V?'Coin Lead Bazar me lagte hain':'Coin aur coupon sirf Karo Online ki khareedari me lagte hain'}<br><a href="#" onclick="koSpinRules();return false" style="color:#b45309">Niyam padhein</a></div>`);
+    window._kxW=W; };
+  window.koSpinPh=function(){ const v=(($('kxPh')||{}).value||'').replace(/\D/g,''); if(v.length!==10){ T('10 ank ka number daalein'); return; } const c=LS('ko_cust',{}); c.phone=v; SV('ko_cust',c); koSpin(); };
+  window.koSpinGo=async function(){ const V=VEND(), S=shop(), b=$('kxSpB'); if(b){ b.disabled=true; b.textContent='⏳ Ghoom raha hai…'; }
+    try{ const r=await RPC('ko_spin_do',{p:V?{aud:'vend',phone:S.phone,pin:S.pin,dev:DEV}:{aud:'cust',phone:me().phone,dev:DEV}});
+      if(!r||!r.ok){ T(r&&r.msg||'Spin nahi hua'); koSpin(); return; }
+      const n=(window._kxW||[]).length||1, i=+r.prize.i||0, w=$('kxW'); const tgt=360*6+(360-(i+.5)*360/n);
+      if(w) w.style.transform=`rotate(${tgt}deg)`; SV('ko_spin_day_'+(V?'v':'c'),today()); lastPost=''; post();
+      setTimeout(()=>{ const p=r.prize, ww=$('kxWin'); if(ww) ww.innerHTML=`<div class="kx-win">${p.t==='try'?'😅 Is baar kuch nahi':'🎉 Aapko mila: '+E(p.l)}${p.x2?' (2x streak bonus!)':''}<small>${p.t==='coupon'?'Coupon '+E(p.c)+' — checkout par lagayein':p.t==='coin'?'+'+p.n+(V?' lead coin':' coin wallet me'):'Kal phir try karein'}</small></div>`;
+        if(p.t==='coupon'){ try{ navigator.clipboard.writeText(p.c); }catch(e){} } if(b) b.textContent='✓ Aaj ho gaya'; try{ navigator.vibrate&&navigator.vibrate([60,40,120]); }catch(e){} },4300);
+    }catch(e){ T('❌ '+ERR(e)); if(b){ b.disabled=false; b.textContent='🎡 Ghumaayein'; } } };
+  window.koSpinRules=()=>T('Muft spin · din me 1 baar, 1 number/1 phone · coin sirf khareedari/lead me · paise se nahi khela jaata · niyam badal sakte hain');
+
+  /* Wallet + refer (grahak) */
+  window.koWallet=async function(tab){ const M=me();
+    const body=x=>sheet('kxWlOv',`<div class="kx-hd"><b>🪙 Mera Wallet<small>${M.phone?'xxxxxx'+M.phone.slice(-4)+' se juda':'Number jodein'}</small></b><button class="kx-x" onclick="kxClose('kxWlOv')">✕</button></div>${x}`);
+    if(!M.phone){ body(`<input id="kxPh" class="kx-in" inputmode="numeric" maxlength="10" placeholder="10 ank ka mobile number"><button class="kx-btn" onclick="(function(){const v=(document.getElementById('kxPh').value||'').replace(/\\D/g,'');if(v.length!==10)return toast('10 ank');const c=JSON.parse(localStorage.getItem('ko_cust')||'{}');c.phone=v;localStorage.setItem('ko_cust',JSON.stringify(c));koWallet()})()">Wallet kholein ›</button>`); return; }
+    body('<div class="kx-nt">⏳</div>');
+    let w={wallet:0,tx:[]}, rf={}, st={}; try{ [w,rf,st]=await Promise.all([RPC('ko_cust_wallet',{p_phone:M.phone}),RPC('ko_ref_cust',{p_phone:M.phone}).catch(()=>({})),RPC('ko_spin_status',{p:{aud:'cust',phone:M.phone}}).catch(()=>({}))]); }catch(e){}
+    const c=Math.round(+w.wallet||0); const link=location.origin+location.pathname+'?ref='+(rf.code||'');
+    const K={welcome:'🎁 Swagat',spin:'🎡 Spin',task:'✅ Kaam',refer:'👥 Dost',order:'🛍️ Order',use:'🛒 Kharch'};
+    body(`<div class="kx-bal"><small>Kul coin</small><b>🪙 ${c}</b><i>1 coin = ₹1 · agle order par kaam aayenge · 🔥 ${+st.streak||0} din ki streak</i></div>
+      ${tab==='refer'?'':`<div class="kx-sec">HISAAB</div>${(w.tx||[]).slice(0,8).map(t=>`<div class="kx-row"><span>${E(K[t.k]||t.k)} · ${E(t.n||'')}</span><em class="${t.a<0?'m':''}">${t.a>0?'+':''}${Math.round(t.a)}</em></div>`).join('')||'<div class="kx-nt">Abhi koi hisaab nahi — aaj spin karein 🎡</div>'}`}
+      <div class="kx-sec">🎁 DOST KO BULAYEIN</div>
+      <div class="kx-code">${E(rf.code||'—')}</div>
+      <div class="kx-st3"><div><b>${+rf.joined||0}</b><small>jude</small></div><div><b>🪙 ${+rf.earned||0}</b><small>kamaaye</small></div><div><b>20</b><small>har dost par</small></div></div>
+      <button class="kx-btn" onclick="koShare('${E(link)}','Karo Online par apne paas ki dukaanon se kharido 🛍️ Mera code ${E(rf.code||'')} lagao, dono ko coin milenge:')">📤 WhatsApp par bhejein</button>
+      <div class="kx-warn">🔔 Roz ka spin, streak aur bonus coin tabhi milte hain jab ऐप phone me ho aur aap roz kholein. ऐप hataya to streak toot jayegi — coin aapke number se jude rehte hain.</div>
+      ${tab==='refer'?'':`<button class="kx-btn l" onclick="koSpin()">🎡 Aaj ka spin${st.done?' ✓':''}</button>`}`); };
+  window.koShare=function(link,txt){ const t=txt+' '+link; try{ if(navigator.share){ navigator.share({text:t}).catch(()=>{}); return; } }catch(e){} openExt('https://wa.me/?text='+encodeURIComponent(t)); };
+
+  /* Patti settings (⋮) */
+  window.koPattiSet=function(){ const o=OFF(); const K=[['deal','🏷️ Deal / Offer'],['partner','🤝 Partner offer'],['spin','🎡 Spin'],['task','✅ Task'],['news','📰 Khabar'],['rates','🪙 Bhaav'],['tip','💡 Gyaan']];
+    sheet('kxSetOv',`<div class="kx-hd"><b>⋮ Patti kya dikhaye<small>Jo nahi chahiye band karein</small></b><button class="kx-x" onclick="kxClose('kxSetOv')">✕</button></div>
+      <div class="kx-row" onclick="koPattiTog('patti')"><span>📺 Patti dikhe</span><em class="${o.patti?'':'m'}">${o.patti?'Chalu':'Band'}</em></div>
+      ${K.map(k=>{ const on=!(o.kinds||[]).includes(k[0]); return `<div class="kx-row" onclick="koPattiTog('${k[0]}')"><span>${k[1]}</span><em class="${on?'':'m'}">${on?'Chalu':'Band'}</em></div>`; }).join('')}
+      <div class="kx-nt">Order, OTP aur refund ki khabar hamesha aayegi</div>`); };
+  window.koPattiTog=function(k){ const o=OFF(); if(k==='patti') o.patti=!o.patti; else { o.kinds=o.kinds||[]; const i=o.kinds.indexOf(k); if(i>=0) o.kinds.splice(i,1); else o.kinds.push(k); } SV('ko_kx_off',o); lastPost=''; post(); paint(); koPattiSet(); };
+
+  /* ---------- 8) Dukaandar: Kamai & Inaam ---------- */
+  window.koKamai=async function(){ const S=shop(); const body=x=>sheet('kxKmOv',`<div class="kx-hd"><b>💰 Kamai & Inaam<small>Spin · kaam · dukaan bulao</small></b><button class="kx-x" onclick="kxClose('kxKmOv')">✕</button></div>${x}`);
+    if(!S||!S.phone){ body('<div class="kx-nt">Pehle dukaan me login karein</div>'); return; }
+    body('<div class="kx-nt">⏳</div>');
+    let rf={}, st={}, wl={}; try{ [rf,st,wl]=await Promise.all([RPC('ko_ref_mine',{p_phone:S.phone,p_pin:S.pin}).catch(()=>({})),RPC('ko_spin_status',{p:{aud:'vend',phone:S.phone}}).catch(()=>({})),RPC('ko_wallet_shop',{p_phone:S.phone,p_pin:S.pin}).catch(()=>({}))]); }catch(e){}
+    const coins=(wl&&(wl.coins!=null?wl.coins:(wl.wallet&&wl.wallet.coins)))||0;
+    const link=location.origin+location.pathname+'?ref='+(rf.code||'')+'&join=1';
+    const tasks=(FEED.slots||[]).filter(s=>['task','tip','deal','partner','rates','news'].includes(s.kind));
+    body(`<div class="kx-bal" style="background:#1f3a2a"><small>Lead coin</small><b style="color:#4ade80">⚡ ${Math.round(+coins||0)}</b><i>🔥 ${+st.streak||0} din ki spin streak · coin Lead Bazar me lagte hain</i></div>
+      <button class="kx-btn" onclick="koSpin()">🎡 Aaj ka spin${st.done?' ✓ ho gaya':''}</button>
+      <div class="kx-sec">✅ AAJ KE KAAM</div>${tasks.length?tasks.map(s=>`<div class="kx-li" onclick="koSlotOpen(${s.id})"><span class="ic" style="background:#1f3a2a;color:#4ade80">${E(String(s.em||'✨').split(' ')[0])}</span><div class="tx"><b>${E(s.title)}</b><small>${E(s.from)}–${E(s.to)} · ${E(s.body||'')}</small></div><span class="go">${E(s.cta||'Kholein')} ›</span></div>`).join(''):'<div class="kx-nt">Aaj ke kaam jaldi aayenge</div>'}
+      <div class="kx-sec">🎁 DUKAAN BULAO, 50 LEAD COIN PAAO</div>
+      <div class="kx-code">${E(rf.code||'—')}</div>
+      <div class="kx-st3"><div><b>${+rf.joined||0}</b><small>jude</small></div><div><b>${+rf.paid||0}</b><small>Live hue</small></div><div><b>⚡ ${+rf.earned||0}</b><small>kamaaye</small></div></div>
+      ${(rf.list||[]).slice(0,5).map(x=>`<div class="kx-row"><span>${E(x.ph)} · ${x.a==='vend'?'dukaan':'grahak'}</span><em class="${x.st==='paid'?'':'m'}">${x.st==='paid'?'+'+x.r:'Approval baaki'}</em></div>`).join('')}
+      <button class="kx-btn" onclick="koShare('${E(link)}','Apni dukaan Karo Online par muft kholein — online order, billing, leads sab ek ऐप me 🏪 Mera code ${E(rf.code||'')}:')">📤 WhatsApp par bhejein</button>
+      <div class="kx-warn">Dukaan aapke code se judkar Admin se approve (Live) hote hi aapko 50 lead coin apne-aap milte hain.</div>`); };
+  setInterval(()=>{ if(!VEND()) return; const w=document.querySelector('#sdT1 .ko-clw'); if(!w||w.querySelector('.kx-km')) return;
+    const c=document.createElement('span'); c.className='ko-cl kx-km'; c.style.cssText='margin-left:6px;background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff'; c.textContent='💰 Kamai & Inaam'; c.onclick=koKamai; w.appendChild(c); },2000);
+  /* ऐप se: koBizOpen('km') / koBizOpen('sp') */
+  setTimeout(()=>{ const o=window.koBizOpen; if(typeof o!=='function'||o._kx340) return; const w=function(k,id){ if(k==='km') return koKamai(); if(k==='sp') return koSpin(); if(k==='sl') return koSlotOpen(+id); return o.apply(this,arguments); }; w._kx340=1; window.koBizOpen=w; },2500);
+  /* customer ऐप se: koPattiOpen(kind,id) */
+  window.koPattiOpen=function(k,id){ setTimeout(()=>{ try{ if(k==='sl') koSlotOpen(+id); else if(k==='sp') koSpin(); else if(k==='wl') koWallet(); else if(k==='rf') koWallet('refer'); else if(k==='o') o2Open(id); else koLive(); }catch(e){} },600); };
+
+  /* ---------- 9) Admin: Patti Slots, pasand, spin, referral ---------- */
+  try{ AD_NAV[1][1].splice(1,0,['slot','📺','Patti Slots & Inaam']); }catch(e){}
+  const AS={d:null,busy:0,err:'',tab:'slots',ed:null};
+  const pin=()=>sessionStorage.getItem('ko_pin');
+  const rr=()=>{ try{ adRender(); }catch(e){} };
+  function asLoad(){ if(!pin()){ AS.err='pin'; return; } if(AS.busy) return; AS.busy=1; AS.err='';
+    RPC('ko_admin_slots',{p_pin:pin()}).then(d=>{ AS.d=d; AS.busy=0; rr(); }).catch(e=>{ AS.busy=0; AS.err=/PIN/i.test(ERR(e))?'pin':'net'; rr(); }); }
+  window.asPin=()=>{ const v=($('asPin')||{}).value||''; if(!v) return; sessionStorage.setItem('ko_pin',v); AS.err=''; asLoad(); };
+  window.asTab=t=>{ AS.tab=t; AS.ed=null; rr(); };
+  const KINDS=[['deal','🏷️ Deal / Offer'],['partner','🤝 Partner (Amazon, movie)'],['spin','🎡 Spin'],['task','✅ Task (kaam = coin)'],['tip','💡 Gyaan / Tip'],['rates','🪙 Bhaav'],['news','📰 Khabar'],['refer','🎁 Refer'],['info','ℹ️ Jaankari']];
+  const COLS=[['o','Narangi'],['gr','Hara'],['rd','Laal'],['go','Sunehra'],['pu','Baingani'],['sk','Neela'],['bl','Gehra neela'],['te','Teal'],['pk','Gulabi'],['gy','Dhoosar']];
+  const DAYS=[[1,'Som'],[2,'Mangal'],[3,'Budh'],[4,'Guru'],[5,'Shukr'],[6,'Shani'],[7,'Ravi']];
+  const blank=()=>({aud:'cust',kind:'deal',em:'',sub:'',strip:'',color:'o',title:'',body:'',img:'',cta:'Dekhein',url:'',coupon:'',cities:[],cats:[],days:[],t_from:'10:00',t_to:'12:00',starts:'',ends:'',lat:'',lng:'',radius_km:'',reward:0,max_claims:0,cap_user:1,sponsor:'',sponsor_paid:0,prio:50,active:true});
+  window.asNew=()=>{ AS.ed=blank(); rr(); };
+  window.asNewFor=(c,cs,a)=>{ AS.ed=Object.assign(blank(),{cities:c,cats:String(cs||'').split(',').filter(Boolean),aud:a==='vend'?'vend':'cust'}); rr(); };
+  window.asEdit=id=>{ const s=(AS.d.slots||[]).find(x=>x.id===id); if(!s) return; AS.ed=Object.assign(blank(),s,{t_from:String(s.t_from||'').slice(0,5),t_to:String(s.t_to||'').slice(0,5),starts:s.starts||'',ends:s.ends||'',lat:s.lat??'',lng:s.lng??'',radius_km:s.radius_km??''}); rr(); };
+  window.asF=(k,v)=>{ if(!AS.ed) return; AS.ed[k]=v; const p=$('asPv'); if(p) p.innerHTML=asPv(); };
+  window.asArr=(k,v)=>{ const a=AS.ed[k]=AS.ed[k]||[]; const i=a.indexOf(v); if(i>=0) a.splice(i,1); else a.push(v); rr(); };
+  window.asSave=async()=>{ const e=AS.ed; if(!e.title){ T('Title likhein'); return; }
+    try{ const p=Object.assign({},e,{cities:typeof e.cities==='string'?e.cities.split(','):e.cities}); await RPC('ko_admin_slot_save',{p_pin:pin(),p}); T('✅ Slot save — ऐप me agle refresh par dikhega'); AS.ed=null; AS.d=null; asLoad(); }catch(err){ T('❌ '+ERR(err)); } };
+  window.asDel=async id=>{ if(!confirm('Ye slot hata dein?')) return; try{ await RPC('ko_admin_slot_del',{p_pin:pin(),p_id:id}); AS.d=null; asLoad(); }catch(e){ T('❌ '+ERR(e)); } };
+  window.asTog=async id=>{ const s=(AS.d.slots||[]).find(x=>x.id===id); if(!s) return; try{ await RPC('ko_admin_slot_save',{p_pin:pin(),p:Object.assign({},s,{t_from:String(s.t_from).slice(0,5),t_to:String(s.t_to).slice(0,5),active:!s.active})}); AS.d=null; asLoad(); }catch(e){ T('❌ '+ERR(e)); } };
+  window.asRef=async(id,ok)=>{ try{ await RPC('ko_admin_ref_pay',{p_pin:pin(),p_id:id,p_ok:ok}); T(ok?'✅ Coin de diye':'Mana kar diya'); AS.d=null; asLoad(); }catch(e){ T('❌ '+ERR(e)); } };
+  window.asSpinSave=async()=>{ try{ const c=JSON.parse(($('asSpC')||{}).value||'{}'); const v=JSON.parse(($('asSpV')||{}).value||'[]'); await RPC('ko_admin_spin_set',{p_pin:pin(),p_cfg:{cust:c,vend:v}}); T('✅ Spin ke inaam save'); AS.d=null; asLoad(); }catch(e){ T('❌ JSON sahi nahi: '+ERR(e)); } };
+  const catName=c=>{ const x=((AS.d&&AS.d.cats)||[]).find(z=>z.code===c); return x?x.icon+' '+x.name:c; };
+  function asPv(){ const e=AS.ed||{}; const x={em:e.em||'✨',i:e.sub||'',strip:e.strip||String(e.kind||'').toUpperCase(),c:e.color||'o',glow:e.kind==='spin'};
+    return `<div class="pk">${koTileHTML(x,e.aud==='vend')}<div class="m"><b>${E(e.title||'Title')}</b><small>${E((e.sponsor?e.sponsor+' · ':'')+(e.body||''))}</small></div></div><div style="color:#cbd5e1;font:600 12px Poppins;line-height:1.5">Patti par aise dikhega<br><b style="color:#fff">${E(e.t_from)}–${E(e.t_to)}</b> · ${e.aud==='vend'?'🏪 Dukaandar':e.aud==='both'?'👥 Dono':'🛍️ Grahak'}<br>${(Array.isArray(e.cities)?e.cities:String(e.cities||'').split(',')).filter(Boolean).join(', ')||'Sab shehar'}</div>`; }
+  function asForm(){ const e=AS.ed; const C=(AS.d&&AS.d.cats)||[]; const inp=(k,l,t,ex)=>`<label class="${ex||''}">${l}<input ${t||''} value="${E(e[k])}" oninput="asF('${k}',this.value)"></label>`;
+    return `<div class="ad-cd"><h4>${e.id?'✏️ Slot badlein #'+e.id:'➕ Naya slot'}</h4>
+      <div class="kxa-pv" id="asPv">${asPv()}</div>
+      <div class="kxa-f">
+        <label>Kiske liye<select onchange="asF('aud',this.value)">${[['cust','🛍️ Grahak'],['vend','🏪 Dukaandar'],['both','👥 Dono']].map(o=>`<option value="${o[0]}" ${e.aud===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
+        <label>Kya hai<select onchange="asF('kind',this.value)">${KINDS.map(o=>`<option value="${o[0]}" ${e.kind===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
+        ${inp('t_from','Kab se','type="time"')}${inp('t_to','Kab tak','type="time"')}
+        <label class="w">Hafte ke din (kuch na chunein = roz)<div class="kxa-ch">${DAYS.map(d=>`<button type="button" class="${(e.days||[]).map(Number).includes(d[0])?'on':''}" onclick="asArr('days',${d[0]})">${d[1]}</button>`).join('')}</div></label>
+        ${inp('starts','Shuru (tareekh)','type="date"')}${inp('ends','Khatam (tareekh)','type="date"')}
+        <label class="w">Shehar (comma se; khaali = sab)<input value="${E(Array.isArray(e.cities)?e.cities.join(', '):e.cities)}" oninput="asF('cities',this.value)" placeholder="delhi, noida"></label>
+        ${inp('lat','Ilaaka: lat','inputmode="decimal" placeholder="28.65"')}${inp('lng','Ilaaka: lng','inputmode="decimal" placeholder="77.21"')}${inp('radius_km','Kitne km tak','inputmode="decimal" placeholder="3"')}${inp('prio','Zaroorat (0–100)','type="number"')}
+        <label class="w">Kis pasand wale grahak ko (kuch na chunein = sabko)<div class="kxa-ch">${C.map(c=>`<button type="button" class="${(e.cats||[]).includes(c.code)?'on':''}" onclick="asArr('cats','${c.code}')">${c.icon} ${E(c.name)}</button>`).join('')}</div></label>
+        ${inp('em','Patti: beech ki line','maxlength="14" placeholder="−40%"')}${inp('sub','Patti: chhoti line','maxlength="18" placeholder="Ashu · 0.3km"')}
+        ${inp('strip','Patti: neeche rangeen','maxlength="16" placeholder="10–12 DEAL"')}
+        <label>Rang<select onchange="asF('color',this.value)">${COLS.map(o=>`<option value="${o[0]}" ${e.color===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
+        ${inp('title','Bada title','maxlength="80"','w')}
+        <label class="w">Jaankari<textarea maxlength="400" oninput="asF('body',this.value)">${E(e.body)}</textarea></label>
+        ${inp('img','Photo ka link (https)','','w')}
+        ${inp('cta','Button','maxlength="30"')}${inp('url','Button dabane par','placeholder="shop:1 / cat:food / spin / https://…"')}
+        ${inp('coupon','Coupon code','maxlength="30"')}${inp('reward','Coin inaam (task, max 50)','type="number"')}
+        ${inp('max_claims','Kul kitne log (0 = koi seema nahi)','type="number"')}${inp('cap_user','Ek aadmi kitni baar','type="number"')}
+        ${inp('sponsor','Kiska ad (dukaan / partner)')}${inp('sponsor_paid','Unhone kitne ₹ diye','type="number"')}
+      </div>
+      <div class="kxa-help">💡 Button ke liye: <b>shop:2</b> = dukaan kholo · <b>cat:food</b> = category · <b>spin</b> · <b>wallet</b> · <b>refer</b> · <b>kamai</b> · <b>qs</b> = Quick Service · ya kisi website ka link. Dusre ऐप ke upar patti par sirf chhota text dikhta hai; photo aur poora offer grahak ke tap karne par.</div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="ad-bt" style="flex:1;height:42px;border:0;border-radius:12px;background:#ee6a0d;color:#fff;font:800 14px inherit" onclick="asSave()">💾 Save</button><button style="height:42px;border:1px solid #E1E2EA;border-radius:12px;background:#fff;padding:0 16px;font:700 13px inherit" onclick="asTab('slots')">Wapas</button></div></div>`; }
+  function tmBar(s){ const a=Math.floor(toMin(String(s.t_from).slice(0,5))/60), b=Math.floor(toMin(String(s.t_to).slice(0,5))/60); return `<div class="kxa-tm">${Array.from({length:24},(_,h)=>`<i class="${(a<=b?(h>=a&&h<=b):(h>=a||h<=b))?'on':''}" title="${h}:00"></i>`).join('')}</div>`; }
+  window.adS_slot=function(){ if(!AS.d&&!AS.err) asLoad();
+    if(AS.err==='pin') return `<div class="ad-cd"><h4>🔑 Admin PIN</h4><div style="display:flex;gap:8px"><input id="asPin" type="password" inputmode="numeric" placeholder="PIN" style="flex:1;border:1px solid #E1E2EA;border-radius:10px;padding:10px;font:inherit"><button onclick="asPin()" style="border:0;background:#1d1a14;color:#f7d98c;border-radius:10px;padding:0 16px;font:800 13px inherit">Kholein</button></div></div>`;
+    if(!AS.d) return `<div class="ad-cd">${AS.err==='net'?'❌ Net check karein':'⏳ La rahe hain…'}</div>`;
+    if(AS.ed) return asForm();
+    const D=AS.d, sl=D.slots||[], v=sl.reduce((a,s)=>a+s.views,0), tp=sl.reduce((a,s)=>a+s.taps,0), cl=sl.reduce((a,s)=>a+s.claims,0), paid=sl.reduce((a,s)=>a+(s.sponsor_paid||0),0);
+    const tabs=`<div class="kxa-tb">${[['slots','📺 Slots'],['int','🎯 Pasand (shehar)'],['spin','🎡 Spin'],['ref','🎁 Referral'],['plan','🗺️ Roadmap']].map(t=>`<button class="${AS.tab===t[0]?'on':''}" onclick="asTab('${t[0]}')">${t[1]}</button>`).join('')}</div>`;
+    const k=`<div class="kxa-k"><div><small>Chalu slot</small><b>${sl.filter(s=>s.active).length}</b></div><div><small>Dekha</small><b>${v.toLocaleString('en-IN')}</b></div><div><small>Tap</small><b>${tp.toLocaleString('en-IN')} <small style="display:inline">${v?Math.round(tp/v*100):0}%</small></b></div><div><small>Liya (coupon/kaam)</small><b>${cl}</b></div><div><small>Ad se kamai</small><b>${R(paid)}</b></div><div><small>Aaj spin</small><b>${(D.spin||{}).today||0}</b></div></div>`;
+    if(AS.tab==='int') return tabs+`<div class="ad-cd"><h4>🎯 Shehar ke hisaab se log kya pasand karte hain</h4><p style="color:#6b7280;font-size:12.5px;margin:2px 0 8px">Jo dukaan, category, saaman grahak dekhta hai — usse uski pasand banti hai. Slot me "pasand" chunne par wahi log pehle dekhenge.</p>
+      ${(D.interest||[]).map(r=>`<div class="kxa-sl"><div class="tx"><b>📍 ${E(r.city)} · ${r.aud==='vend'?'🏪 dukaandar':'🛍️ grahak'} · ${r.users} log</b><div class="kxa-it">${(r.top||[]).map(t=>`<span>${E(catName(t.c))} · ${t.s}</span>`).join('')||'<span>abhi data nahi</span>'}</div></div><button onclick="asNewFor('${E(r.city==='—'?'':r.city)}','${E(((r.top||[]).slice(0,2)).map(t=>t.c).join(','))}','${r.aud}')" style="border:0;background:#ee6a0d;color:#fff;border-radius:9px;padding:7px 10px;font:800 12px inherit">➕ Inke liye slot</button></div>`).join('')||'<p>Abhi data nahi — grahak ऐप chalaayenge to yahan aayega</p>'}</div>`;
+    if(AS.tab==='spin') return tabs+`<div class="ad-cd"><h4>🎡 Spin ke inaam</h4><p style="color:#6b7280;font-size:12.5px">w = kitni baar aaye (jitna bada utna zyada). t: coin / coupon / try. Grahak ke coin = ₹1 · sirf khareedari me. Dukaandar ke = lead coin.</p>
+      <label style="font:700 12px inherit">🛍️ Grahak</label><textarea id="asSpC" style="width:100%;min-height:120px;font:12px monospace;border:1px solid #E1E2EA;border-radius:10px;padding:8px">${E(JSON.stringify((D.spin||{}).cust||[],null,1))}</textarea>
+      <label style="font:700 12px inherit">🏪 Dukaandar</label><textarea id="asSpV" style="width:100%;min-height:100px;font:12px monospace;border:1px solid #E1E2EA;border-radius:10px;padding:8px">${E(JSON.stringify((D.spin||{}).vend||[],null,1))}</textarea>
+      <button onclick="asSpinSave()" style="margin-top:8px;height:40px;border:0;border-radius:10px;background:#1d1a14;color:#f7d98c;font:800 13px inherit;padding:0 18px">💾 Save</button>
+      <div class="kxa-help">⚠️ Google Play ka niyam: inaam muft ho, paise lekar spin nahi; coin sirf apni khareedari me lagein; niyam ऐप me likhe hon. Hafte ki seema rakhein taaki kharcha ad ki kamai se kam rahe.</div></div>`;
+    if(AS.tab==='ref') return tabs+`<div class="ad-cd"><h4>🎁 Referral</h4><p style="color:#6b7280;font-size:12.5px">Dukaan ke code se judi nayi dukaan jaise hi "Nayi dukaan approval" me Live hoti hai, bulaane wale ko 50 lead coin apne-aap. Grahak ka referral yahan se manzoor karein (pehle order ke baad).</p>
+      ${(D.refs||[]).map(r=>`<div class="kxa-sl"><div class="tx"><b>${r.aud==='vend'?'🏪':'🛍️'} ${E(r.from)} → ${E(r.to)}</b><small>Code ${E(r.code)} · ${new Date(r.t).toLocaleDateString('en-IN')} · ${r.r} coin</small></div>${r.st==='pending'?`<div class="ac"><button onclick="asRef(${r.id},true)">✅ Do</button><button onclick="asRef(${r.id},false)">✕</button></div>`:`<span style="font:800 12px inherit;color:${r.st==='paid'?'#15803d':'#b91c1c'}">${r.st==='paid'?'✓ Diya':'Mana'}</span>`}</div>`).join('')||'<p>Abhi koi referral nahi</p>'}</div>`;
+    if(AS.tab==='plan') return tabs+`<div class="ad-cd"><h4>🗺️ Patti / Ads ka roadmap</h4>${[['✅ Ab','Slot (samay + shehar + ilaaka + pasand), grahak/dukaandar ki patti, roz ka spin, wallet, referral, offer screen, admin se poora control, dekha/tap/liya ginti'],['🔜 Agla','Dukaandar khud apna ad banaye aur paisa de (UPI) · Admin approve · ad ki report dukaandar ko'],['🔜','Firebase OTP — inaam sirf pakke number par · push se naya slot turant'],['🔜','Bhaav/khabar ke liye license wali API · partner (Amazon/movie) affiliate link'],['🔭 Baad me','A/B test (kaunsa slot zyada chala), har shehar ka alag schedule template, budget khatam = slot band, hafte ki inaam seema']].map(r=>`<div class="kxa-sl"><div class="tx"><b>${r[0]}</b><small style="white-space:normal">${r[1]}</small></div></div>`).join('')}</div>`;
+    return tabs+k+`<div class="ad-cd"><h4>📺 Patti ke slot <button onclick="asNew()" style="float:right;border:0;background:#ee6a0d;color:#fff;border-radius:10px;padding:7px 12px;font:800 12.5px inherit">➕ Naya slot</button></h4>
+      <p style="color:#6b7280;font-size:12.5px;margin:2px 0 6px">Din ke tay samay par patti par kya dikhe. Order / OTP / naya order hamesha slot se upar aata hai.</p>
+      ${sl.map(s=>`<div class="kxa-sl ${s.active?'':'kxa-off'}"><div class="pv">${koTileHTML({em:s.em,i:s.sub,strip:s.strip,c:s.color},s.aud==='vend')}</div>
+        <div class="tx"><b>${E(s.title)} ${s.sponsor?`<small style="display:inline;color:#b45309">· ${E(s.sponsor)}${s.sponsor_paid?' '+R(s.sponsor_paid):''}</small>`:''}</b><small>${s.aud==='vend'?'🏪':s.aud==='both'?'👥':'🛍️'} ${String(s.t_from).slice(0,5)}–${String(s.t_to).slice(0,5)} · ${(s.cities||[]).join(', ')||'sab shehar'}${s.radius_km?' · '+s.radius_km+'km':''} · ${(s.cats||[]).map(catName).join(', ')||'sab pasand'}</small>${tmBar(s)}</div>
+        <div class="st"><span><b>${s.views}</b>dekha</span><span><b>${s.taps}</b>tap</span><span><b>${s.claims}</b>liya</span></div>
+        <div class="ac"><button onclick="asTog(${s.id})">${s.active?'⏸':'▶'}</button><button onclick="asEdit(${s.id})">✏️</button><button onclick="asDel(${s.id})">🗑</button></div></div>`).join('')||'<p>Abhi koi slot nahi — ➕ se banayein</p>'}</div>`; };
 })();
 </script>
