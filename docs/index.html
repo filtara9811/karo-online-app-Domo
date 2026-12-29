@@ -11861,7 +11861,7 @@ let INVF='all', INVQ='';
 function posCode(p){ if(INV_BAR[p[1]]) return INV_BAR[p[1]]; return null; }
 function posEAN(c12){ const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'], G=['0100111','0110011','0011011','0100001','0011101','0111001','0000101','0010001','0001001','0010111'], R=['1110010','1100110','1101100','1000010','1011100','1001110','1010000','1000100','1001000','1110100'], PR=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
   let sm=0; for(let i=0;i<12;i++) sm+=(+c12[i])*(i%2?3:1); const code=c12+((10-sm%10)%10), par=PR[+code[0]]; let bits='101'; for(let i=1;i<7;i++) bits+=(par[i-1]==='L'?L:G)[+code[i]]; bits+='01010'; for(let i=7;i<13;i++) bits+=R[+code[i]]; bits+='101';
-  let r='',x=0; for(const b of bits){ if(b==='1') r+=`<rect x="${x}" y="0" width="1" height="54"/>`; x++; } return {code,svg:`<svg viewBox="-8 -4 111 76"><rect x="-8" y="-4" width="111" height="76" fill="#fff"/><g fill="#111">${r}</g><text x="47.5" y="67" text-anchor="middle" font-size="9" font-family="monospace" fill="#111">${code}</text></svg>`}; }
+  let r='',x=0; for(const b of bits){ if(b==='1') r+=`<rect x="${x}" y="0" width="1" height="54"/>`; x++; } return {code,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -4 111 76"><rect x="-8" y="-4" width="111" height="76" fill="#fff"/><g fill="#111">${r}</g><text x="47.5" y="67" text-anchor="middle" font-size="9" font-family="monospace" fill="#111">${code}</text></svg>`}; }
 function posGen(i){ const p=posP()[i]; let h=7; for(const ch of p[1]+i) h=(h*31+ch.charCodeAt(0))%1000000000; INV_BAR[p[1]]=posEAN('890'+String(h).padStart(9,'0')).code; posBar(i); }
 function posBar(i){ const p=posP()[i], c=posCode(p); if(!c){ posGen(i); return; } const e=posEAN(c.slice(0,12));
   sdShell('▮▮ Barcode · '+p[1],`<div class="pr-bar">${e.svg}<div style="font-weight:800;margin-top:8px">${p[1]} · ${inr(posPrice(p))}</div></div><div class="pr-act" style="margin-top:12px"><button class="l" onclick="toast('Barcode label print ho raha hai 🖨')">🖨 Label print</button><button onclick="toast('Barcode share ho gaya ✓')">📤 Share</button></div><p style="font-size:12px;color:#8a8070;font-weight:700;text-align:center;margin-top:10px">Is barcode ko scan karte hi POS mein product cart mein judega (asli app mein camera / scanner se).</p>`,"posInv()"); }
@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=348;
+window.KO_V=349;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -36093,5 +36093,126 @@ body.k9q #ivShO{display:none!important}
   window.k9ApVw=()=>{ APL=!APL; SS('ko_ap_list',APL?'1':'0'); deco(); };
   function deco(){ const o=$('k9Ap'); if(!o) return; o.classList.toggle('ls',APL); const fl=o.querySelector('.fl'); if(fl){ let b=fl.querySelector('.vw'); if(!b){ fl.insertAdjacentHTML('afterbegin','<button class="vw" onclick="k9ApVw()"></button>'); b=fl.querySelector('.vw'); } b.innerHTML=APL?GRID:LIST; } }
   try{ const _a=k9All; k9All=function(){ const r=_a.apply(this,arguments); try{ deco(); }catch(e){} return r; }; window.k9All=k9All; }catch(e){}
+})();
+</script>
+<style id="v349-css">
+/* ===== v349: bill me ek product ke sab size ek card me · tight cards · neeche payment (Cash/Online/Udhaar) · POS ⋮ menu · side view 3 column · barcode rows chhote + Generate preview popup ===== */
+#o5Rows .o5-r.k9r{margin-bottom:5px!important;padding:6px 7px!important;row-gap:2px!important}
+.k9r .im{width:42px!important;height:42px!important}
+.k9r .tg .szs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.k9r .tg .szs span{flex:none;background:#F2EEE5;color:#3d3426;border-radius:7px;padding:2px 7px;font:700 10px Poppins;cursor:pointer;white-space:nowrap}
+.k9r .tg .szs span{display:inline-flex!important;align-items:center}
+.k9r .tg .szs span b{display:inline!important;font-weight:900;color:#15803D;margin-left:3px;font-size:10px}
+.k9r .tg .szs span.ad{background:#fff;border:1px dashed #C9B48A;color:#8a7a5a}
+.k9s.k9sg span{cursor:pointer}
+/* neeche: payment */
+#sdSh.o5 .inv-ft{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}
+.k9pay{display:flex;align-items:center;gap:6px;margin-top:8px}
+.k9pay .lb{font:600 10.5px Poppins;color:rgba(255,255,255,.55);flex:none}
+.k9pay .sg{flex:1;display:flex;background:rgba(255,255,255,.08);border-radius:11px;padding:3px;gap:3px}
+.k9pay .sg button{flex:1;border:0;background:none;border-radius:8px;padding:6px 0;font:700 11.5px Poppins;color:rgba(255,255,255,.75);cursor:pointer}
+.k9pay .sg button.on{background:#F5D58A;color:#17130f}
+.k9pay.min .sg{display:none}
+.k9pay .tg{border:0;background:rgba(255,255,255,.08);color:#F5D58A;border-radius:9px;padding:5px 10px;font:700 11px Poppins;cursor:pointer}
+.k9pay:not(.min) .tg{display:none}
+/* POS header ⋮ */
+#sdT1 .sd-sec .pos-set,#sdT1 .sd-sec .pos-upi,#sdT1 .sd-sec .a9-srch{display:none!important}
+#sdT1 .ko-clw.k9hide{display:none!important}
+.k9dots{width:36px;height:36px;border-radius:12px;border:1.5px solid #E3D6BD;background:#fff;font:900 18px/1 Poppins;color:#17130f;cursor:pointer;flex:none;margin-left:6px}
+.k9mn .it{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px dashed #EFE5D2;cursor:pointer}
+.k9mn .it:last-child{border:0}
+.k9mn .it em{width:38px;height:38px;border-radius:12px;background:#FFF1DE;display:grid;place-items:center;font-size:18px;font-style:normal;flex:none}
+.k9mn .it b{display:block;font:800 13.5px Poppins}.k9mn .it small{font:500 11.5px/1.4 Poppins,'Noto Sans Devanagari';color:#8a7a5a}
+.k9mn .it i{margin-left:auto;font-style:normal;color:#C2540A;font-weight:800}
+/* POS side view: 3 column, gap kam */
+.k9side{gap:5px!important}
+.k9side #posCats{width:62px!important}
+.k9side #posCats button img{width:38px!important;height:38px!important}
+.k9side #sdPos{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;padding:0!important;margin:0!important}
+.k9side #sdPos .sd-pi b{font-size:10.5px!important}
+.k9side #sdPos .sd-pi small{font-size:9.5px!important}
+.k9side .k9fl{padding-bottom:6px}
+/* barcode rows: chhote, kg-stepper jaise */
+#qeOv .q5-bl{gap:4px!important}
+#qeOv .q5-bl>div.k9bl{padding:4px 6px!important;min-height:0!important;border-radius:10px!important}
+#qeOv .q5-bl>div.k9bl img{width:26px!important;height:30px!important}
+#qeOv .q5-bl>div.k9bl em{font-size:12px!important;padding:2px 6px!important;min-width:0!important}
+#qeOv .q5-bl>div.k9bl small{font-size:10.5px!important}
+#qeOv .k9bq{background:#ECFDF3;border:1px solid #BBF0CF;border-radius:9px;padding:2px;gap:2px!important}
+#qeOv .k9bq button{width:22px!important;height:22px!important;border-radius:6px!important;background:#fff!important;color:#15803D!important;font-size:13px!important;border:0!important}
+#qeOv .k9bq input{width:28px!important;height:22px!important;border:0!important;background:none!important;font:800 12.5px Poppins!important;color:#15803D!important}
+#qeOv .q5-bl>div.k9bl .k9gn{height:26px!important;font-size:10px!important;padding:0 8px!important}
+/* Generate preview popup */
+.k9gp .pv{background:repeating-conic-gradient(#F6EFE2 0 25%,#FBF7EF 0 50%) 0 0/16px 16px;border-radius:16px;padding:14px;display:grid;place-items:center}
+.k9gp .lb{width:230px;background:#fff;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);padding:10px 12px;text-align:left}
+.k9gp .lb .t{display:flex;gap:8px}.k9gp .lb img{width:44px;height:52px;object-fit:cover;border-radius:6px}
+.k9gp .lb b{display:block;font:800 12.5px Poppins;line-height:1.2}.k9gp .lb small{font:600 10px Poppins;color:#8a7a5a}
+.k9gp .lb .pr{display:flex;align-items:center;gap:6px;margin-top:6px}.k9gp .lb .pr span{background:#17130f;color:#F5D58A;font:800 11px Poppins;border-radius:5px;padding:2px 7px}.k9gp .lb .pr b{font-size:16px}
+.k9gp .lb svg{width:100%;height:auto;margin-top:6px}
+.k9gp .ed{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.k9gp .ed label{display:flex;flex-direction:column;gap:3px;font:600 10.5px Poppins;color:#8a7a5a}
+.k9gp .ed input{height:36px;border:1.5px solid #E8DCC5;border-radius:10px;padding:0 10px;font:700 13px Poppins;outline:none}
+.k9gp .ct{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font:700 12px Poppins}
+.k9gp .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.k9gp .acts button{height:42px;border:0;border-radius:12px;font:800 12.5px Poppins;cursor:pointer}
+.k9gp .acts .a{background:#17130f;color:#F5D58A}.k9gp .acts .b{background:#EFE7D6;color:#17130f}.k9gp .acts .c{background:#16A34A;color:#fff}
+.k9gp .ds{display:block;width:100%;margin-top:8px;border:0;background:none;font:700 12px Poppins;color:#C2540A;cursor:pointer}
+</style>
+<script id="v349">
+(function(){
+  const $=id=>document.getElementById(id), E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const Q=s=>E(s).replace(/'/g,"\\'"), T=m=>{ try{ toast(m); }catch(e){} }, money=n=>{ try{ return inr(Math.round(n)); }catch(e){ return '₹'+Math.round(n); } };
+  /* ---------- 1) ek product ke kai size → ek hi card ---------- */
+  function group(){ const w=document.querySelector('#sdSh.o5 #o5Rows'); if(!w) return; const C=posCalc(), by={};
+    C.lines.forEach(L=>{ const b=posSplit(L.k)[0]; (by[b]=by[b]||[]).push(L); });
+    Object.keys(by).forEach(b=>{ const G=by[b]; if(G.length<2) return; const rows=[...w.querySelectorAll('.o5-r.k9r')].filter(r=>{ const n=r.querySelector('.t>b'); return n&&n.textContent===b; }); if(rows.length<2) return;
+      const first=rows[0], q=G.reduce((a,x)=>a+x.q,0), am=G.reduce((a,x)=>a+x.u*x.q,0), k0=G[0].k;
+      const tg=first.querySelector('.tg')||(()=>{ const d=document.createElement('div'); d.className='tg'; first.querySelector('.t').appendChild(d); return d; })();
+      tg.innerHTML=`<div class="szs">${G.map(x=>`<span onclick="k9Sz('${Q(x.k)}')">${E(posSplit(x.k)[1]||'—')}<b>×${x.q}</b></span>`).join('')}<span class="ad" onclick="k9Sz('${Q(k0)}')">+ size</span></div>`;
+      const st=first.querySelector('.k9s'); if(st){ st.classList.add('k9sg'); st.innerHTML=`<span onclick="k9Sz('${Q(k0)}')" style="padding:3px 8px">${q}<em>pc</em></span>`; }
+      const lt=first.querySelector('.lt'); if(lt) lt.textContent=money(am);
+      const x=first.querySelector('.x'); if(x) x.setAttribute('onclick',`k9GrX('${Q(b)}')`);
+      rows.slice(1).forEach(r=>r.remove()); }); }
+  window.k9GrX=b=>{ Object.keys(sdCart).forEach(k=>{ if(k===b||k.startsWith(b+' · ')) delete sdCart[k]; }); try{ sdPosGrid(); sdCartUi(); }catch(e){} posCart(); };
+  /* ---------- 2) neeche payment: Cash / Online / Udhaar ---------- */
+  let PAYOPEN=false; const PM=[['Cash','💵 Cash'],['UPI','📲 Online'],['Udhaar','📒 Udhaar']];
+  window.k9Pay=m=>{ try{ POSPAY=m; }catch(e){} PAYOPEN=false; pay(); };
+  window.k9PayT=()=>{ PAYOPEN=!PAYOPEN; pay(); };
+  function pay(){ const ft=document.querySelector('#sdSh.o5 .inv-ft'); if(!ft) return; let r=ft.querySelector('.k9pay'); const has=Object.keys(sdCart).length>0;
+    if(!has){ if(r) r.remove(); return; } if(!r){ r=document.createElement('div'); ft.appendChild(r); }
+    let cur='Cash'; try{ cur=POSPAY||'Cash'; }catch(e){} const lab=(PM.find(x=>x[0]===cur)||PM[0])[1];
+    r.className='k9pay'+(PAYOPEN?'':' min'); r.innerHTML=`<span class="lb">Payment</span><button class="tg" onclick="k9PayT()">${lab} · badlein ▾</button><div class="sg">${PM.map(x=>`<button class="${x[0]===cur?'on':''}" onclick="k9Pay('${x[0]}')">${x[1]}</button>`).join('')}</div>`; }
+  try{ const _pc=posCart; posCart=function(){ const r=_pc.apply(this,arguments); try{ group(); pay(); }catch(e){ console.log('k9g',e); } return r; }; window.posCart=posCart; }catch(e){}
+  /* ---------- 3) POS ka upar wala hissa: ⋮ menu me ---------- */
+  const INFO=[['.pos-set','⚙️','Dukaan edit','Dukaan ka naam, photo, timing aur address badlein'],
+    ['.pos-upi','💳','UPI','Apna UPI ID / QR set karein — bill par grahak seedha pay kare'],
+    ['.a9-srch','🔎','Product khojein','Apne sab products me naam se dhoondhein'],
+    ['.ko-clw .ko-cl:not(.ko-bz):not(.kx-km)','☁️','Backup','Aapka saara data cloud par safe hota hai — yahan aakhri backup ka time dikhta hai, tap = abhi backup'],
+    ['.ko-clw .ko-bz','🔔','Ghanti · Floating button','Order/lead aane par awaaz aur screen par tairti patti ki setting'],
+    ['.ko-clw .kx-km','💰','Kamai & Inaam','Roz spin, dukaan refer karke coins kamayein']];
+  window.k9Menu=function(){ const it=INFO.map(([s,ic,t,d],i)=>{ const el=document.querySelector('#sdT1 '+s); if(!el) return ''; const sub=s.startsWith('.ko-clw .ko-cl:not')?el.textContent.replace(/[☁️\s]+/,'').trim():(s==='.a9-srch'?el.textContent.replace(/\D+/g,'')+' products':'');
+      return `<div class="it" onclick="k9MenuGo(${i})"><em>${ic}</em><div><b>${t}${sub?` <small>· ${E(sub)}</small>`:''}</b><small>${d}</small></div><i>›</i></div>`; }).join('');
+    o2Sheet(`<div class="k9sh k9mn"><div class="hd2"><b>Dukaan ke tools</b><button class="x" onclick="o2X()">✕</button></div>${it}</div>`); };
+  window.k9MenuGo=i=>{ try{ o2X(); }catch(e){} const el=document.querySelector('#sdT1 '+INFO[i][0]); if(el) setTimeout(()=>el.click(),120); };
+  function head(){ const sec=document.querySelector('#sdT1 .sd-sec'); if(!sec) return; if(!sec.querySelector('.k9dots')) sec.insertAdjacentHTML('beforeend','<button class="k9dots" onclick="k9Menu()" aria-label="Aur tools">⋮</button>');
+    const cl=document.querySelector('#sdT1 .ko-clw'); if(cl) cl.classList.add('k9hide'); }
+  setInterval(()=>{ try{ head(); }catch(e){} },1500); head();
+  /* ---------- 4) barcode: Generate → preview popup ---------- */
+  let GP=null;
+  window.k9One=function(j,l){ const p=posP()[j]; if(!p) return; const o=posSizes(p).find(o=>o.l===l); const row=[...document.querySelectorAll('#qeOv .q5-bl>div')].find(r=>{ const b=r.querySelector('button[onclick*="o6Bs"]'); return b&&b.getAttribute('onclick').includes(`'${l}'`); });
+    const n=row?(+row.querySelector('input').value||0):0; GP={j,l,n:Math.max(1,n||(o?+o.s||1:1)),pr:posPrice(p)}; gpDraw(); };
+  function gpDraw(){ const p=posP()[GP.j], code=posVcode(p,GP.l); let svg=''; try{ svg=posEAN(code.slice(0,12)).svg; }catch(e){}
+    o2Sheet(`<div class="k9sh k9gp"><div class="hd2"><b>Barcode · ${E(GP.l||'Qty')}</b><button class="x" onclick="o2X()">✕</button></div>
+      <div class="pv"><div class="lb"><div class="t">${p[3]?`<img src="${E(p[3])}" alt="">`:''}<div><small>${E(window.SHN||'')}</small><b>${E(p[1])}</b></div></div><div class="pr">${GP.l?`<span>${E(GP.l)}</span>`:''}<b>₹${E(GP.pr)}</b></div>${svg}</div></div>
+      <div class="ct"><span>Kitne label?</span><span class="k9s"><button onclick="GPq(-1)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><span>${GP.n}</span><button onclick="GPq(1)"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></span></div>
+      <div class="acts"><button class="a" onclick="GPgo('pdf')">PDF</button><button class="b" onclick="GPgo('img')">Photo</button><button class="c" onclick="GPgo('share')">WhatsApp</button></div>
+      <button class="ds" onclick="o2X();posLab(${GP.j})">✏️ Label ka design / style badlein ›</button></div>`); }
+  window.GPq=d=>{ GP.n=Math.max(1,Math.min(300,GP.n+d)); gpDraw(); };
+  window.GPgo=async function(act){ const j=GP.j, l=GP.l, rows=[...document.querySelectorAll('#qeOv .q5-bl>div')], save={};
+    rows.forEach(r=>{ const b=r.querySelector('button[onclick*="o6Bs"]'); const m=b&&b.getAttribute('onclick').match(/o6Bs\(\d+,'([^']*)'/); if(m) save[m[1]]=+r.querySelector('input').value||0; });
+    Object.keys(save).forEach(k=>{ if(k!==l&&save[k]) o6Bs(j,k,0,0); }); o6Bs(j,l,0,GP.n); try{ o2X(); }catch(e){}
+    try{ await o6Bc(j,act==='img'?'save':act); }finally{ Object.keys(save).forEach(k=>o6Bs(j,k,0,k===l?GP.n:save[k])); } };
+  /* ---------- 5) floating patti se order ke steps (queue) ---------- */
+  try{ const _q=window.koBizQ; window.koBizQ=function(q){ (q||[]).forEach(s=>{ try{ const a=String(s).split('|'); if(a[0]!=='os') return; const i=SD_ORD.findIndex(o=>String(o.ko)===a[1]); if(i>=0&&SD_ORD[i].st!==a[2]&&SD_ORD[i].st!=='done') sdOrdSet(i,a[2]); }catch(e){} }); return _q.apply(this,arguments); }; }catch(e){}
 })();
 </script>
