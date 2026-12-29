@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=349;
+window.KO_V=350;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -36215,5 +36215,55 @@ body.k9q #ivShO{display:none!important}
   /* ---------- 5) floating patti se order ke steps (queue) ---------- */
   try{ const _bo=window.koBizOpen; window.koBizOpen=async function(k,id){ if(k!=='bill') return _bo.apply(this,arguments); try{ openSellerDash(); }catch(e){} await new Promise(r=>setTimeout(r,500)); try{ sdTab(1); }catch(e){} setTimeout(()=>{ try{ posCart(); setTimeout(()=>{ try{ o5Sc(true); }catch(e){} },400); }catch(e){} },400); }; }catch(e){}
   try{ const _q=window.koBizQ; window.koBizQ=function(q){ (q||[]).forEach(s=>{ try{ const a=String(s).split('|'); if(a[0]!=='os') return; const i=SD_ORD.findIndex(o=>String(o.ko)===a[1]); if(i>=0&&SD_ORD[i].st!==a[2]&&SD_ORD[i].st!=='done') sdOrdSet(i,a[2]); }catch(e){} }); return _q.apply(this,arguments); }; }catch(e){}
+})();
+</script>
+<style id="v350-css">
+/* ===== v350: patti Quick bill ke liye — product list, camera scan hop, bill queue; bill card me size par − / + ===== */
+.k9r .tg .szs span.st2{padding:1px 2px 1px 7px;gap:3px}
+.k9r .tg .szs span.st2 i{font-style:normal;width:18px;height:18px;border-radius:5px;background:#fff;color:#15803D;display:inline-grid;place-items:center;font:900 12px/1 Poppins;cursor:pointer}
+.k9r .tg .szs span.st2 b{min-width:12px;text-align:center;margin:0!important}
+#k9Hop{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;background:#16A34A;color:#fff;border:0;border-radius:99px;padding:12px 20px;font:800 14px Poppins;box-shadow:0 10px 26px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap}
+</style>
+<script id="v350">
+(function(){
+  const $=id=>document.getElementById(id), T=m=>{ try{ toast(m); }catch(e){} };
+  const post=o=>{ try{ if(window.KoBiz) KoBiz.postMessage(JSON.stringify(o)); }catch(e){} };
+  const VEND=()=>!!window.KoBiz;
+  /* ---------- 1) product list → patti (chhoti photo ke saath) ---------- */
+  const TH={};
+  function thumb(src){ return new Promise(res=>{ if(!src) return res(''); if(TH[src]!==undefined) return res(TH[src]); const im=new Image(); im.crossOrigin='anonymous';
+      im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=c.height=72; const x=c.getContext('2d'); const s=Math.min(im.width,im.height); x.drawImage(im,(im.width-s)/2,(im.height-s)*.15,s,s,0,0,72,72); TH[src]=c.toDataURL('image/jpeg',.7); }catch(e){ TH[src]=''; } res(TH[src]); };
+      im.onerror=()=>{ TH[src]=''; res(''); }; im.src=src; setTimeout(()=>{ if(TH[src]===undefined){ TH[src]=''; res(''); } },4000); }); }
+  let lastH='';
+  async function cat(){ if(!VEND()) return; let P=[]; try{ P=posP(); }catch(e){ return; } if(!P.length) return;
+    const items=[]; for(const p of P){ const X=p[6]||{}, S=posSizes(p); let c=[]; try{ c=[posVcode(p,'')]; const pc=posCode&&posCode(p); if(pc) c.push(String(pc)); }catch(e){}
+      items.push({n:p[1],p:posPrice(p),st:(()=>{ try{ return posOut(p)?0:posTot(p); }catch(e){ return posStk(p); } })(),un:X.un||'pc',step:+X.step||((X.un&&!['pc','dozen','box','set','jodi'].includes(X.un))?0.5:1),
+        sz:S.map(o=>({l:o.l,s:+o.s||0,p:+(String(o.p||'').replace(/[^\d.]/g,''))||0,c:posVcode(p,o.l)})),c,im:await thumb(p[3])}); }
+    const h=JSON.stringify(items).length+':'+items.map(i=>i.n+i.p+i.st+i.sz.map(s=>s.l+s.s).join('')).join('|'); if(h===lastH) return; lastH=h;
+    post({t:'cat',shop:window.SHN||'',items}); }
+  setTimeout(cat,6000); setInterval(cat,30000);
+  /* ---------- 2) patti se camera scan: scan → patti ke bill me ---------- */
+  let HOP=0;
+  function hopBar(){ let b=$('k9Hop'); if(!HOP){ if(b) b.remove(); return; } if(!b){ b=document.createElement('button'); b.id='k9Hop'; b.onclick=()=>{ HOP=0; hopBar(); try{ o5Sc(false); }catch(e){} post({t:'back'}); }; document.body.appendChild(b); } b.textContent='↩ Patti ke bill par wapas'+(HOP>1?' · '+(HOP-1)+' scan':''); }
+  try{ const _a=o5Add; o5Add=function(code,auto){ if(!HOP) return _a.apply(this,arguments); const c=String(code||'').replace(/\s/g,''); if(!c) return; const now=Date.now(); if(o5Add._hl===c&&now-o5Add._ht<1800) return; o5Add._hl=c; o5Add._ht=now;
+      const hit=posCodeMap()[c]; if(!hit){ try{ posBeep(0); }catch(e){} T('Ye barcode kisi product par nahi'); return; }
+      post({t:'scan',c}); HOP++; hopBar(); try{ posBeep(1); }catch(e){} try{ navigator.vibrate&&navigator.vibrate(30); }catch(e){} T('✓ '+hit.p[1].split(' – ')[0]+(hit.sz?' ('+hit.sz+')':'')+' → patti ke bill me'); }; window.o5Add=o5Add; }catch(e){}
+  try{ const _bo=window.koBizOpen; window.koBizOpen=async function(k,id){
+      if(k==='scan'){ HOP=1; window._k9hopT=Date.now(); hopBar(); try{ openSellerDash(); }catch(e){} await new Promise(r=>setTimeout(r,500)); try{ sdTab(1); }catch(e){} setTimeout(()=>{ try{ posScan('pos'); }catch(e){} },400); return; }
+      if(k==='bills'){ try{ openSellerDash(); }catch(e){} await new Promise(r=>setTimeout(r,600)); try{ sdTab(1); setTimeout(()=>{ const b=document.getElementById('sdBCnt'); if(b) b.scrollIntoView({block:'center'}); },500); }catch(e){} return; }
+      return _bo.apply(this,arguments); }; }catch(e){}
+  try{ const _sa=posScanAdd; posScanAdd=function(code){ if(!HOP) return _sa.apply(this,arguments); return o5Add(code,true); }; window.posScanAdd=posScanAdd; }catch(e){}
+  try{ const _x=window.sdShClose; if(_x) window.sdShClose=function(){ if(HOP&&Date.now()-(window._k9hopT||0)>3000){ HOP=0; hopBar(); } return _x.apply(this,arguments); }; }catch(e){}
+  /* ---------- 3) patti me bana bill → asli bill ---------- */
+  try{ const _q=window.koBizQ; window.koBizQ=function(q){ const rest=[]; let made=0, sum=0;
+      (q||[]).forEach(s=>{ if(!String(s).startsWith('qb|')){ rest.push(s); return; } try{ const d=JSON.parse(String(s).slice(3)); const it={}; (d.it||[]).forEach(x=>{ if(posByName(x.k)) it[x.k]=+x.q; }); if(!Object.keys(it).length) return;
+          bSave(); const keep=BCUR; BILLS.push({c:(BCNT=(+BCNT||BILLS.length)+1),items:it}); bLoad(BILLS.length-1); const old=POSPAY; POSPAY=d.pay||'Cash'; const g=posCalc().grand;
+          posFinalize(null); POSPAY=old; made++; sum+=g; try{ document.getElementById('sdRc').classList.remove('on'); }catch(e){} bLoad(Math.min(keep,BILLS.length-1)); }catch(e){ console.log('qb',e); } });
+      if(made){ try{ sdPosGrid(); sdCartUi(); sdPosT(); }catch(e){} T('🧾 Patti se '+made+' bill jude · '+inr(sum)); lastH=''; setTimeout(cat,800); }
+      return _q.call(this,rest); }; }catch(e){}
+  /* ---------- 4) bill card me size par seedha − / + ---------- */
+  try{ const _pc=posCart; posCart=function(){ const r=_pc.apply(this,arguments); try{ document.querySelectorAll('#sdSh.o5 .k9r .szs span[onclick^="k9Sz"]').forEach(sp=>{ const m=sp.getAttribute('onclick').match(/k9Sz\('(.+)'\)/); if(!m) return; const k=m[1].replace(/\\'/g,"'"); if(!(k in sdCart)) return;
+        const l=sp.firstChild&&sp.firstChild.textContent; sp.className='st2'; sp.removeAttribute('onclick'); const kq=k.replace(/'/g,"\\'");
+        sp.innerHTML=`${l}<i onclick="k9Q('${kq}',-1)">−</i><b>${sdCart[k]}</b><i onclick="k9Q('${kq}',1)">+</i>`; }); }catch(e){} return r; }; window.posCart=posCart; }catch(e){}
 })();
 </script>

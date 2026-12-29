@@ -209,6 +209,14 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
       } else if (j['t'] == 'reqs') {
         await p.setString('ovReq', raw);
         await p.setBool('ovMute', j['snd'] == false);
+      } else if (j['t'] == 'cat') {
+        await p.setString('ovCat', raw);
+      } else if (j['t'] == 'scan') {
+        final l = (p.getStringList('ovScan') ?? []).toList()..add('${j['c'] ?? ''}');
+        await p.setStringList('ovScan', l);
+      } else if (j['t'] == 'back') {
+        await p.setBool('ovBillOn', true);
+        SystemNavigator.pop();
       } else if (j['t'] == 'slots') {
         await p.setString('ovSlots', raw);
       } else if (j['t'] == 'today') {

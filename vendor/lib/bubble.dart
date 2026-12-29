@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
+import 'quickbill.dart';
 import 'ring.dart';
 
 /// Floating patti (flutter_overlay_window 0.4.5 ke hisaab se):
@@ -175,6 +176,9 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
   double? yBeforeOpen;
   String? rejecting;
   final Set<String> busy = {};
+  bool qb = false; // popup me Quick bill
+  String? leadAsk, note;
+  int get _hNow => qb ? (_screenH - 70).clamp(480, 640).toInt() : _hOpen;
   late final AnimationController glow = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
 
   int get n => leads.length + ords.length;
@@ -315,6 +319,11 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
       if (lastN < 0) {
         lastN = total;
         y = p.getDouble('ovY') ?? 0;
+        if (p.getBool('ovBillOn') ?? false) {
+          qb = true;
+          _size(_M.open);
+          return;
+        }
         _size(total == 0 ? _M.small : _M.big);
         return;
       }
@@ -341,9 +350,9 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
     try {
       if (m == _M.open) {
         yBeforeOpen = y;
-        final lim = (_screenH - _hOpen) / 2 - 8;
+        final lim = (_screenH - _hNow) / 2 - 8;
         final oy = y.clamp(-lim, lim).toDouble();
-        await FlutterOverlayWindow.resizeOverlay(_wOpen, _hOpen, false);
+        await FlutterOverlayWindow.resizeOverlay(_wOpen, _hNow, false);
         await FlutterOverlayWindow.moveOverlay(OverlayPosition(0, oy));
         return;
       }
@@ -370,6 +379,10 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
 
   void _close() {
     rejecting = null;
+    if (qb) {
+      qb = false;
+      SharedPreferences.getInstance().then((p) => p.setBool('ovBillOn', false));
+    }
     _size(n == 0 ? _M.small : _M.big);
   }
 
@@ -445,7 +458,51 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
     await _read();
   }
 
+  Future<void> _qbSet(bool on) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('ovBillOn', on);
+    setState(() {
+      qb = on;
+      menu = false;
+    });
+    await _size(_M.open);
+  }
+
+  void _note(String m) {
+    setState(() => note = m);
+    Future.delayed(const Duration(seconds: 4), () {
+      if (mounted && note == m) setState(() => note = null);
+    });
+  }
+
   Future<void> _accept(_R r) async {
+    if (r.k == 'l') {
+      if (leadAsk != r.key) {
+        setState(() => leadAsk = r.key);
+        return;
+      }
+      setState(() {
+        busy.add(r.key);
+        leadAsk = null;
+      });
+      try {
+        final p = await SharedPreferences.getInstance();
+        final ph = p.getString('shopPhone') ?? '', pin = p.getString('shopPin') ?? '';
+        final d = await Api.rpc('ko_lead_accept_shop', {'p_phone': ph, 'p_pin': pin, 'p_lead': int.tryParse(r.id) ?? 0});
+        busy.remove(r.key);
+        if (d is Map && d['ok'] == true) {
+          await _gone(r.key);
+          _note('✅ Lead mil gayi · ${d['held'] ?? ''} coin roke · grahak ka number ऐप me');
+          await _read();
+          return;
+        }
+        _note('❌ ${d is Map ? (d['msg'] ?? 'Lead nahi mili') : 'Lead nahi mili'}');
+        setState(() {});
+        return;
+      } catch (_) {
+        busy.remove(r.key);
+      }
+    }
     if ((r.k == 'O' || r.k == 'o') && r.ko > 0) {
       setState(() => busy.add(r.key));
       final ok = await _step(r.ko, 1, nm: r.nm, amt: r.amt);
@@ -745,7 +802,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
           Row(children: [
             Expanded(flex: 10, child: _btn(b ? '…' : 'Reject', Colors.white, const Color(0xFF9A3412), b ? null : () => setState(() => rejecting = r.key), border: true)),
             const SizedBox(width: 6),
-            Expanded(flex: 16, child: _btn('Accept', _org, Colors.white, b ? null : () => _accept(r))),
+            Expanded(flex: 16, child: _btn(leadAsk == r.key ? 'Pakka? ${r.info.isNotEmpty ? r.info : 'coin'} katenge ✓' : 'Accept', leadAsk == r.key ? const Color(0xFF16A34A) : _org, Colors.white, b ? null : () => _accept(r))),
           ]),
       ]),
     );
@@ -867,7 +924,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
           if (mute) _menuRow('📳 Vibrate karein', val: vib, on: _setVib),
           _menuRow(online ? '🟢 Online (order lein)' : '⏸ Offline', val: online, on: _setOnline),
           _menuRow('🙈 Patti 1 ghanta chhupayein', tap: _hideHour),
-          _menuRow('🧾 Naya bill / scan', tap: () => _openApp('bill:')),
+          _menuRow('🧾 Quick bill (yahin)', tap: () => _qbSet(true)),
           _menuRow('📦 Mere orders', tap: () => setState(() {
                 tab = 1;
                 menu = false;
@@ -888,10 +945,12 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
       child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
         Expanded(
           child: Container(
-            height: _hOpen.toDouble(),
+            height: _hNow.toDouble(),
             decoration: BoxDecoration(color: const Color(0xFFFDFAF3), borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 20)]),
             clipBehavior: Clip.antiAlias,
-            child: Stack(children: [
+            child: qb
+                ? QuickBill(onClose: () => _qbSet(false), onApp: _openApp, queue: _q)
+                : Stack(children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -989,10 +1048,34 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
                   const SizedBox(height: 6),
                   GestureDetector(
                     onTap: () => _openApp(tab == 0 ? 'l:' : 'om:'),
-                    child: Container(height: 36, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(11)), alignment: Alignment.center, child: Text('Saare requests ऐप me ›', style: _ts(12.5, FontWeight.w800, const Color(0xFFF7D98C)))),
+                    child: const SizedBox.shrink(),
                   ),
+                  Row(children: [
+                    Expanded(
+                      flex: 5,
+                      child: GestureDetector(
+                        onTap: () => _qbSet(true),
+                        child: Container(height: 38, decoration: BoxDecoration(color: const Color(0xFF16A34A), borderRadius: BorderRadius.circular(11)), alignment: Alignment.center, child: Text('🧾 Quick bill', style: _ts(12.5, FontWeight.w800, Colors.white))),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      flex: 4,
+                      child: GestureDetector(
+                        onTap: () => _openApp(tab == 0 ? 'l:' : 'om:'),
+                        child: Container(height: 38, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(11)), alignment: Alignment.center, child: Text('ऐप me ›', style: _ts(12.5, FontWeight.w800, const Color(0xFFF7D98C)))),
+                      ),
+                    ),
+                  ]),
                 ]),
               ),
+              if (note != null)
+                Positioned(
+                  left: 14,
+                  right: 14,
+                  top: 54,
+                  child: Container(padding: const EdgeInsets.all(9), decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(12)), child: Text(note!, textAlign: TextAlign.center, style: _ts(11.5, FontWeight.w800, Colors.white))),
+                ),
               if (menu) ...[
                 Positioned.fill(child: GestureDetector(onTap: () => setState(() => menu = false), child: Container(color: const Color(0x22000000)))),
                 Positioned(right: 10, top: 48, child: _menu()),
