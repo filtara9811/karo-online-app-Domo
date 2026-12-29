@@ -258,6 +258,21 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
       final P = _maps(w['p']);
       final pk = P.map((e) => '${e['ko']}').toSet();
       P.addAll(natP.where((e) => !pk.contains('${e['id']}')));
+      try {
+        final run = Map<String, dynamic>.from(jsonDecode(p.getString('ovRun') ?? '{}') as Map);
+        final now = DateTime.now().millisecondsSinceEpoch;
+        run.removeWhere((k, v) => (v['st'] as num? ?? 0) >= 4 && now - ((v['ts'] as num?)?.toInt() ?? 0) > 120000);
+        await p.setString('ovRun', jsonEncode(run));
+        run.forEach((ko, v) {
+          final i = P.indexWhere((e) => '${e['ko']}' == ko);
+          final st = (v['st'] as num?)?.toInt() ?? 1;
+          if (i >= 0) {
+            if (((P[i]['st'] as num?)?.toInt() ?? 0) < st) P[i] = {...P[i], 'st': st, 'l': ''};
+          } else {
+            P.insert(0, {'ko': int.tryParse(ko) ?? 0, 't': v['t'], 'a': v['a'], 'st': st});
+          }
+        });
+      } catch (_) {}
       String s = '₹0';
       int nn = 0;
       try {
@@ -390,7 +405,58 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
     await p.setStringList('ovQ', q.length > 50 ? q.sublist(q.length - 50) : q);
   }
 
+  /// Order ke steps patti me hi (ऐप khole bina). st: 1 Accept · 2 Packing · 3 Delivery · 4 Mil gaya
+  static const _stLab = ['', '✅ Dukaan ne order accept kiya', '📦 Packing ho gaya', '🛵 Delivery ke liye nikla', '✅ Grahak ko mil gaya'];
+  static const _stWeb = ['', 'acc', 'pack', 'out', 'done'];
+  Future<Map<String, dynamic>> _runs() async {
+    final p = await SharedPreferences.getInstance();
+    try {
+      return Map<String, dynamic>.from(jsonDecode(p.getString('ovRun') ?? '{}') as Map);
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<bool> _step(int ko, int st, {String? nm, String? amt}) async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      final ph = p.getString('shopPhone') ?? '', pin = p.getString('shopPin') ?? '';
+      if (ph.isEmpty || pin.isEmpty || ko <= 0) return false;
+      await Api.rpc('ko_order_set', {'p_phone': ph, 'p_pin': pin, 'p_code': null, 'p_id': ko, 'p_step': st + 1, 'p_label': _stLab[st]});
+      final run = await _runs();
+      final old = Map<String, dynamic>.from((run['$ko'] as Map?) ?? {});
+      run['$ko'] = {'t': nm ?? old['t'] ?? 'Order', 'a': amt ?? old['a'] ?? '', 'st': st, 'ts': DateTime.now().millisecondsSinceEpoch};
+      await p.setString('ovRun', jsonEncode(run));
+      await _q('os|$ko|${_stWeb[st]}');
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _adv(Map<String, dynamic> e) async {
+    final ko = (e['ko'] as num?)?.toInt() ?? 0;
+    final st = ((e['st'] as num?)?.toInt() ?? 1).clamp(1, 4);
+    if (ko <= 0 || st >= 4) return _openApp(ko > 0 ? 'o:$ko' : 'om:');
+    setState(() => busy.add('p:$ko'));
+    final ok = await _step(ko, st + 1);
+    busy.remove('p:$ko');
+    if (!ok) return _openApp('o:$ko');
+    await _read();
+  }
+
   Future<void> _accept(_R r) async {
+    if ((r.k == 'O' || r.k == 'o') && r.ko > 0) {
+      setState(() => busy.add(r.key));
+      final ok = await _step(r.ko, 1, nm: r.nm, amt: r.amt);
+      busy.remove(r.key);
+      if (ok) {
+        await _gone(r.key);
+        tab = 1;
+        await _read();
+        return;
+      }
+    }
     await _gone(r.key);
     final tgt = switch (r.k) {
       'L' => 'ia:L|${r.id}',
@@ -685,9 +751,11 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
     );
   }
 
+  static const _nxt = ['', '📦 Packing ho gaya', '🛵 Delivery ke liye nikla', '✅ Grahak ko mil gaya', ''];
   Widget _progRow(Map<String, dynamic> e) {
     final st = ((e['st'] as num?)?.toInt() ?? 1).clamp(0, 4);
     final ko = (e['ko'] as num?)?.toInt() ?? 0;
+    final b = busy.contains('p:$ko');
     return GestureDetector(
       onTap: () => _openApp(ko > 0 ? 'o:$ko' : (e['ko'] == null ? 'o:${e['id']}' : 'om:')),
       child: Container(
@@ -701,6 +769,24 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
           ]),
           const SizedBox(height: 5),
           _bar(st, w: double.infinity, dark: false),
+          if (ko > 0) ...[
+            const SizedBox(height: 7),
+            Row(children: [
+              Expanded(
+                child: st >= 4
+                    ? Container(height: 30, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFECFDF3), borderRadius: BorderRadius.circular(9)), child: Text('✅ Poora ho gaya', style: _ts(11.5, FontWeight.w800, const Color(0xFF15803D))))
+                    : GestureDetector(
+                        onTap: b ? null : () => _adv(e),
+                        child: Container(height: 30, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFF16A34A), borderRadius: BorderRadius.circular(9)), child: Text(b ? '…' : _nxt[st.clamp(1, 3)], style: _ts(11.5, FontWeight.w800, Colors.white))),
+                      ),
+              ),
+              const SizedBox(width: 6),
+              GestureDetector(
+                onTap: () => _openApp('o:$ko'),
+                child: Container(height: 30, padding: const EdgeInsets.symmetric(horizontal: 10), alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFF2EEE5), borderRadius: BorderRadius.circular(9)), child: Text('ऐप ›', style: _ts(11, FontWeight.w800, _ink))),
+              ),
+            ]),
+          ],
         ]),
       ),
     );
@@ -781,6 +867,11 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
           if (mute) _menuRow('📳 Vibrate karein', val: vib, on: _setVib),
           _menuRow(online ? '🟢 Online (order lein)' : '⏸ Offline', val: online, on: _setOnline),
           _menuRow('🙈 Patti 1 ghanta chhupayein', tap: _hideHour),
+          _menuRow('🧾 Naya bill / scan', tap: () => _openApp('bill:')),
+          _menuRow('📦 Mere orders', tap: () => setState(() {
+                tab = 1;
+                menu = false;
+              })),
           _menuRow('📱 ऐप kholein', tap: () => _openApp(tab == 0 ? 'l:' : 'om:')),
         ]),
       );
