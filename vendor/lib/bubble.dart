@@ -178,8 +178,11 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
   final Set<String> busy = {};
   bool qb = false; // popup me Quick bill
   String? leadAsk, note;
-  int get _hNow => qb ? (_screenH - 40).clamp(520, 780).toInt() : _hOpen;
-  int get _wNow => qb ? (_screenW - 12).clamp(336, 480).toInt() : _wOpen;
+  int get _hNow => qb ? 500 : _hOpen;
+  int get _wNow => qb ? 350 : _wOpen;
+  double pbTot = 0;
+  int pbN = 0;
+  double? _kbY;
   double get _screenW {
     try {
       final v = ui.PlatformDispatcher.instance.views.first;
@@ -268,6 +271,11 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
           O.add(_R(k: 'b', id: '${e['id']}', nm: '${e['t'] ?? 'Basket'}', sub: '🛒 Scan & Go · counter', ad: '${e['x'] ?? ''}', tt: '${e['s'] ?? ''}', amt: '${e['a'] ?? ''}'));
         }
       }
+      try {
+        final pb = jsonDecode(p.getString('ovBills') ?? '{}') as Map;
+        pbTot = (pb['tot'] as num?)?.toDouble() ?? 0;
+        pbN = (pb['n'] as num?)?.toInt() ?? 0;
+      } catch (_) {}
       final P = _maps(w['p']);
       final pk = P.map((e) => '${e['ko']}').toSet();
       P.addAll(natP.where((e) => !pk.contains('${e['id']}')));
@@ -388,10 +396,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
 
   void _close() {
     rejecting = null;
-    if (qb) {
-      qb = false;
-      SharedPreferences.getInstance().then((p) => p.setBool('ovBillOn', false));
-    }
+
     _size(n == 0 ? _M.small : _M.big);
   }
 
@@ -466,6 +471,42 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
     if (!ok) return _openApp('o:$ko');
     await _read();
   }
+
+  /// popup ko pakadkar upar-neeche khiskana
+  Future<void> _dragBy(double dy) async {
+    final lim = (_screenH - _hNow) / 2 - 8;
+    y = (y + dy).clamp(-lim, lim).toDouble();
+    try {
+      await FlutterOverlayWindow.moveOverlay(OverlayPosition(0, y));
+    } catch (_) {}
+  }
+
+  Future<void> _dragEnd() async {
+    final p = await SharedPreferences.getInstance();
+    await p.setDouble('ovY', y);
+  }
+
+  /// keyboard khule to popup upar chala jaye, band ho to wapas
+  Future<void> _kb(bool on) async {
+    final lim = (_screenH - _hNow) / 2 - 8;
+    try {
+      if (on) {
+        _kbY ??= y;
+        await FlutterOverlayWindow.moveOverlay(OverlayPosition(0, -lim));
+      } else if (_kbY != null) {
+        y = _kbY!;
+        _kbY = null;
+        await FlutterOverlayWindow.moveOverlay(OverlayPosition(0, y));
+      }
+    } catch (_) {}
+  }
+
+  Widget _grab() => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onVerticalDragUpdate: (d) => _dragBy(d.delta.dy),
+        onVerticalDragEnd: (_) => _dragEnd(),
+        child: Container(height: 16, alignment: Alignment.center, child: Container(width: 44, height: 5, decoration: BoxDecoration(color: const Color(0xFFD6CBB4), borderRadius: BorderRadius.circular(5)))),
+      );
 
   Future<void> _qbSet(bool on) async {
     final p = await SharedPreferences.getInstance();
@@ -606,11 +647,17 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
     return Container(
       width: 42 * s,
       height: 46 * s,
-      decoration: BoxDecoration(color: online ? const Color(0xFF1F3A2A) : const Color(0xFF4A453C), borderRadius: BorderRadius.circular(10 * s), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 5, offset: Offset(0, 2))]),
+      decoration: BoxDecoration(color: pbN > 0 ? const Color(0xFFC2410C) : (online ? const Color(0xFF1F3A2A) : const Color(0xFF4A453C)), borderRadius: BorderRadius.circular(10 * s), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 5, offset: Offset(0, 2))]),
       child: Column(children: [
         Expanded(
           child: Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+            child: pbN > 0
+                ? Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text('🧾 BILL', style: _ts(7 * s, FontWeight.w900, const Color(0xFFFFD58A)).copyWith(height: 1.0)),
+                    Text(pbTot >= 1000 ? '₹${(pbTot / 1000).toStringAsFixed(1)}k' : '₹${pbTot.round()}', style: _ts(9 * s, FontWeight.w900, Colors.white).copyWith(height: 1.15)),
+                    Text(pbN > 1 ? '$pbN bill' : 'chalu', style: _ts(6.5 * s, FontWeight.w700, const Color(0xFFFFE7C2)).copyWith(height: 1.1)),
+                  ])
+                : Column(mainAxisSize: MainAxisSize.min, children: [
               Text('${now.day}', style: _ts(11.5 * s, FontWeight.w800, Colors.white).copyWith(height: 1.0)),
               Text(sale, style: _ts(8 * s, FontWeight.w800, const Color(0xFF4ADE80)).copyWith(height: 1.1)),
               Text('$orders order', style: _ts(6.5 * s, FontWeight.w600, const Color(0xFFCFE3D5)).copyWith(height: 1.1)),
@@ -654,6 +701,8 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
     final s = n > 0 ? 1.08 : 1.0;
     return GestureDetector(
       onTap: _tap,
+      onVerticalDragUpdate: mode == _M.open ? (d) => _dragBy(d.delta.dy) : null,
+      onVerticalDragEnd: mode == _M.open ? (_) => _dragEnd() : null,
       child: AnimatedBuilder(
         animation: glow,
         builder: (_, child) => AnimatedContainer(
@@ -957,8 +1006,11 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
             height: _hNow.toDouble(),
             decoration: BoxDecoration(color: const Color(0xFFFDFAF3), borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 20)]),
             clipBehavior: Clip.antiAlias,
-            child: qb
-                ? QuickBill(onClose: () => _qbSet(false), onApp: _openApp, queue: _q)
+            child: Column(children: [
+              _grab(),
+              Expanded(
+                child: qb
+                ? QuickBill(onClose: () => _qbSet(false), onApp: _openApp, queue: _q, onKb: _kb)
                 : Stack(children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
@@ -1089,6 +1141,8 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
                 Positioned.fill(child: GestureDetector(onTap: () => setState(() => menu = false), child: Container(color: const Color(0x22000000)))),
                 Positioned(right: 10, top: 48, child: _menu()),
               ],
+            ]),
+              ),
             ]),
           ),
         ),

@@ -14,7 +14,8 @@ class QuickBill extends StatefulWidget {
   final VoidCallback onClose;
   final void Function(String target) onApp;
   final Future<void> Function(String q) queue;
-  const QuickBill({super.key, required this.onClose, required this.onApp, required this.queue});
+  final void Function(bool on)? onKb;
+  const QuickBill({super.key, required this.onClose, required this.onApp, required this.queue, this.onKb});
   @override
   State<QuickBill> createState() => _QBState();
 }
@@ -31,10 +32,21 @@ class _P {
 class _QBState extends State<QuickBill> {
   static const _ink = Color(0xFF1D1A14), _mut = Color(0xFF8A7A5A), _grn = Color(0xFF16A34A), _org = Color(0xFFEE6A0D), _bg = Color(0xFFFBF7EF), _line = Color(0xFFEFE5D2);
   List<_P> cat = [];
-  final Map<String, double> cart = {};
+  List<Map<String, dynamic>> bl = [_nb()];
+  int cur = 0;
+  static Map<String, dynamic> _nb() => {'c': <String, double>{}, 'pay': 'Cash', 'cn': '', 'cm': '', 'dd': 0};
+  Map<String, double> get cart => bl[cur]['c'] as Map<String, double>;
+  String get pay => '${bl[cur]['pay']}';
+  set pay(String v) => bl[cur]['pay'] = v;
+  String get cn => '${bl[cur]['cn']}';
+  set cn(String v) => bl[cur]['cn'] = v;
+  String get cm => '${bl[cur]['cm']}';
+  set cm(String v) => bl[cur]['cm'] = v;
+  int get dd => (bl[cur]['dd'] as int?) ?? 0;
+  set dd(int v) => bl[cur]['dd'] = v;
   final Map<String, Uint8List> _img = {};
   Map<String, dynamic> si = {};
-  String q = '', pay = 'Cash', ccat = 'All', flt = 'all', cn = '', cm = '';
+  String q = '', ccat = 'All', flt = 'all';
   int billNo = 0;
   _P? pick;
   bool sheet = false, custSheet = false;
@@ -76,6 +88,8 @@ class _QBState extends State<QuickBill> {
     try {
       await FlutterOverlayWindow.updateFlag(on ? OverlayFlag.focusPointer : OverlayFlag.defaultFlag);
     } catch (_) {}
+    widget.onKb?.call(on);
+    if (mounted) setState(() {});
   }
 
   Future<void> _load() async {
@@ -93,18 +107,32 @@ class _QBState extends State<QuickBill> {
       }).toList();
     } catch (_) {}
     try {
-      final b = jsonDecode(p.getString('ovBill') ?? '{}') as Map;
-      (b['c'] as Map? ?? {}).forEach((k, v) => cart['$k'] = (v as num).toDouble());
-      pay = '${b['pay'] ?? 'Cash'}';
-      cn = '${b['cn'] ?? ''}';
-      cm = '${b['cm'] ?? ''}';
+      final b = jsonDecode(p.getString('ovBills') ?? '{}') as Map;
+      final l = (b['b'] as List?) ?? [];
+      if (l.isNotEmpty) {
+        bl = l.map((e) {
+          final m = Map<String, dynamic>.from(e as Map);
+          final c = <String, double>{};
+          (m['c'] as Map? ?? {}).forEach((k, v) => c['$k'] = (v as num).toDouble());
+          return {'c': c, 'pay': '${m['pay'] ?? 'Cash'}', 'cn': '${m['cn'] ?? ''}', 'cm': '${m['cm'] ?? ''}', 'dd': (m['dd'] as num?)?.toInt() ?? 0};
+        }).toList();
+        cur = ((b['cur'] as num?)?.toInt() ?? 0).clamp(0, bl.length - 1);
+      }
     } catch (_) {}
     if (mounted) setState(() {});
   }
 
   Future<void> _save() async {
     final p = await SharedPreferences.getInstance();
-    await p.setString('ovBill', jsonEncode({'c': cart, 'pay': pay, 'cn': cn, 'cm': cm}));
+    double tot = 0;
+    int n = 0;
+    for (final b in bl) {
+      final c = b['c'] as Map<String, double>;
+      if (c.isEmpty) continue;
+      n++;
+      c.forEach((k, v) => tot += _price(k) * v);
+    }
+    await p.setString('ovBills', jsonEncode({'b': bl, 'cur': cur, 'tot': tot, 'n': n}));
   }
 
   Future<void> _scans() async {
@@ -156,7 +184,7 @@ class _QBState extends State<QuickBill> {
   void _add(String key, double d) {
     final p = _byName(key.split(' · ').first);
     final step = p?.step ?? 1;
-    final nq = ((cart[key] ?? 0) + d * step * 100).round() / 100;
+    final nq = (((cart[key] ?? 0) + d * step) * 100).round() / 100;
     if (nq <= 0) {
       cart.remove(key);
     } else {
@@ -216,8 +244,8 @@ class _QBState extends State<QuickBill> {
     billNo = billNo + 1;
     final no = billNo;
     final items = cart.entries.map((e) => {'k': e.key, 'q': e.value, 'u': _price(e.key)}).toList();
-    await widget.queue('qb|${jsonEncode({'it': items, 'pay': pay, 'cn': cn, 'cm': _phone, 'ts': DateTime.now().millisecondsSinceEpoch})}');
-    final now = DateTime.now();
+    await widget.queue('qb|${jsonEncode({'it': items, 'pay': pay, 'cn': cn, 'cm': _phone, 'dd': dd, 'ts': DateTime.now().millisecondsSinceEpoch})}');
+    final now = DateTime.now().subtract(Duration(days: dd));
     const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     final h = now.hour % 12 == 0 ? 12 : now.hour % 12;
     done = {
@@ -231,9 +259,12 @@ class _QBState extends State<QuickBill> {
       'cm': _phone,
     };
     wc.text = _phone;
-    cart.clear();
-    cn = '';
-    cm = '';
+    if (bl.length > 1) {
+      bl.removeAt(cur);
+      cur = cur.clamp(0, bl.length - 1);
+    } else {
+      bl[0] = _nb();
+    }
     nc.clear();
     mc.clear();
     sheet = false;
@@ -395,8 +426,8 @@ class _QBState extends State<QuickBill> {
                 : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     // baayein category
                     Container(
-                      width: 66,
-                      margin: const EdgeInsets.only(left: 8, bottom: 64),
+                      width: 56,
+                      margin: const EdgeInsets.only(left: 6, bottom: 60),
                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: _line)),
                       child: ListView(
                         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -411,7 +442,7 @@ class _QBState extends State<QuickBill> {
                               decoration: BoxDecoration(color: on ? const Color(0xFFFFF7E8) : Colors.transparent, border: Border(right: BorderSide(color: on ? _grn : Colors.transparent, width: 3))),
                               child: Column(children: [
                                 Stack(clipBehavior: Clip.none, children: [
-                                  _thumb(first, 40, 40, r: 20),
+                                  _thumb(first, 34, 34, r: 17),
                                   Positioned(
                                       right: -6,
                                       top: -4,
@@ -454,8 +485,8 @@ class _QBState extends State<QuickBill> {
                         const SizedBox(height: 6),
                         Expanded(
                           child: GridView.builder(
-                            padding: const EdgeInsets.fromLTRB(6, 0, 8, 70),
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 6, crossAxisSpacing: 5, childAspectRatio: .58),
+                            padding: const EdgeInsets.fromLTRB(5, 0, 6, 64),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 5, crossAxisSpacing: 4, childAspectRatio: .56),
                             itemCount: list.length,
                             itemBuilder: (_, i) => _card(list[i]),
                           ),
@@ -531,86 +562,133 @@ class _QBState extends State<QuickBill> {
     );
   }
 
+  double _billTot(Map<String, dynamic> b) => (b['c'] as Map<String, double>).entries.fold(0, (a, e) => a + _price(e.key) * e.value);
+
+  /// Neeche kaali patti: kai bill ek saath (Bill 1, Bill 2 …) + naya bill
   Widget _bar() {
-    final keys = cart.keys.toList();
-    final thumbs = <_P>[];
-    for (final k in keys.reversed) {
-      final p = _byName(k.split(' · ').first);
-      if (p != null && !thumbs.contains(p)) thumbs.add(p);
-      if (thumbs.length == 3) break;
-    }
     return Container(
-      height: 58,
+      height: 54,
       padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
-      decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(22), boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 12, offset: Offset(0, 4))]),
+      decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 12, offset: Offset(0, 4))]),
       child: Row(children: [
         Expanded(
-          child: GestureDetector(
-            onTap: cart.isEmpty ? null : () => setState(() => sheet = true),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(5, 0, 6, 0),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.white, width: 1.5)),
-              child: Row(children: [
-                SizedBox(
-                  width: thumbs.isEmpty ? 34 : 22.0 * thumbs.length + 14,
-                  height: 36,
-                  child: thumbs.isEmpty
-                      ? const Icon(Icons.shopping_bag_outlined, color: Colors.white54, size: 22)
-                      : Stack(
-                          children: [
-                            for (var i = 0; i < thumbs.length; i++)
-                              Positioned(
-                                left: i * 22.0,
-                                child: Container(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)), child: _thumb(thumbs[i], 32, 32, r: 16)),
-                              ),
-                          ],
-                        ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(_r(_total), style: _ts(16, FontWeight.w900, Colors.white)),
-                    Text(cart.isEmpty ? 'khaali · product chunein' : '${cart.length} itm · ${_qs(_qty)} qty${cn.isNotEmpty || _phone.isNotEmpty ? ' · ${cn.isNotEmpty ? cn : _phone}' : ''}',
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(10, FontWeight.w600, Colors.white60)),
-                  ]),
-                ),
-                if (cart.isNotEmpty)
-                  GestureDetector(
-                    onTap: () {
-                      cart.clear();
-                      _save();
-                      setState(() {});
-                    },
-                    child: Container(width: 26, height: 26, decoration: const BoxDecoration(color: Color(0x33FFFFFF), shape: BoxShape.circle), child: const Icon(Icons.close_rounded, size: 15, color: Colors.white)),
-                  ),
-              ]),
-            ),
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (var i = 0; i < bl.length; i++) _chip(i),
+            ],
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 6),
         GestureDetector(
           onTap: () {
-            nc.text = cn;
-            mc.text = cm;
-            setState(() => custSheet = true);
+            if (bl.length >= 5) {
+              _flash('Ek saath 5 bill tak');
+              return;
+            }
+            setState(() {
+              bl.add(_nb());
+              cur = bl.length - 1;
+            });
+            _save();
+            _flash('Bill ${bl.length} shuru');
           },
-          child: Container(width: 46, height: 46, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.person_add_alt_1_rounded, size: 23, color: _ink)),
+          child: Container(width: 42, height: 42, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.add_rounded, size: 24, color: _ink)),
         ),
       ]),
     );
   }
+
+  Widget _chip(int i) {
+    final b = bl[i];
+    final c = b['c'] as Map<String, double>;
+    final on = i == cur;
+    final q = c.values.fold<double>(0, (a, v) => a + v);
+    final who = '${b['cn']}'.isNotEmpty ? '${b['cn']}' : ('${b['cm']}'.isNotEmpty ? '${b['cm']}' : 'Bill ${i + 1}');
+    _P? th;
+    if (c.isNotEmpty) th = _byName(c.keys.last.split(' · ').first);
+    return GestureDetector(
+      onTap: () {
+        if (on) {
+          if (c.isNotEmpty) setState(() => sheet = true);
+        } else {
+          setState(() => cur = i);
+          _save();
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.only(right: 6),
+        padding: const EdgeInsets.fromLTRB(4, 0, 6, 0),
+        decoration: BoxDecoration(
+            color: on ? const Color(0x1FFFFFFF) : Colors.transparent, borderRadius: BorderRadius.circular(16), border: Border.all(color: on ? Colors.white : Colors.white24, width: on ? 1.5 : 1)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          c.isEmpty
+              ? const SizedBox(width: 30, child: Icon(Icons.receipt_long_rounded, color: Colors.white54, size: 18))
+              : Container(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1.5)), child: _thumb(th, 28, 28, r: 14)),
+          const SizedBox(width: 6),
+          Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(c.isEmpty ? who : _r(_billTot(b)), style: _ts(c.isEmpty ? 11.5 : 14, FontWeight.w900, Colors.white)),
+            Text(c.isEmpty ? 'khaali' : '${c.length} itm · ${_qs(q)} qty', style: _ts(9, FontWeight.w600, Colors.white60)),
+          ]),
+          if (on && (c.isNotEmpty || bl.length > 1)) ...[
+            const SizedBox(width: 6),
+            GestureDetector(
+              onTap: () {
+                setState(() {
+                  if (bl.length > 1) {
+                    bl.removeAt(i);
+                    cur = cur.clamp(0, bl.length - 1);
+                  } else {
+                    bl[0] = _nb();
+                  }
+                });
+                _save();
+              },
+              child: Container(width: 22, height: 22, decoration: const BoxDecoration(color: Color(0x33FFFFFF), shape: BoxShape.circle), child: const Icon(Icons.close_rounded, size: 13, color: Colors.white)),
+            ),
+          ],
+        ]),
+      ),
+    );
+  }
+
+  String _dlab(int d) {
+    final t = DateTime.now().subtract(Duration(days: d));
+    const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${t.day} ${mo[t.month - 1]}${d == 0 ? ' · Aaj' : d == 1 ? ' · Kal' : ' · $d din pehle'}';
+  }
+
+  Widget _dateRow() => Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
+        decoration: BoxDecoration(color: dd > 0 ? const Color(0xFFFFF7ED) : Colors.white, borderRadius: BorderRadius.circular(11), border: Border.all(color: dd > 0 ? _org : const Color(0xFFE8DCC5), width: 1.5)),
+        child: Row(children: [
+          const Icon(Icons.event_rounded, size: 17, color: _mut),
+          const SizedBox(width: 8),
+          Expanded(child: Text('Date: ${_dlab(dd)}', style: _ts(12, FontWeight.w800, dd > 0 ? const Color(0xFFC2410C) : _ink))),
+          _mini(Icons.chevron_left_rounded, () {
+            if (dd < 60) setState(() => dd = dd + 1);
+            _save();
+          }),
+          const SizedBox(width: 4),
+          _mini(Icons.chevron_right_rounded, () {
+            if (dd > 0) setState(() => dd = dd - 1);
+            _save();
+          }),
+        ]),
+      );
 
   Widget _sheetWrap({required Widget child, required VoidCallback onClose}) => Positioned.fill(
         child: GestureDetector(
           onTap: onClose,
           child: Container(
             color: const Color(0x73000000),
-            alignment: Alignment.bottomCenter,
+            alignment: focus ? Alignment.topCenter : Alignment.bottomCenter,
             child: GestureDetector(
               onTap: () {},
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-                decoration: const BoxDecoration(color: Color(0xFFFDFAF3), borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+                decoration: BoxDecoration(color: const Color(0xFFFDFAF3), borderRadius: focus ? BorderRadius.circular(20) : const BorderRadius.vertical(top: Radius.circular(20))),
                 child: child,
               ),
             ),
@@ -674,6 +752,7 @@ class _QBState extends State<QuickBill> {
               ]),
             ),
           ),
+          _dateRow(),
           Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(color: const Color(0xFFEFE7D6), borderRadius: BorderRadius.circular(12)),
