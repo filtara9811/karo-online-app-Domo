@@ -178,6 +178,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
   final Set<String> busy = {};
   bool qb = false; // popup me Quick bill
   String? leadAsk, note;
+  Map<String, dynamic>? sum;
   double? hQb, hReq;
   String pbNm = '';
   int get _hNow => (qb ? (hQb ?? 500) : (hReq ?? _hOpen)).round();
@@ -550,6 +551,58 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
         onVerticalDragEnd: (_) => _dragEnd(),
         child: Container(height: 16, alignment: Alignment.center, child: Container(width: 44, height: 5, decoration: BoxDecoration(color: const Color(0xFFD6CBB4), borderRadius: BorderRadius.circular(5)))),
       );
+
+  String _rs(dynamic v) {
+    final n = ((v as num?) ?? 0).round();
+    return '₹${n.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d\d)+\d$)'), (m) => '${m[1]},')}';
+  }
+
+  /// shaam ka hisaab: ek nazar me
+  Widget _sumCard() {
+    final s0 = sum!;
+    Widget row(String a, String b, {Color c = _ink, bool big = false}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(children: [Text(a, style: _ts(big ? 13.5 : 12.5, FontWeight.w700, _mut)), const Spacer(), Text(b, style: _ts(big ? 17 : 13.5, FontWeight.w900, c))]),
+        );
+    return Positioned.fill(
+      child: GestureDetector(
+        onTap: () => setState(() => sum = null),
+        child: Container(
+          color: const Color(0x66000000),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.all(14),
+          child: GestureDetector(
+            onTap: () {},
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  Expanded(child: Text('📊 Aaj ka hisaab', style: _ts(15, FontWeight.w800, _ink))),
+                  GestureDetector(onTap: () => setState(() => sum = null), child: const Icon(Icons.close_rounded, size: 20, color: _mut)),
+                ]),
+                const SizedBox(height: 6),
+                row('Kul bikri · ${s0['n'] ?? 0} bill', _rs(s0['s']), big: true),
+                const Divider(height: 10),
+                row('💵 Cash', _rs(s0['cash'])),
+                row('📲 Online / UPI', _rs(s0['upi'])),
+                row('📒 Udhaar', _rs(s0['ud']), c: const Color(0xFFDC2626)),
+                const Divider(height: 10),
+                row('Munafa', _rs(s0['pr']), c: const Color(0xFF15803D), big: true),
+                if ((s0['pend'] as int? ?? 0) > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text('+ ${s0['pend']} patti ke bill ऐप khulte hi judenge', style: _ts(10.5, FontWeight.w700, const Color(0xFFB45309))),
+                  ),
+                const SizedBox(height: 4),
+                Text('Hisaab tab tak ka hai jab ऐप aakhri baar khula tha', style: _ts(9.5, FontWeight.w600, _mut)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Future<void> _qbSet(bool on) async {
     final p = await SharedPreferences.getInstance();
@@ -1055,6 +1108,22 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
           _menuRow(online ? '🟢 Online (order lein)' : '⏸ Offline', val: online, on: _setOnline),
           _menuRow('🙈 Patti 1 ghanta chhupayein', tap: _hideHour),
           _menuRow('🧾 Quick bill (yahin)', tap: () => _qbSet(true)),
+          _menuRow('📊 Aaj ka hisaab', tap: () async {
+            final p = await SharedPreferences.getInstance();
+            await p.reload();
+            Map<String, dynamic> td = {};
+            try {
+              td = Map<String, dynamic>.from((jsonDecode(p.getString('ovCx') ?? '{}') as Map)['td'] as Map? ?? {});
+            } catch (_) {}
+            int pend = 0;
+            try {
+              pend = ((p.getStringList('ovQ') ?? []).where((x) => x.startsWith('qb|'))).length;
+            } catch (_) {}
+            setState(() {
+              menu = false;
+              sum = {...td, 'pend': pend};
+            });
+          }),
           _menuRow('📦 Mere orders', tap: () => setState(() {
                 tab = 1;
                 menu = false;
@@ -1082,7 +1151,10 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
               _grab(),
               Expanded(
                 child: qb
-                ? QuickBill(onClose: () => _qbSet(false), onApp: _openApp, queue: _q, onKb: _kb)
+                ? QuickBill(onClose: () => _qbSet(false), onApp: _openApp, queue: _q, onKb: _kb, onOrders: () {
+                    setState(() => tab = 1);
+                    _qbSet(false);
+                  })
                 : Stack(children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
@@ -1209,6 +1281,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
                   top: 54,
                   child: Container(padding: const EdgeInsets.all(9), decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(12)), child: Text(note!, textAlign: TextAlign.center, style: _ts(11.5, FontWeight.w800, Colors.white))),
                 ),
+              if (sum != null) _sumCard(),
               if (menu) ...[
                 Positioned.fill(child: GestureDetector(onTap: () => setState(() => menu = false), child: Container(color: const Color(0x22000000)))),
                 Positioned(right: 10, top: 48, child: _menu()),
