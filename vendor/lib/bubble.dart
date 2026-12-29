@@ -1151,7 +1151,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
               _grab(),
               Expanded(
                 child: qb
-                ? QuickBill(onClose: () => _qbSet(false), onApp: _openApp, queue: _q, onKb: _kb, onOrders: () {
+                ? QuickBill(onClose: () => _qbSet(false), onApp: _openApp, queue: _q, onKb: _kb, onMin: () async => _close(), onOrders: () {
                     setState(() => tab = 1);
                     _qbSet(false);
                   })

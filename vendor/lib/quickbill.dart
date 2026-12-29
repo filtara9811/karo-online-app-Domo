@@ -22,7 +22,8 @@ class QuickBill extends StatefulWidget {
   final Future<void> Function(String q) queue;
   final void Function(bool on)? onKb;
   final VoidCallback? onOrders;
-  const QuickBill({super.key, required this.onClose, required this.onApp, required this.queue, this.onKb, this.onOrders});
+  final Future<void> Function()? onMin;
+  const QuickBill({super.key, required this.onClose, required this.onApp, required this.queue, this.onKb, this.onOrders, this.onMin});
   @override
   State<QuickBill> createState() => _QBState();
 }
@@ -41,7 +42,7 @@ class _QBState extends State<QuickBill> {
   List<_P> cat = [];
   List<Map<String, dynamic>> bl = [_nb()];
   int cur = 0;
-  static Map<String, dynamic> _nb() => {'c': <String, double>{}, 'pay': 'Cash', 'cn': '', 'cm': '', 'dd': 0};
+  static Map<String, dynamic> _nb() => {'c': <String, double>{}, 'pay': 'Cash', 'cn': '', 'cm': '', 'dd': 0, 'st': '', 'sx': -1.0};
   Map<String, double> get cart => bl[cur]['c'] as Map<String, double>;
   String get pay => '${bl[cur]['pay']}';
   set pay(String v) => bl[cur]['pay'] = v;
@@ -49,6 +50,10 @@ class _QBState extends State<QuickBill> {
   set cn(String v) => bl[cur]['cn'] = v;
   String get cm => '${bl[cur]['cm']}';
   set cm(String v) => bl[cur]['cm'] = v;
+  String get st => '${bl[cur]['st'] ?? ''}';
+  set st(String v) => bl[cur]['st'] = v;
+  double get sx => ((bl[cur]['sx'] as num?) ?? -1).toDouble();
+  set sx(double v) => bl[cur]['sx'] = v;
   int get dd => (bl[cur]['dd'] as int?) ?? 0;
   set dd(int v) => bl[cur]['dd'] = v;
   final Map<String, Uint8List> _img = {};
@@ -58,7 +63,10 @@ class _QBState extends State<QuickBill> {
   _P? pick;
   bool sheet = false, custSheet = false, calSheet = false, paid = false;
   List<Map<String, dynamic>> custs = [];
-  String upi = '';
+  List<String> staff = [];
+  String upi = '', lastStaff = '';
+  final sxc = TextEditingController();
+  final fx = FocusNode();
   final GlobalKey invKey = GlobalKey();
   Map<String, dynamic>? done;
   final tc = TextEditingController(), nc = TextEditingController(), mc = TextEditingController(), wc = TextEditingController();
@@ -74,8 +82,8 @@ class _QBState extends State<QuickBill> {
     super.initState();
     _load();
     t = Timer.periodic(const Duration(milliseconds: 1200), (_) => _scans());
-    for (final f in [fs, fn, fm, fw]) {
-      f.addListener(() => _focus(fs.hasFocus || fn.hasFocus || fm.hasFocus || fw.hasFocus));
+    for (final f in [fs, fn, fm, fw, fx]) {
+      f.addListener(() => _focus(fs.hasFocus || fn.hasFocus || fm.hasFocus || fw.hasFocus || fx.hasFocus));
     }
   }
 
@@ -108,6 +116,7 @@ class _QBState extends State<QuickBill> {
     try {
       final j = jsonDecode(p.getString('ovCat') ?? '{}') as Map;
       si = Map<String, dynamic>.from((j['si'] as Map?) ?? {'nm': j['shop'] ?? ''});
+      if (upi.isEmpty) upi = '${si['upi'] ?? ''}';
       final no = (j['no'] as num?)?.toInt() ?? 0;
       billNo = (p.getInt('ovBillNo') ?? 0) > no ? p.getInt('ovBillNo')! : no;
       cat = ((j['items'] as List?) ?? []).map((e) {
@@ -120,6 +129,8 @@ class _QBState extends State<QuickBill> {
       final x = jsonDecode(p.getString('ovCx') ?? '{}') as Map;
       custs = ((x['cu'] as List?) ?? []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
       upi = '${x['upi'] ?? ''}';
+      staff = ((x['st'] as List?) ?? []).map((e) => '$e').toList();
+      lastStaff = p.getString('ovStaff') ?? (staff.isNotEmpty ? staff.first : '');
     } catch (_) {}
     try {
       final b = jsonDecode(p.getString('ovBills') ?? '{}') as Map;
@@ -129,7 +140,7 @@ class _QBState extends State<QuickBill> {
           final m = Map<String, dynamic>.from(e as Map);
           final c = <String, double>{};
           (m['c'] as Map? ?? {}).forEach((k, v) => c['$k'] = (v as num).toDouble());
-          return {'c': c, 'pay': '${m['pay'] ?? 'Cash'}', 'cn': '${m['cn'] ?? ''}', 'cm': '${m['cm'] ?? ''}', 'dd': (m['dd'] as num?)?.toInt() ?? 0};
+          return {'c': c, 'pay': '${m['pay'] ?? 'Cash'}', 'cn': '${m['cn'] ?? ''}', 'cm': '${m['cm'] ?? ''}', 'dd': (m['dd'] as num?)?.toInt() ?? 0, 'st': '${m['st'] ?? ''}', 'sx': (m['sx'] as num?)?.toDouble() ?? -1.0};
         }).toList();
         cur = ((b['cur'] as num?)?.toInt() ?? 0).clamp(0, bl.length - 1);
       }
@@ -250,8 +261,20 @@ class _QBState extends State<QuickBill> {
   String _qs(double v) => v % 1 == 0 ? '${v.toInt()}' : '$v';
   String get _phone => cm.replaceAll(RegExp(r'\D'), '');
 
+  double get _cashPart => pay == 'Split' ? (sx < 0 ? (_total / 2).roundToDouble() : sx.clamp(0, _total).toDouble()) : (pay == 'Cash' ? _total : 0);
+  double get _upiPart => pay == 'UPI' ? _total : (pay == 'Split' ? _total - _cashPart : 0);
+
   Future<void> _bill() async {
     if (cart.isEmpty) return;
+    if (upi.isEmpty) {
+      try {
+        final p = await SharedPreferences.getInstance();
+        await p.reload();
+        upi = '${(jsonDecode(p.getString('ovCx') ?? '{}') as Map)['upi'] ?? ''}';
+      } catch (_) {}
+    }
+    final stf = st.isNotEmpty ? st : lastStaff;
+    final cashP = _cashPart, upiP = _upiPart;
     if (pay == 'Udhaar' && _phone.length != 10) {
       setState(() => custSheet = true);
       _flash('Udhaar ke liye grahak ka mobile likhein');
@@ -260,7 +283,7 @@ class _QBState extends State<QuickBill> {
     billNo = billNo + 1;
     final no = billNo;
     final items = cart.entries.map((e) => {'k': e.key, 'q': e.value, 'u': _price(e.key)}).toList();
-    await widget.queue('qb|${jsonEncode({'it': items, 'pay': pay, 'cn': cn, 'cm': _phone, 'dd': dd, 'ts': DateTime.now().millisecondsSinceEpoch})}');
+    await widget.queue('qb|${jsonEncode({'it': items, 'pay': pay, 'cn': cn, 'cm': _phone, 'dd': dd, 'st': stf, 'sx': cashP, 'ts': DateTime.now().millisecondsSinceEpoch})}');
     final now = DateTime.now().subtract(Duration(days: dd));
     const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     final h = now.hour % 12 == 0 ? 12 : now.hour % 12;
@@ -273,6 +296,9 @@ class _QBState extends State<QuickBill> {
       'pay': pay,
       'cn': cn,
       'cm': _phone,
+      'st': stf,
+      'cashP': cashP,
+      'upiP': upiP,
     };
     wc.text = _phone;
     if (bl.length > 1) {
@@ -309,6 +335,8 @@ class _QBState extends State<QuickBill> {
       _flash('Mobile 10 ank ka likhein');
       return;
     }
+    await widget.onMin?.call();
+    await Future.delayed(const Duration(milliseconds: 250));
     final txt = Uri.encodeComponent(_txt());
     final url = num.length == 10 ? 'https://wa.me/91$num?text=$txt' : 'https://wa.me/?text=$txt';
     for (final pkg in ['com.whatsapp', 'com.whatsapp.w4b', null]) {
@@ -422,13 +450,17 @@ class _QBState extends State<QuickBill> {
               ),
               const SizedBox(width: 6),
               GestureDetector(
-                onTap: widget.onOrders,
+                onTap: () => widget.onApp('om:'),
                 child: Container(
                     height: 40,
                     padding: const EdgeInsets.symmetric(horizontal: 9),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(11)),
-                    child: Text('📦 Orders', style: _ts(11, FontWeight.w800, const Color(0xFFF5D58A)))),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.inventory_2_outlined, size: 15, color: Color(0xFFF5D58A)),
+                      const SizedBox(width: 4),
+                      Text('Orders', style: _ts(11, FontWeight.w800, const Color(0xFFF5D58A))),
+                    ])),
               ),
               const SizedBox(width: 6),
               GestureDetector(
@@ -703,6 +735,45 @@ class _QBState extends State<QuickBill> {
         ]),
       ));
 
+  /// app jaisa UPI QR
+  Widget _qrBox(double amt, String note, {bool small = false}) {
+    if (upi.isEmpty) {
+      return GestureDetector(
+        onTap: () => widget.onApp('upi:'),
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: const Color(0xFFFFF7ED), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFFED7AA))),
+          child: Text('⚠️ UPI ID nahi dali — QR ke liye ऐप me "Apni UPI ID daalein" ›', textAlign: TextAlign.center, style: _ts(11, FontWeight.w800, const Color(0xFFC2410C))),
+        ),
+      );
+    }
+    final data = 'upi://pay?pa=$upi&pn=${Uri.encodeComponent('${si['nm'] ?? ''}')}&am=${amt.toStringAsFixed(2)}&cu=INR&tn=${Uri.encodeComponent(note)}';
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: _line)),
+      child: small
+          ? Row(children: [
+              QrImageView(data: data, size: 92, backgroundColor: Colors.white, padding: EdgeInsets.zero),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Scan karke ${_r(amt)} pay karein', style: _ts(12.5, FontWeight.w800, _ink)),
+                  const SizedBox(height: 2),
+                  Text('UPI: $upi', maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(10, FontWeight.w600, _mut)),
+                  Text('PhonePe · GPay · Paytm · BHIM', style: _ts(9.5, FontWeight.w600, _mut)),
+                ]),
+              ),
+            ])
+          : Column(children: [
+              QrImageView(data: data, size: 170, backgroundColor: Colors.white, padding: EdgeInsets.zero),
+              const SizedBox(height: 6),
+              Text('Scan karke ${_r(amt)} pay karein', style: _ts(13, FontWeight.w800, Colors.black)),
+              Text('UPI: $upi', style: _ts(10, FontWeight.w600, const Color(0xFF444444))),
+              Text('PhonePe · GPay · Paytm · BHIM', style: _ts(9.5, FontWeight.w600, const Color(0xFF666666))),
+            ]),
+    );
+  }
+
   Widget _calSheet() {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -766,7 +837,7 @@ class _QBState extends State<QuickBill> {
           ]),
           const SizedBox(height: 8),
           ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 250),
+            constraints: BoxConstraints(maxHeight: (pay == 'UPI' || pay == 'Split') ? 120 : 220),
             child: ListView(
               shrinkWrap: true,
               padding: EdgeInsets.zero,
@@ -812,27 +883,83 @@ class _QBState extends State<QuickBill> {
             ),
           ),
           _dateRow(),
+          if (staff.isNotEmpty) ...[
+            SizedBox(
+              height: 30,
+              child: ListView(scrollDirection: Axis.horizontal, children: [
+                Padding(padding: const EdgeInsets.only(right: 6, top: 7), child: Text('Kisne becha:', style: _ts(10.5, FontWeight.w700, _mut))),
+                ...staff.map((n) {
+                  final on = (st.isNotEmpty ? st : lastStaff) == n;
+                  return GestureDetector(
+                    onTap: () async {
+                      setState(() {
+                        st = n;
+                        lastStaff = n;
+                      });
+                      _save();
+                      final p = await SharedPreferences.getInstance();
+                      await p.setString('ovStaff', n);
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 5),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: on ? const Color(0xFF7C5CFF) : Colors.white, borderRadius: BorderRadius.circular(99), border: Border.all(color: on ? const Color(0xFF7C5CFF) : const Color(0xFFE3D6BD))),
+                      child: Text(n, style: _ts(11, FontWeight.w800, on ? Colors.white : _ink)),
+                    ),
+                  );
+                }),
+              ]),
+            ),
+            const SizedBox(height: 8),
+          ],
           Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(color: const Color(0xFFEFE7D6), borderRadius: BorderRadius.circular(12)),
             child: Row(
-                children: [['Cash', '💵 Cash'], ['UPI', '📲 Online'], ['Udhaar', '📒 Udhaar']].map((m) {
+                children: [['Cash', '💵 Cash'], ['UPI', '📲 Online'], ['Split', '½ Aadha'], ['Udhaar', '📒 Udhaar']].map((m) {
               final on = pay == m[0];
               return Expanded(
                 child: GestureDetector(
                   onTap: () {
-                    setState(() => pay = m[0]);
+                    setState(() {
+                      pay = m[0];
+                      if (m[0] == 'Split' && sx < 0) sxc.text = '${(_total / 2).round()}';
+                    });
                     _save();
                   },
                   child: Container(
                       height: 32,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: on ? _ink : Colors.transparent, borderRadius: BorderRadius.circular(9)),
-                      child: Text(m[1], style: _ts(11.5, FontWeight.w800, on ? const Color(0xFFF5D58A) : _mut))),
+                      child: Text(m[1], maxLines: 1, style: _ts(10.5, FontWeight.w800, on ? const Color(0xFFF5D58A) : _mut))),
                 ),
               );
             }).toList()),
           ),
+          if (pay == 'Split') ...[
+            const SizedBox(height: 6),
+            Row(children: [
+              Expanded(
+                child: _field(sxc, fx, 'Cash kitna', ic: Icons.payments_outlined, kb: TextInputType.number, onCh: (v) {
+                  setState(() => sx = (double.tryParse(v) ?? 0).clamp(0, _total).toDouble());
+                  _save();
+                }),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: const Color(0xFFECFDF3), borderRadius: BorderRadius.circular(11)),
+                child: Text('Online ${_r(_upiPart)}', style: _ts(12, FontWeight.w800, const Color(0xFF15803D))),
+              ),
+            ]),
+          ],
+          if ((pay == 'UPI' || pay == 'Split') && _upiPart > 0) ...[
+            const SizedBox(height: 6),
+            _qrBox(_upiPart, 'Bill', small: true),
+          ],
           const SizedBox(height: 8),
           _btn('✓ Bill banayein · ${_r(_total)}', _grn, Colors.white, _bill, h: 46),
         ]),
@@ -932,6 +1059,8 @@ class _QBState extends State<QuickBill> {
       final dir = await getTemporaryDirectory();
       final f = File('${dir.path}/bill-${DateTime.now().millisecondsSinceEpoch}.png');
       await f.writeAsBytes(bd.buffer.asUint8List());
+      await widget.onMin?.call();
+      await Future.delayed(const Duration(milliseconds: 250));
       await Share.shareXFiles([XFile(f.path, mimeType: 'image/png')], text: _txt());
     } catch (_) {
       _flash('Photo nahi bani — text bhej rahe hain');
@@ -1026,7 +1155,7 @@ class _QBState extends State<QuickBill> {
                 const SizedBox(height: 6),
                 _kv('Bill no.', '${d['no']}', b: true),
                 _kv('Date', '${d['dt']}'),
-                _kv('Payment', '${d['pay'] == 'UPI' ? 'Online' : d['pay']}'),
+                _kv('Payment', '${d['pay'] == 'UPI' ? 'Online' : (d['pay'] == 'Split' ? 'Aadha Cash · Aadha Online' : d['pay'])}'),
                 _dash(),
                 Text('BILL TO', style: _ts(9, FontWeight.w800, const Color(0xFF888888)).copyWith(letterSpacing: 1)),
                 Text((d['cn'] as String).isNotEmpty ? '${d['cn']}' : ((d['cm'] as String).isNotEmpty ? 'Grahak' : 'Walk-in customer'), style: _ts(12.5, FontWeight.w800, Colors.black)),
@@ -1064,17 +1193,12 @@ class _QBState extends State<QuickBill> {
                   child: Row(children: [Text('TOTAL', style: _ts(12, FontWeight.w800, Colors.white)), const Spacer(), Text(_r(d['t'] as num), style: _ts(14, FontWeight.w900, Colors.white))]),
                 ),
                 const SizedBox(height: 8),
-                if (d['pay'] == 'UPI' && upi.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Center(
-                    child: QrImageView(
-                      data: 'upi://pay?pa=$upi&pn=${Uri.encodeComponent('${si['nm'] ?? ''}')}&am=${(d['t'] as num).toStringAsFixed(2)}&cu=INR&tn=${Uri.encodeComponent('Bill ${d['no']}')}',
-                      size: 130,
-                      backgroundColor: Colors.white,
-                    ),
-                  ),
-                  Text('Scan karke ${_r(d['t'] as num)} pay karein · $upi', textAlign: TextAlign.center, style: _ts(9.5, FontWeight.w700, const Color(0xFF444444))),
-                  if (paid) Text('✅ Paisa mil gaya', textAlign: TextAlign.center, style: _ts(11, FontWeight.w800, _grn)),
+                if (d['pay'] == 'Split') _kv('Cash · Online', '${_r(d['cashP'] as num)} · ${_r(d['upiP'] as num)}'),
+                if ('${d['st'] ?? ''}'.isNotEmpty) _kv('Becha', '${d['st']}'),
+                if ((d['upiP'] as num? ?? 0) > 0) ...[
+                  _dash(),
+                  _qrBox((d['upiP'] as num).toDouble(), 'Bill ${d['no']}'),
+                  if (paid) Padding(padding: const EdgeInsets.only(top: 4), child: Text('✅ Paisa mil gaya', textAlign: TextAlign.center, style: _ts(11, FontWeight.w800, _grn))),
                 ],
                 const SizedBox(height: 8),
                 Text('Dhanyavaad 🙏 Phir aaiye', textAlign: TextAlign.center, style: _ts(10, FontWeight.w700, const Color(0xFF666666))),
@@ -1090,7 +1214,7 @@ class _QBState extends State<QuickBill> {
               Expanded(child: _field(wc, fw, 'Grahak ka mobile (WhatsApp)', ic: Icons.phone_iphone_rounded, kb: TextInputType.phone)),
             ]),
             const SizedBox(height: 8),
-            if (d['pay'] == 'UPI' && upi.isNotEmpty && !paid) ...[
+            if ((d['upiP'] as num? ?? 0) > 0 && upi.isNotEmpty && !paid) ...[
               _btn('✓ Paisa mil gaya', const Color(0xFFECFDF3), const Color(0xFF15803D), () => setState(() => paid = true), h: 36),
               const SizedBox(height: 6),
             ],
