@@ -18335,7 +18335,7 @@ let SHOP_ON=true;
 function h6(){ const s=document.querySelector('#hsTr .hs-s'); if(!s||!window.RPapi) return;
   const cb=s.querySelector('.sw2 input'); if(cb) SHOP_ON=cb.checked;
   const icon=(s.querySelector('.tp .ic svg')||document.querySelector('#sdT1 .ssc-ic svg')); const ic=icon?icon.outerHTML:'🏪';
-  const L=RPapi.today(), S=RPapi.summ(L), now=new Date(); const pr=S.profit||0, pcs=S.pcs||0, n=S.n||L.length;
+  const L=RPapi.today(), S=RPapi.summ(L), now=new Date(); const pr=S.profit||0, pcs=Math.round((S.pcs||0)*100)/100, n=S.n||L.length;
   const visit=Math.max(n, n*3+Math.round(now.getHours()/2)+4), buy=n;
   let u=0,c=0; try{ PROD.Clothing.forEach(p=>{ const st=+p[4]||0; u+=st; c+=st*posBuy(p); }); }catch(e){}
   s.classList.add('h6s');
@@ -18348,7 +18348,7 @@ function h6(){ const s=document.querySelector('#hsTr .hs-s'); if(!s||!window.RPa
      <div><small>SALES</small><b>${inr(S.sale)}</b><em class="${pr>=0?'up':'dn'}">${pr>=0?UP:DN}${pr>=0?'+':'−'}${inr(pr)} ${pr>=0?'profit':'loss'}</em></div>
      <div><small>INVOICE</small><b>${n}</b><span>${pcs} pcs bike</span></div>
      <div><small>VISITORS</small><b>${visit}</b><span>${buy} ne kharida</span></div></div>
-   <div class="h6-ft"><div class="h6-st" onclick="posInv()"><em>📦</em><div><small>AVAILABLE STOCK</small><b>${u.toLocaleString('en-IN')} pcs · <u>${kI(c)}</u></b></div></div><button class="h6-ln" onclick="openShop(MY_SHOP)">karo.online/ashu ›</button></div></div>`; }
+   <div class="h6-ft"><div class="h6-st" onclick="posInv()"><em>📦</em><div><small>AVAILABLE STOCK</small><b>${(Math.round(u*100)/100).toLocaleString('en-IN')} pcs · <u>${kI(c)}</u></b></div></div><button class="h6-ln" onclick="openShop(MY_SHOP)">karo.online/ashu ›</button></div></div>`; }
 window.h6Shop=v=>{ SHOP_ON=v; const t=document.getElementById('h6OT'); if(t) t.textContent=v?'OPEN':'CLOSED'; try{ hsShopSet(v); }catch(e){ toast(v?'Shop open ✓':'Shop closed'); } };
 const _hs=window.shHeroRender; window.shHeroRender=function(){ const r=_hs&&_hs.apply(this,arguments); try{ h6(); }catch(e){} return r; };
 try{ if(typeof ldRender==='function'){ const _ld=ldRender; ldRender=function(){ const r=_ld.apply(this,arguments); try{ h6(); if(window.v5Put) v5Put(); }catch(e){} return r; }; } }catch(e){}
@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=353;
+window.KO_V=354;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -36265,5 +36265,86 @@ body.k9q #ivShO{display:none!important}
   try{ const _pc=posCart; posCart=function(){ const r=_pc.apply(this,arguments); try{ document.querySelectorAll('#sdSh.o5 .k9r .szs span[onclick^="k9Sz"]:not(.ad)').forEach(sp=>{ const m=sp.getAttribute('onclick').match(/k9Sz\('(.+)'\)/); if(!m) return; const k=m[1].replace(/\\'/g,"'"); if(!(k in sdCart)) return;
         const l=sp.firstChild&&sp.firstChild.textContent; sp.className='st2'; sp.removeAttribute('onclick'); const kq=k.replace(/'/g,"\\'");
         sp.innerHTML=`${l}<i onclick="k9Q('${kq}',-1)">−</i><b>${sdCart[k]}</b><i onclick="k9Q('${kq}',1)">+</i>`; }); }catch(e){} return r; }; window.posCart=posCart; }catch(e){}
+})();
+</script>
+<style id="v354-css">
+/* ===== v354: patti ke liye asli camera scanner · Bill check me date · CA report · patti ko grahak + aaj ka hisaab ===== */
+#k9Cam{position:fixed;inset:0;z-index:2147483100;background:#000;display:flex;flex-direction:column}
+#k9Cam video{flex:1;width:100%;object-fit:cover;min-height:0}
+#k9Cam .fr{position:absolute;left:8%;right:8%;top:30%;height:26%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+#k9Cam .ln{position:absolute;left:12%;right:12%;top:43%;height:2px;background:#EE6A0D;box-shadow:0 0 10px #EE6A0D;animation:k9ln 1.6s ease-in-out infinite alternate}
+@keyframes k9ln{from{transform:translateY(-40px)}to{transform:translateY(40px)}}
+#k9Cam .tp{position:absolute;left:0;right:0;top:calc(14px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;padding:0 14px}
+#k9Cam .tp button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer}
+#k9Cam .tp button.on{background:#fff;color:#17130f}
+#k9Cam .ms{position:absolute;left:0;right:0;top:60%;text-align:center;color:#fff;font:700 13px Poppins;padding:0 20px}
+#k9Cam .ls{position:absolute;left:12px;right:12px;bottom:96px;display:flex;flex-direction:column;gap:5px;max-height:150px;overflow:hidden}
+#k9Cam .ls div{background:rgba(22,163,74,.92);color:#fff;border-radius:12px;padding:7px 12px;font:700 12px Poppins;animation:k9up .25s}
+#k9Cam .bk{position:absolute;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));height:54px;border:0;border-radius:16px;background:#16A34A;color:#fff;font:800 15px Poppins;cursor:pointer}
+.k9dt{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border:1.5px solid #E8DCC5;border-radius:14px;background:#fff;font:700 13px Poppins;color:#3d3426}
+.k9dt.old{border-color:#EE6A0D;background:#FFF7ED;color:#C2410C}
+.k9dt input{margin-left:auto;border:0;background:none;font:800 13px Poppins;color:inherit;outline:none}
+.k9ca .rw{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px dashed #EFE5D2;font:600 12.5px Poppins}
+.k9ca .rw b{font-weight:800}
+.k9ca .ms{display:flex;gap:6px;margin-bottom:10px}.k9ca .ms button{flex:1;border:1.5px solid #E3D6BD;background:#fff;border-radius:10px;padding:7px 0;font:700 12px Poppins;cursor:pointer}.k9ca .ms button.on{background:#17130f;color:#fff;border-color:#17130f}
+.k9ca .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.k9ca .bt button{height:44px;border:0;border-radius:12px;font:800 13px Poppins;cursor:pointer}
+</style>
+<script id="v354">
+(function(){
+  const $=id=>document.getElementById(id), E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const T=m=>{ try{ toast(m); }catch(e){} }, post=o=>{ try{ if(window.KoBiz) KoBiz.postMessage(JSON.stringify(o)); }catch(e){} };
+  const money=n=>{ try{ return inr(Math.round(n)); }catch(e){ return '₹'+Math.round(n); } };
+  /* ---------- 1) patti ke liye asli camera scanner ---------- */
+  let CS=null;
+  async function camOpen(){ camClose(true); const o=document.createElement('div'); o.id='k9Cam';
+    o.innerHTML=`<video playsinline muted></video><div class="fr"></div><div class="ln"></div><div class="tp"><button id="k9CamT" onclick="k9CamTorch()">🔦</button><button onclick="k9CamBack()">✕</button></div><div class="ms" id="k9CamM">Barcode frame me rakhein</div><div class="ls" id="k9CamL"></div><button class="bk" onclick="k9CamBack()">↩ Patti ke bill par wapas</button>`;
+    document.body.appendChild(o); const v=o.querySelector('video'), M=$('k9CamM');
+    if(!('BarcodeDetector' in window)){ M.textContent='Is phone me camera scan nahi chalta — patti me barcode number likhein'; }
+    try{ CS={st:await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}),n:0,last:'',lt:0,torch:false}; v.srcObject=CS.st; await v.play(); }catch(e){ M.textContent='Camera ki anumati nahi mili — Settings › Apps › Karo Business › Camera ON karein'; return; }
+    if(!('BarcodeDetector' in window)) return; let bd; try{ bd=new BarcodeDetector({formats:['ean_13','ean_8','code_128','upc_a','upc_e','qr_code','code_39']}); }catch(e){ return; }
+    const loop=async()=>{ if(!CS||!$('k9Cam')) return; try{ const r=await bd.detect(v); if(r&&r[0]) hit(String(r[0].rawValue||'').replace(/\s/g,'')); }catch(e){} setTimeout(loop,180); }; loop(); }
+  function hit(c){ if(!c) return; const now=Date.now(); if(c===CS.last&&now-CS.lt<2000) return; CS.last=c; CS.lt=now; let h=null; try{ h=posCodeMap()[c]; }catch(e){}
+    const L=$('k9CamL'), M=$('k9CamM'); if(!h){ try{ posBeep(0); }catch(e){} if(M) M.textContent='❌ Ye barcode kisi product par nahi'; return; }
+    post({t:'scan',c}); CS.n++; try{ posBeep(1); }catch(e){} try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){}
+    if(M) M.textContent='✓ '+CS.n+' scan · aur karein ya wapas jaayein'; if(L) L.insertAdjacentHTML('afterbegin',`<div>✓ ${E(h.p[1].split(' – ')[0])}${h.sz?' · '+E(h.sz):''}</div>`); }
+  function camClose(silent){ try{ CS&&CS.st&&CS.st.getTracks().forEach(t=>t.stop()); }catch(e){} CS=null; const o=$('k9Cam'); if(o) o.remove(); }
+  window.k9CamTorch=async()=>{ try{ const tr=CS.st.getVideoTracks()[0]; CS.torch=!CS.torch; await tr.applyConstraints({advanced:[{torch:CS.torch}]}); $('k9CamT').classList.toggle('on',CS.torch); }catch(e){ T('Torch nahi chal sakti'); } };
+  window.k9CamBack=()=>{ camClose(); const b=$('k9Hop'); if(b) b.remove(); post({t:'back'}); };
+  try{ const _bo=window.koBizOpen; window.koBizOpen=async function(k,id){ if(k==='scan'){ camOpen(); return; } return _bo.apply(this,arguments); }; }catch(e){}
+  /* ---------- 2) Bill check me date (calendar) ---------- */
+  let DD=0; const dkey=d=>{ const t=new Date(); t.setHours(12,0,0,0); t.setDate(t.getDate()-d); return t.toISOString().slice(0,10); };
+  window.k9Dt=v=>{ const t=new Date(v+'T12:00:00'), n=new Date(); n.setHours(12,0,0,0); DD=Math.max(0,Math.round((n-t)/864e5)); dt(); };
+  function dt(){ const pv=document.querySelector('.iv-pv'); if(!pv) { DD=0; return; } let r=pv.querySelector('.k9dt'); const pay=[...pv.querySelectorAll('.pr-sec,.iv-sec,div')].find(x=>x.children.length===0&&/^payment$/i.test(x.textContent.trim()));
+    if(!r){ r=document.createElement('label'); r.className='k9dt'; if(pay) pay.parentNode.insertBefore(r,pay); else { const go=pv.querySelector('.pc-go'); if(go) go.parentNode.insertBefore(r,go); else return; } }
+    r.classList.toggle('old',DD>0); r.innerHTML=`📅 Bill ki date${DD>0?` · <span>${DD===1?'Kal':DD+' din pehle'}</span>`:' · Aaj'}<input type="date" value="${dkey(DD)}" max="${dkey(0)}" onchange="k9Dt(this.value)">`; }
+  new MutationObserver(()=>{ try{ if(document.querySelector('.iv-pv')&&!document.querySelector('.iv-pv .k9dt')) dt(); }catch(e){} }).observe(document.body,{childList:true,subtree:true});
+  try{ const _pf=posFinalize; posFinalize=function(){ const dd=document.querySelector('.iv-pv .k9dt')?DD:0, n0=sdBills.length; const r=_pf.apply(this,arguments);
+      try{ if(dd>0&&sdBills.length>n0){ const d=new Date(Date.now()-dd*864e5).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); sdBills[0][9]=Object.assign({},sdBills[0][9]||{},{dt:d,dd}); sdBills[0][3]=d.replace(/ \d{4}$/,'')+' · '+sdBills[0][3]; try{ syncToday(); }catch(e){} T('📅 Bill '+d+' ki date par'); } }catch(e){} DD=0; return r; }; window.posFinalize=posFinalize; }catch(e){}
+  /* ---------- 3) CA report (GST) ---------- */
+  let CAM=0;
+  function caRows(){ let B=[]; try{ B=liveBillsX(); }catch(e){} return B; }
+  function liveBillsX(){ const now=new Date(); return sdBills.filter(r=>String(r[0]).startsWith('#')).map(r=>{ const k=r[9]||{}, d=new Date(); if(+k.dd) d.setDate(d.getDate()-k.dd); return {id:r[0],d,dl:d.toLocaleDateString('en-IN'),c:r[7]||'Walk-in',m:r[8]||'',mode:r[5]||'Cash',t:+r[2]||0,gst:+(k.gst||0),items:(r[4]||[]).map(x=>x[0]+' ×'+x[1]).join('; ')||r[1]}; }).filter(b=>{ const m=new Date(now.getFullYear(),now.getMonth()-CAM,1); return b.d.getFullYear()===m.getFullYear()&&b.d.getMonth()===m.getMonth(); }); }
+  window.k9Ca=function(){ const B=caRows(), S=(()=>{ try{ return shopInfo(); }catch(e){ return {}; } })(), tot=B.reduce((a,b)=>a+b.t,0), g=B.reduce((a,b)=>a+b.gst,0), by=m=>B.filter(b=>b.mode===m).reduce((a,b)=>a+b.t,0);
+    const mn=new Date(new Date().getFullYear(),new Date().getMonth()-CAM,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+    o2Sheet(`<div class="k9sh k9ca"><div class="hd2"><b>📑 CA report · ${E(mn)}</b><button class="x" onclick="o2X()">✕</button></div>
+      <div class="ms">${['Is mahine','Pichhla mahina','2 mahine pehle'].map((t,i)=>`<button class="${CAM===i?'on':''}" onclick="k9CaM(${i})">${t}</button>`).join('')}</div>
+      <div class="rw"><span>Kul bill</span><b>${B.length}</b></div><div class="rw"><span>Kul bikri</span><b>${money(tot)}</b></div><div class="rw"><span>Taxable (GST ke bina)</span><b>${money(tot-g)}</b></div><div class="rw"><span>GST</span><b>${money(g)}</b></div>
+      <div class="rw"><span>Cash · UPI · Udhaar</span><b>${money(by('Cash'))} · ${money(by('UPI'))} · ${money(by('Udhaar'))}</b></div>
+      <p class="nt">${S.gst?'GSTIN: '+E(S.gst):'⚠️ GSTIN nahi dala — Dukaan edit me daalein, tab bill par TAX INVOICE aayega'}</p>
+      <div class="bt"><button style="background:#17130f;color:#F5D58A" onclick="k9CaGo('save')">⬇ Excel (CSV)</button><button style="background:#16A34A;color:#fff" onclick="k9CaGo('share')">WhatsApp / Email</button></div></div>`); };
+  window.k9CaM=i=>{ CAM=i; k9Ca(); };
+  window.k9CaGo=async function(how){ const B=caRows(), S=(()=>{ try{ return shopInfo(); }catch(e){ return {}; } })(); const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const head=['Bill no','Date','Customer','Mobile','Payment','Items','Taxable','GST','Total'];
+    const rows=B.map(b=>[b.id,b.dl,b.c,b.m,b.mode,b.items,(b.t-b.gst).toFixed(2),b.gst.toFixed(2),b.t.toFixed(2)]);
+    const csv='\ufeff'+[[S.nm||'Dukaan','GSTIN: '+(S.gst||'-')],head,...rows].map(r=>r.map(q).join(',')).join('\n');
+    const mn=new Date(new Date().getFullYear(),new Date().getMonth()-CAM,1).toLocaleDateString('en-IN',{month:'short',year:'numeric'}).replace(' ','-');
+    const blob=new Blob([csv],{type:'text/csv'}); try{ await karoSaveBlob(blob,'CA-report-'+mn+'.csv','text/csv',how); }catch(e){ T('Report nahi bani'); } };
+  try{ const it=window.k9Menu; window.k9Menu=function(){ const r=it.apply(this,arguments); try{ const mn=document.querySelector('.k9mn'); if(mn&&!mn.querySelector('.k9cai')) mn.insertAdjacentHTML('beforeend',`<div class="it k9cai" onclick="o2X();setTimeout(k9Ca,150)"><em>📑</em><div><b>CA report (GST)</b><small>Mahine ki saari bikri Excel me — CA ko WhatsApp / email karein</small></div><i>›</i></div>`); }catch(e){} return r; }; }catch(e){}
+  /* ---------- 4) patti ko grahak + aaj ka hisaab + UPI ---------- */
+  function extra(){ let C=[]; try{ C=CUSTS.slice(0,300).map(c=>({n:c.n,m:String(c.m||''),due:+c.due||0,last:c.h&&c.h[0]?((c.h[0].d||'')+' · '+(c.h[0].it||'')).slice(0,60):'',la:c.h&&c.h[0]?+c.h[0].a||0:0})); }catch(e){}
+    const td={s:0,n:0,cash:0,upi:0,ud:0,pr:0}; try{ sdBills.forEach(r=>{ if(!String(r[0]).startsWith('#')) return; if(r[9]&&+r[9].dd) return; td.n++; td.s+=+r[2]||0; td.pr+=+r[6]||0; const m=r[5]||'Cash'; if(m==='UPI') td.upi+=+r[2]||0; else if(m==='Udhaar') td.ud+=+r[2]||0; else td.cash+=+r[2]||0; }); }catch(e){}
+    let upi=''; try{ upi=shopInfo().upi||''; }catch(e){} return {cu:C,td,upi}; }
+  let lastX=''; setInterval(()=>{ if(!window.KoBiz) return; const x=extra(), h=JSON.stringify(x); if(h===lastX) return; lastX=h; post(Object.assign({t:'cx'},x)); },15000);
+  setTimeout(()=>{ if(window.KoBiz){ const x=extra(); lastX=JSON.stringify(x); post(Object.assign({t:'cx'},x)); } },7000);
 })();
 </script>
