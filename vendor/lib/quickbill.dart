@@ -132,7 +132,8 @@ class _QBState extends State<QuickBill> {
       n++;
       c.forEach((k, v) => tot += _price(k) * v);
     }
-    await p.setString('ovBills', jsonEncode({'b': bl, 'cur': cur, 'tot': tot, 'n': n}));
+    final nm = cn.isNotEmpty ? cn.split(' ').first : (_phone.length == 10 ? '••${_phone.substring(6)}' : '');
+    await p.setString('ovBills', jsonEncode({'b': bl, 'cur': cur, 'tot': tot, 'n': n, 'nm': nm}));
   }
 
   Future<void> _scans() async {

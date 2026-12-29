@@ -178,7 +178,9 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
   final Set<String> busy = {};
   bool qb = false; // popup me Quick bill
   String? leadAsk, note;
-  int get _hNow => qb ? 500 : _hOpen;
+  double? hQb, hReq;
+  String pbNm = '';
+  int get _hNow => (qb ? (hQb ?? 500) : (hReq ?? _hOpen)).round();
   int get _wNow => qb ? 350 : _wOpen;
   double pbTot = 0;
   int pbN = 0;
@@ -275,6 +277,9 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
         final pb = jsonDecode(p.getString('ovBills') ?? '{}') as Map;
         pbTot = (pb['tot'] as num?)?.toDouble() ?? 0;
         pbN = (pb['n'] as num?)?.toInt() ?? 0;
+        pbNm = '${pb['nm'] ?? ''}';
+        hQb ??= p.getDouble('ovHqb');
+        hReq ??= p.getDouble('ovHreq');
       } catch (_) {}
       final P = _maps(w['p']);
       final pk = P.map((e) => '${e['ko']}').toSet();
@@ -501,6 +506,44 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
     } catch (_) {}
   }
 
+  /// neeche ki patti khinchkar popup chhota-bada
+  Future<void> _resizeBy(double dy) async {
+    final h = (_hNow + dy).clamp(380.0, _screenH - 30).toDouble();
+    setState(() {
+      if (qb) {
+        hQb = h;
+      } else {
+        hReq = h;
+      }
+    });
+    try {
+      await FlutterOverlayWindow.resizeOverlay(_wNow, h.round(), false);
+    } catch (_) {}
+  }
+
+  Future<void> _resizeEnd() async {
+    final p = await SharedPreferences.getInstance();
+    if (hQb != null) await p.setDouble('ovHqb', hQb!);
+    if (hReq != null) await p.setDouble('ovHreq', hReq!);
+  }
+
+  Widget _rsz() => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onVerticalDragUpdate: (d) => _resizeBy(d.delta.dy),
+        onVerticalDragEnd: (_) => _resizeEnd(),
+        child: Container(
+          height: 14,
+          alignment: Alignment.center,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 18, height: 3, decoration: BoxDecoration(color: const Color(0xFFD6CBB4), borderRadius: BorderRadius.circular(3))),
+            const SizedBox(width: 3),
+            const Icon(Icons.unfold_more_rounded, size: 12, color: Color(0xFFB5A98F)),
+            const SizedBox(width: 3),
+            Container(width: 18, height: 3, decoration: BoxDecoration(color: const Color(0xFFD6CBB4), borderRadius: BorderRadius.circular(3))),
+          ]),
+        ),
+      );
+
   Widget _grab() => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onVerticalDragUpdate: (d) => _dragBy(d.delta.dy),
@@ -655,7 +698,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
                 ? Column(mainAxisSize: MainAxisSize.min, children: [
                     Text('🧾 BILL', style: _ts(7 * s, FontWeight.w900, const Color(0xFFFFD58A)).copyWith(height: 1.0)),
                     Text(pbTot >= 1000 ? '₹${(pbTot / 1000).toStringAsFixed(1)}k' : '₹${pbTot.round()}', style: _ts(9 * s, FontWeight.w900, Colors.white).copyWith(height: 1.15)),
-                    Text(pbN > 1 ? '$pbN bill' : 'chalu', style: _ts(6.5 * s, FontWeight.w700, const Color(0xFFFFE7C2)).copyWith(height: 1.1)),
+                    Text(pbN > 1 ? '$pbN bill' : (pbNm.isNotEmpty ? pbNm : 'chalu'), maxLines: 1, overflow: TextOverflow.clip, style: _ts(6.5 * s, FontWeight.w700, const Color(0xFFFFE7C2)).copyWith(height: 1.1)),
                   ])
                 : Column(mainAxisSize: MainAxisSize.min, children: [
               Text('${now.day}', style: _ts(11.5 * s, FontWeight.w800, Colors.white).copyWith(height: 1.0)),
@@ -743,8 +786,8 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
           Text('${sl['body'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(10.5, FontWeight.w600, const Color(0xFFEDE6D6))),
           const SizedBox(height: 5),
           Text('Aaj: $sale · $orders order', maxLines: 1, style: _ts(9.5, FontWeight.w700, const Color(0xFF4ADE80))),
-          const SizedBox(height: 2),
-          Text('Dobara tap → list + inaam', maxLines: 1, style: _ts(9.5, FontWeight.w700, const Color(0xFFFFD27A))),
+          const SizedBox(height: 4),
+          _peekBtns(false),
         ]),
       );
     }
@@ -757,9 +800,38 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
             maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(10.5, FontWeight.w600, const Color(0xFFEDE6D6))),
         const SizedBox(height: 5),
         _bar(e != null ? 0 : ((pr?['st'] as num?)?.toInt() ?? -1)),
-        const SizedBox(height: 3),
-        Text(low.isNotEmpty && e == null ? '⚠️ ${low.length} saaman ka stock kam' : (e != null ? 'Dobara tap → Accept / Reject' : (pr != null ? '${_st[((pr['st'] as num?)?.toInt() ?? 0).clamp(0, 4)]} chal raha' : 'Dobara tap → list')),
-            maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(9.5, FontWeight.w700, const Color(0xFFFFD27A))),
+        const SizedBox(height: 4),
+        _peekBtns(e != null),
+      ]),
+    );
+  }
+
+  /// peek patti par seedhe raaste: Bill (POS) aur Requests
+  Widget _peekBtns(bool hot) {
+    Widget b(String t, Color bg, Color fg, VoidCallback f) => Expanded(
+          child: GestureDetector(
+            onTap: () {
+              peekT?.cancel();
+              glow.stop();
+              glow.value = 0;
+              f();
+            },
+            child: Container(height: 22, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(7)), child: Text(t, maxLines: 1, style: _ts(9.5, FontWeight.w800, fg))),
+          ),
+        );
+    return SizedBox(
+      width: 141,
+      child: Row(children: [
+        b(pbN > 0 ? '🧾 Bill ${pbN > 1 ? '($pbN)' : '›'}' : '🧾 Bill', const Color(0xFF16A34A), Colors.white, () => _qbSet(true)),
+        const SizedBox(width: 4),
+        b(hot ? '✓ Accept ›' : '📋 Orders', hot ? const Color(0xFFEE6A0D) : const Color(0xFFF7D98C), hot ? Colors.white : _ink, () {
+          setState(() {
+            qb = false;
+            tab = hot ? (ords.isNotEmpty ? 1 : 0) : 1;
+          });
+          SharedPreferences.getInstance().then((p) => p.setBool('ovBillOn', false));
+          _size(_M.open);
+        }),
       ]),
     );
   }
@@ -1143,6 +1215,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
               ],
             ]),
               ),
+              _rsz(),
             ]),
           ),
         ),
