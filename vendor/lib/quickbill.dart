@@ -8,9 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Floating patti ke andar hi Quick Bill — ऐप khole bina.
-/// Products web se aate hain (prefs `ovCat`), bill `ovQ` me `qb|…` banke jaata hai,
-/// ऐप khulte hi web use asli bill me badal deta hai (bill no., stock, khata).
+/// Floating patti ke andar Quick Bill — ऐप jaisa: baayein category, upar filter,
+/// 3-column products, neeche kaali patti (total + grahak), bill sheet, invoice, WhatsApp.
 class QuickBill extends StatefulWidget {
   final VoidCallback onClose;
   final void Function(String target) onApp;
@@ -21,44 +20,53 @@ class QuickBill extends StatefulWidget {
 }
 
 class _P {
-  final String n, im, un;
+  final String n, im, un, cat;
   final double p, step;
   final int st;
   final List<Map<String, dynamic>> sz;
   final List<String> codes;
-  _P(this.n, this.p, this.im, this.un, this.step, this.st, this.sz, this.codes);
+  _P(this.n, this.cat, this.p, this.im, this.un, this.step, this.st, this.sz, this.codes);
 }
 
 class _QBState extends State<QuickBill> {
-  static const _ink = Color(0xFF1D1A14), _mut = Color(0xFF8A7A5A), _grn = Color(0xFF16A34A), _org = Color(0xFFEE6A0D);
+  static const _ink = Color(0xFF1D1A14), _mut = Color(0xFF8A7A5A), _grn = Color(0xFF16A34A), _org = Color(0xFFEE6A0D), _bg = Color(0xFFFBF7EF), _line = Color(0xFFEFE5D2);
   List<_P> cat = [];
-  final Map<String, double> cart = {}; // key "Naam · M" -> qty
+  final Map<String, double> cart = {};
   final Map<String, Uint8List> _img = {};
-  String q = '', pay = 'Cash', shop = '';
-  _P? pick; // size chunne ke liye
-  Map<String, dynamic>? done; // bill ban gaya
-  final tc = TextEditingController();
-  final fn = FocusNode();
+  Map<String, dynamic> si = {};
+  String q = '', pay = 'Cash', ccat = 'All', flt = 'all', cn = '', cm = '';
+  int billNo = 0;
+  _P? pick;
+  bool sheet = false, custSheet = false;
+  Map<String, dynamic>? done;
+  final tc = TextEditingController(), nc = TextEditingController(), mc = TextEditingController(), wc = TextEditingController();
+  final fs = FocusNode(), fn = FocusNode(), fm = FocusNode(), fw = FocusNode();
   Timer? t;
   bool focus = false;
   String? flash;
 
-  TextStyle _ts(double s, FontWeight w, Color c) => TextStyle(fontSize: s, fontWeight: w, color: c, decoration: TextDecoration.none);
+  TextStyle _ts(double s, FontWeight w, Color c) => TextStyle(fontSize: s, fontWeight: w, color: c, decoration: TextDecoration.none, height: 1.2);
 
   @override
   void initState() {
     super.initState();
     _load();
     t = Timer.periodic(const Duration(milliseconds: 1200), (_) => _scans());
-    fn.addListener(() => _focus(fn.hasFocus));
+    for (final f in [fs, fn, fm, fw]) {
+      f.addListener(() => _focus(fs.hasFocus || fn.hasFocus || fm.hasFocus || fw.hasFocus));
+    }
   }
 
   @override
   void dispose() {
     t?.cancel();
     _focus(false);
-    tc.dispose();
-    fn.dispose();
+    for (final c in [tc, nc, mc, wc]) {
+      c.dispose();
+    }
+    for (final f in [fs, fn, fm, fw]) {
+      f.dispose();
+    }
     super.dispose();
   }
 
@@ -75,27 +83,30 @@ class _QBState extends State<QuickBill> {
     await p.reload();
     try {
       final j = jsonDecode(p.getString('ovCat') ?? '{}') as Map;
-      shop = '${j['shop'] ?? ''}';
+      si = Map<String, dynamic>.from((j['si'] as Map?) ?? {'nm': j['shop'] ?? ''});
+      final no = (j['no'] as num?)?.toInt() ?? 0;
+      billNo = (p.getInt('ovBillNo') ?? 0) > no ? p.getInt('ovBillNo')! : no;
       cat = ((j['items'] as List?) ?? []).map((e) {
         final m = Map<String, dynamic>.from(e as Map);
-        return _P('${m['n']}', (m['p'] as num?)?.toDouble() ?? 0, '${m['im'] ?? ''}', '${m['un'] ?? 'pc'}', (m['step'] as num?)?.toDouble() ?? 1, (m['st'] as num?)?.toInt() ?? 0,
-            ((m['sz'] as List?) ?? []).map((x) => Map<String, dynamic>.from(x as Map)).toList(), ((m['c'] as List?) ?? []).map((x) => '$x').toList());
+        return _P('${m['n']}', '${m['cat'] ?? 'Other'}', (m['p'] as num?)?.toDouble() ?? 0, '${m['im'] ?? ''}', '${m['un'] ?? 'pc'}', (m['step'] as num?)?.toDouble() ?? 1,
+            (m['st'] as num?)?.toInt() ?? 0, ((m['sz'] as List?) ?? []).map((x) => Map<String, dynamic>.from(x as Map)).toList(), ((m['c'] as List?) ?? []).map((x) => '$x').toList());
       }).toList();
     } catch (_) {}
     try {
       final b = jsonDecode(p.getString('ovBill') ?? '{}') as Map;
       (b['c'] as Map? ?? {}).forEach((k, v) => cart['$k'] = (v as num).toDouble());
       pay = '${b['pay'] ?? 'Cash'}';
+      cn = '${b['cn'] ?? ''}';
+      cm = '${b['cm'] ?? ''}';
     } catch (_) {}
     if (mounted) setState(() {});
   }
 
   Future<void> _save() async {
     final p = await SharedPreferences.getInstance();
-    await p.setString('ovBill', jsonEncode({'c': cart, 'pay': pay}));
+    await p.setString('ovBill', jsonEncode({'c': cart, 'pay': pay, 'cn': cn, 'cm': cm}));
   }
 
-  /// Camera (ऐप wala scanner) se aaye codes
   Future<void> _scans() async {
     try {
       final p = await SharedPreferences.getInstance();
@@ -140,6 +151,8 @@ class _QBState extends State<QuickBill> {
     return p.st;
   }
 
+  double _inC(_P p) => cart.entries.where((e) => e.key == p.n || e.key.startsWith('${p.n} · ')).fold<double>(0, (a, e) => a + e.value);
+
   void _add(String key, double d) {
     final p = _byName(key.split(' · ').first);
     final step = p?.step ?? 1;
@@ -172,13 +185,13 @@ class _QBState extends State<QuickBill> {
       for (final s in p.sz) {
         if ('${s['c']}' == c) {
           _add('${p.n} · ${s['l']}', 1);
-          _flash('✓ ${p.n.split(' – ').first} (${s['l']}) juda');
+          _flash('✓ ${_short(p.n)} (${s['l']}) juda');
           return true;
         }
       }
       if (p.codes.contains(c)) {
         _add(p.n, 1);
-        _flash('✓ ${p.n.split(' – ').first} juda');
+        _flash('✓ ${_short(p.n)} juda');
         return true;
       }
     }
@@ -186,71 +199,113 @@ class _QBState extends State<QuickBill> {
     return false;
   }
 
-  void _tapP(_P p) {
-    if (p.sz.isNotEmpty) {
-      setState(() => pick = p);
-    } else {
-      _add(p.n, 1);
-    }
-  }
-
+  String _short(String n) => n.split(' – ').first;
   double get _total => cart.entries.fold(0, (a, e) => a + _price(e.key) * e.value);
+  double get _qty => cart.values.fold(0, (a, v) => a + v);
   String _r(num n) => '₹${n.round().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d\d)+\d$)'), (m) => '${m[1]},')}';
+  String _qs(double v) => v % 1 == 0 ? '${v.toInt()}' : '$v';
+  String get _phone => cm.replaceAll(RegExp(r'\D'), '');
 
   Future<void> _bill() async {
     if (cart.isEmpty) return;
-    final items = cart.entries.map((e) => {'k': e.key, 'q': e.value}).toList();
-    final tot = _total;
-    await widget.queue('qb|${jsonEncode({'it': items, 'pay': pay, 'ts': DateTime.now().millisecondsSinceEpoch})}');
-    final lines = cart.entries.map((e) => '• ${e.key} × ${e.value % 1 == 0 ? e.value.toInt() : e.value} = ${_r(_price(e.key) * e.value)}').join('\n');
-    done = {'t': tot, 'n': cart.length, 'txt': '🧾 ${shop.isEmpty ? 'Bill' : shop}\n$lines\n—————\nTotal: ${_r(tot)} · $pay\nDhanyavaad 🙏'};
+    if (pay == 'Udhaar' && _phone.length != 10) {
+      setState(() => custSheet = true);
+      _flash('Udhaar ke liye grahak ka mobile likhein');
+      return;
+    }
+    billNo = billNo + 1;
+    final no = billNo;
+    final items = cart.entries.map((e) => {'k': e.key, 'q': e.value, 'u': _price(e.key)}).toList();
+    await widget.queue('qb|${jsonEncode({'it': items, 'pay': pay, 'cn': cn, 'cm': _phone, 'ts': DateTime.now().millisecondsSinceEpoch})}');
+    final now = DateTime.now();
+    const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final h = now.hour % 12 == 0 ? 12 : now.hour % 12;
+    done = {
+      'no': '#B-$no',
+      'dt': '${now.day} ${mo[now.month - 1]} ${now.year}, $h:${now.minute.toString().padLeft(2, '0')} ${now.hour < 12 ? 'am' : 'pm'}',
+      'it': items,
+      't': _total,
+      'q': _qty,
+      'pay': pay,
+      'cn': cn,
+      'cm': _phone,
+    };
+    wc.text = _phone;
     cart.clear();
+    cn = '';
+    cm = '';
+    nc.clear();
+    mc.clear();
+    sheet = false;
     await _save();
     try {
       final p = await SharedPreferences.getInstance();
+      await p.setInt('ovBillNo', no);
       final d = jsonDecode(p.getString('ovToday') ?? '{}') as Map;
       final s = double.tryParse('${d['s'] ?? '0'}'.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0;
-      await p.setString('ovToday', jsonEncode({...d, 's': _r(s + tot), 'n': ((d['n'] as num?) ?? 0) + 1}));
+      await p.setString('ovToday', jsonEncode({...d, 's': _r(s + (done!['t'] as double)), 'n': ((d['n'] as num?) ?? 0) + 1}));
     } catch (_) {}
     HapticFeedback.mediumImpact();
     setState(() {});
   }
 
-  Future<void> _wa() async {
-    try {
-      await AndroidIntent(action: 'android.intent.action.SEND', type: 'text/plain', package: 'com.whatsapp', arguments: {'android.intent.extra.TEXT': '${done?['txt'] ?? ''}'}, flags: [Flag.FLAG_ACTIVITY_NEW_TASK]).launch();
-    } catch (_) {
-      try {
-        await AndroidIntent(action: 'android.intent.action.SEND', type: 'text/plain', arguments: {'android.intent.extra.TEXT': '${done?['txt'] ?? ''}'}, flags: [Flag.FLAG_ACTIVITY_NEW_TASK]).launch();
-      } catch (_) {}
-    }
+  String _txt() {
+    final d = done!;
+    final lines = (d['it'] as List).map((e) => '• ${e['k']} × ${_qs((e['q'] as num).toDouble())} = ${_r((e['u'] as num) * (e['q'] as num))}').join('\n');
+    return '🧾 *${si['nm'] ?? 'Bill'}*\nBill ${d['no']} · ${d['dt']}\n$lines\n━━━━━━━━\n*Total: ${_r(d['t'] as num)}* · ${d['pay']}\nDhanyavaad 🙏${(si['ph'] ?? '').toString().isNotEmpty ? '\n📞 ${si['ph']}' : ''}';
   }
 
-  Widget _thumb(_P p, double s) {
-    Uint8List? b = _img[p.n];
-    if (b == null && p.im.startsWith('data:')) {
+  /// WhatsApp: number ho to seedha usi grahak ki chat khulti hai
+  Future<void> _wa() async {
+    final num = wc.text.replaceAll(RegExp(r'\D'), '');
+    if (num.isNotEmpty && num.length != 10) {
+      _flash('Mobile 10 ank ka likhein');
+      return;
+    }
+    final txt = Uri.encodeComponent(_txt());
+    final url = num.length == 10 ? 'https://wa.me/91$num?text=$txt' : 'https://wa.me/?text=$txt';
+    for (final pkg in ['com.whatsapp', 'com.whatsapp.w4b', null]) {
+      try {
+        await AndroidIntent(action: 'action_view', data: url, package: pkg, flags: [Flag.FLAG_ACTIVITY_NEW_TASK]).launch();
+        return;
+      } catch (_) {}
+    }
+    _flash('WhatsApp nahi khula');
+  }
+
+  // ---------- chhote widgets ----------
+  Widget _thumb(_P? p, double w, double h, {double r = 10}) {
+    Uint8List? b = p == null ? null : _img[p.n];
+    if (p != null && b == null && p.im.startsWith('data:')) {
       try {
         b = base64Decode(p.im.split(',').last);
         _img[p.n] = b;
       } catch (_) {}
     }
     return ClipRRect(
-      borderRadius: BorderRadius.circular(s * .22),
+      borderRadius: BorderRadius.circular(r),
       child: Container(
-        width: s,
-        height: s,
-        color: const Color(0xFFF3EBDD),
+        width: w,
+        height: h,
+        color: Colors.white,
         alignment: Alignment.center,
         child: b != null
-            ? Image.memory(b, width: s, height: s, fit: BoxFit.cover, gaplessPlayback: true)
-            : Text(p.n.split(RegExp(r'\s+')).take(2).map((w) => w.isEmpty ? '' : w[0]).join().toUpperCase(), style: _ts(s * .3, FontWeight.w800, const Color(0xFF8A6A3A))),
+            ? Image.memory(b, width: w, height: h, fit: BoxFit.cover, alignment: Alignment.topCenter, gaplessPlayback: true)
+            : Text((p?.n ?? '?').split(RegExp(r'\s+')).take(2).map((x) => x.isEmpty ? '' : x[0]).join().toUpperCase(), style: _ts(w * .26, FontWeight.w800, const Color(0xFF8A6A3A))),
       ),
     );
   }
 
-  Widget _btn(String t, Color bg, Color fg, VoidCallback f, {double h = 40}) => GestureDetector(
+  Widget _btn(String t, Color bg, Color fg, VoidCallback? f, {double h = 42, IconData? ic}) => GestureDetector(
         onTap: f,
-        child: Container(height: h, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)), child: Text(t, style: _ts(13, FontWeight.w800, fg))),
+        child: Container(
+            height: h,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(13)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (ic != null) ...[Icon(ic, size: 18, color: fg), const SizedBox(width: 6)],
+              Text(t, style: _ts(13.5, FontWeight.w800, fg)),
+            ])),
       );
 
   Widget _step(String key) => Container(
@@ -258,9 +313,7 @@ class _QBState extends State<QuickBill> {
         decoration: BoxDecoration(color: const Color(0xFFECFDF3), borderRadius: BorderRadius.circular(9), border: Border.all(color: const Color(0xFFBBF0CF))),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           _mini(Icons.remove_rounded, () => _add(key, -1)),
-          SizedBox(
-              width: 34,
-              child: Text('${(cart[key] ?? 0) % 1 == 0 ? (cart[key] ?? 0).toInt() : cart[key]}', textAlign: TextAlign.center, style: _ts(13, FontWeight.w800, const Color(0xFF15803D)))),
+          SizedBox(width: 30, child: Text(_qs(cart[key] ?? 0), textAlign: TextAlign.center, style: _ts(13, FontWeight.w800, const Color(0xFF15803D)))),
           _mini(Icons.add_rounded, () => _add(key, 1)),
         ]),
       );
@@ -270,156 +323,360 @@ class _QBState extends State<QuickBill> {
         child: Container(width: 24, height: 24, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(7)), child: Icon(i, size: 15, color: const Color(0xFF15803D))),
       );
 
+  Widget _field(TextEditingController c, FocusNode f, String hint, {TextInputType? kb, IconData? ic, ValueChanged<String>? onSub, ValueChanged<String>? onCh}) => Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11), border: Border.all(color: const Color(0xFFE8DCC5), width: 1.5)),
+        child: Row(children: [
+          if (ic != null) ...[Icon(ic, size: 17, color: _mut), const SizedBox(width: 6)],
+          Expanded(
+            child: TextField(
+              controller: c,
+              focusNode: f,
+              keyboardType: kb,
+              style: _ts(13, FontWeight.w700, _ink),
+              decoration: InputDecoration(isDense: true, border: InputBorder.none, hintText: hint, hintStyle: _ts(12.5, FontWeight.w600, const Color(0xFFB5A98F))),
+              onChanged: onCh,
+              onSubmitted: onSub,
+            ),
+          ),
+        ]),
+      );
+
+  // ---------- main ----------
   @override
   Widget build(BuildContext context) {
-    if (done != null) return _done();
+    if (done != null) return _invoice();
+    final cats = <String>['All', ...{for (final p in cat) p.cat}];
     final ql = q.toLowerCase();
-    final list = cat.where((p) => ql.isEmpty || p.n.toLowerCase().contains(ql)).toList();
-    return Stack(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            GestureDetector(onTap: widget.onClose, child: const Padding(padding: EdgeInsets.only(right: 6), child: Icon(Icons.arrow_back_rounded, size: 20, color: _ink))),
-            Expanded(child: Text('🧾 Quick bill', style: _ts(16, FontWeight.w800, _ink))),
-            GestureDetector(
-              onTap: () => widget.onApp('bill:'),
-              child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                  decoration: BoxDecoration(color: const Color(0xFFF2EEE5), borderRadius: BorderRadius.circular(8)),
-                  child: Text('ऐप ›', style: _ts(11, FontWeight.w800, _ink))),
-            ),
-          ]),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: Container(
-                height: 38,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11), border: Border.all(color: const Color(0xFFE8DCC5), width: 1.5)),
-                child: Row(children: [
-                  const Icon(Icons.search_rounded, size: 17, color: _mut),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: TextField(
-                      controller: tc,
-                      focusNode: fn,
-                      style: _ts(13, FontWeight.w700, _ink),
-                      decoration: InputDecoration(isDense: true, border: InputBorder.none, hintText: 'Naam ya barcode…', hintStyle: _ts(12.5, FontWeight.w600, const Color(0xFFB5A98F))),
-                      onChanged: (v) => setState(() => q = v),
-                      onSubmitted: (v) {
-                        if (_code(v)) {
-                          tc.clear();
-                          setState(() => q = '');
-                        }
-                        fn.requestFocus();
-                      },
-                    ),
-                  ),
-                  if (q.isNotEmpty)
-                    GestureDetector(
-                        onTap: () {
-                          tc.clear();
-                          setState(() => q = '');
-                        },
-                        child: const Icon(Icons.close_rounded, size: 16, color: _mut)),
-                ]),
+    var list = cat.where((p) => (ccat == 'All' || p.cat == ccat) && (ql.isEmpty || p.n.toLowerCase().contains(ql))).toList();
+    if (flt == 'stk') list = list.where((p) => p.st > 0).toList();
+    if (flt == 'cart') list = list.where((p) => _inC(p) > 0).toList();
+    if (flt == 'lo') list.sort((a, b) => a.p.compareTo(b.p));
+    if (flt == 'hi') list.sort((a, b) => b.p.compareTo(a.p));
+    return Container(
+      color: _bg,
+      child: Stack(children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // header
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+            child: Row(children: [
+              GestureDetector(onTap: widget.onClose, child: const Padding(padding: EdgeInsets.only(right: 6), child: Icon(Icons.arrow_back_rounded, size: 20, color: _ink))),
+              Expanded(
+                child: _field(tc, fs, 'Naam ya barcode…', ic: Icons.search_rounded, onCh: (v) => setState(() => q = v), onSub: (v) {
+                  if (_code(v)) {
+                    tc.clear();
+                    setState(() => q = '');
+                  }
+                  fs.requestFocus();
+                }),
               ),
-            ),
-            const SizedBox(width: 6),
-            GestureDetector(
-              onTap: () => widget.onApp('scan:'),
-              child: Container(width: 38, height: 38, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(11)), child: const Icon(Icons.qr_code_scanner_rounded, size: 20, color: Colors.white)),
-            ),
-          ]),
-          const SizedBox(height: 8),
+              const SizedBox(width: 6),
+              GestureDetector(
+                onTap: () => widget.onApp('scan:'),
+                child: Container(width: 40, height: 40, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(11)), child: const Icon(Icons.qr_code_scanner_rounded, size: 20, color: Colors.white)),
+              ),
+              const SizedBox(width: 6),
+              GestureDetector(
+                onTap: () => widget.onApp('bill:'),
+                child: Container(
+                    height: 40,
+                    padding: const EdgeInsets.symmetric(horizontal: 9),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: const Color(0xFFF2EEE5), borderRadius: BorderRadius.circular(11)),
+                    child: Text('ऐप ›', style: _ts(11, FontWeight.w800, _ink))),
+              ),
+            ]),
+          ),
           Expanded(
-            flex: cart.isEmpty ? 10 : 5,
             child: cat.isEmpty
-                ? Center(child: Text('Products load nahi hue — ek baar ऐप kholein', textAlign: TextAlign.center, style: _ts(12, FontWeight.w700, _mut)))
-                : GridView.builder(
-                    padding: EdgeInsets.zero,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisSpacing: 6, crossAxisSpacing: 6, childAspectRatio: .72),
-                    itemCount: list.length,
-                    itemBuilder: (_, i) {
-                      final p = list[i];
-                      final inC = cart.entries.where((e) => e.key == p.n || e.key.startsWith('${p.n} · ')).fold<double>(0, (a, e) => a + e.value);
-                      final out = p.st <= 0;
-                      return GestureDetector(
-                        onTap: out ? null : () => _tapP(p),
-                        child: Opacity(
-                          opacity: out ? .4 : 1,
-                          child: Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: inC > 0 ? _grn : const Color(0xFFF0E4C8), width: 1.5)),
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Stack(children: [
-                                _thumb(p, 66),
-                                if (inC > 0)
+                ? Center(child: Padding(padding: const EdgeInsets.all(20), child: Text('Products abhi nahi aaye — Karo Business ek baar kholein', textAlign: TextAlign.center, style: _ts(12.5, FontWeight.w700, _mut))))
+                : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    // baayein category
+                    Container(
+                      width: 66,
+                      margin: const EdgeInsets.only(left: 8, bottom: 64),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: _line)),
+                      child: ListView(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        children: cats.map((c) {
+                          final on = c == ccat;
+                          final first = cat.firstWhere((p) => c == 'All' || p.cat == c, orElse: () => cat.first);
+                          final n = c == 'All' ? cat.length : cat.where((p) => p.cat == c).length;
+                          return GestureDetector(
+                            onTap: () => setState(() => ccat = c),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 7),
+                              decoration: BoxDecoration(color: on ? const Color(0xFFFFF7E8) : Colors.transparent, border: Border(right: BorderSide(color: on ? _grn : Colors.transparent, width: 3))),
+                              child: Column(children: [
+                                Stack(clipBehavior: Clip.none, children: [
+                                  _thumb(first, 40, 40, r: 20),
                                   Positioned(
-                                      right: 2,
-                                      top: 2,
+                                      right: -6,
+                                      top: -4,
                                       child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                          decoration: BoxDecoration(color: _grn, borderRadius: BorderRadius.circular(8)),
-                                          child: Text('✓${inC % 1 == 0 ? inC.toInt() : inC}', style: _ts(9.5, FontWeight.w800, Colors.white)))),
+                                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                          decoration: BoxDecoration(color: const Color(0xFFF2EEE5), borderRadius: BorderRadius.circular(8)),
+                                          child: Text('$n', style: _ts(8.5, FontWeight.w800, _ink)))),
+                                ]),
+                                const SizedBox(height: 3),
+                                Text(c == 'All' ? 'All' : c, maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(9.5, on ? FontWeight.w800 : FontWeight.w600, on ? _ink : _mut)),
                               ]),
-                              const SizedBox(height: 2),
-                              Text(p.n.split(' – ').first, maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(9.5, FontWeight.w800, _ink)),
-                              Text(out ? 'khatam' : _r(p.p), style: _ts(9.5, FontWeight.w800, const Color(0xFFC2410C))),
-                            ]),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    // daayein filter + products
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        SizedBox(
+                          height: 34,
+                          child: ListView(
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            children: [['all', 'Sab'], ['stk', 'Stock me'], ['lo', 'Daam ↑'], ['hi', 'Daam ↓'], ['cart', 'Bill me']].map((f) {
+                              final on = flt == f[0];
+                              return GestureDetector(
+                                onTap: () => setState(() => flt = f[0]),
+                                child: Container(
+                                  margin: const EdgeInsets.only(right: 5),
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(color: on ? _ink : Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: on ? _ink : const Color(0xFFE3D6BD), width: 1.5)),
+                                  child: Text(f[1], style: _ts(11, FontWeight.w700, on ? Colors.white : const Color(0xFF3D3426))),
+                                ),
+                              );
+                            }).toList(),
                           ),
                         ),
-                      );
-                    }),
+                        const SizedBox(height: 6),
+                        Expanded(
+                          child: GridView.builder(
+                            padding: const EdgeInsets.fromLTRB(6, 0, 8, 70),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 6, crossAxisSpacing: 5, childAspectRatio: .58),
+                            itemCount: list.length,
+                            itemBuilder: (_, i) => _card(list[i]),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ]),
           ),
-          if (cart.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 6, bottom: 4),
+        ]),
+        // neeche kaali patti
+        Positioned(left: 8, right: 8, bottom: 8, child: _bar()),
+        if (sheet) _billSheet(),
+        if (custSheet) _custSheet(),
+        if (pick != null) _sizes(pick!),
+        if (flash != null)
+          Positioned(
+            left: 20,
+            right: 20,
+            top: 60,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(12)),
+              child: Text(flash!, textAlign: TextAlign.center, style: _ts(12, FontWeight.w800, Colors.white)),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  Widget _card(_P p) {
+    final inC = _inC(p);
+    final out = p.st <= 0;
+    return GestureDetector(
+      onTap: out
+          ? null
+          : () {
+              if (p.sz.isNotEmpty) {
+                setState(() => pick = p);
+              } else {
+                _add(p.n, 1);
+              }
+            },
+      child: Opacity(
+        opacity: out ? .45 : 1,
+        child: Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13), border: Border.all(color: inC > 0 ? _grn : const Color(0xFFF0E4C8), width: 1.5)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Stack(children: [
+                Positioned.fill(child: LayoutBuilder(builder: (_, c) => _thumb(p, c.maxWidth, c.maxHeight))),
+                Positioned(
+                  right: 3,
+                  bottom: 3,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                        gradient: inC > 0 ? null : const LinearGradient(colors: [Color(0xFFFFD36B), Color(0xFFF5A623)], begin: Alignment.topCenter, end: Alignment.bottomCenter),
+                        color: inC > 0 ? _grn : null,
+                        borderRadius: BorderRadius.circular(99),
+                        boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 4, offset: Offset(0, 2))]),
+                    child: Text(inC > 0 ? '✓ ${_qs(inC)}' : '+ Add', style: _ts(10, FontWeight.w900, inC > 0 ? Colors.white : const Color(0xFF3B2A00))),
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 4),
+            Text(_short(p.n), maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(10.5, FontWeight.w800, _ink)),
+            Text(out ? 'khatam' : '${_r(p.p)} · ${p.st} pcs', maxLines: 1, style: _ts(9.5, FontWeight.w800, const Color(0xFFC2410C))),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _bar() {
+    final keys = cart.keys.toList();
+    final thumbs = <_P>[];
+    for (final k in keys.reversed) {
+      final p = _byName(k.split(' · ').first);
+      if (p != null && !thumbs.contains(p)) thumbs.add(p);
+      if (thumbs.length == 3) break;
+    }
+    return Container(
+      height: 58,
+      padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
+      decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(22), boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 12, offset: Offset(0, 4))]),
+      child: Row(children: [
+        Expanded(
+          child: GestureDetector(
+            onTap: cart.isEmpty ? null : () => setState(() => sheet = true),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(5, 0, 6, 0),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.white, width: 1.5)),
               child: Row(children: [
-                Text('BILL · ${cart.length} item', style: _ts(10.5, FontWeight.w800, const Color(0xFFB45309))),
-                const Spacer(),
-                GestureDetector(
+                SizedBox(
+                  width: thumbs.isEmpty ? 34 : 22.0 * thumbs.length + 14,
+                  height: 36,
+                  child: thumbs.isEmpty
+                      ? const Icon(Icons.shopping_bag_outlined, color: Colors.white54, size: 22)
+                      : Stack(
+                          children: [
+                            for (var i = 0; i < thumbs.length; i++)
+                              Positioned(
+                                left: i * 22.0,
+                                child: Container(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)), child: _thumb(thumbs[i], 32, 32, r: 16)),
+                              ),
+                          ],
+                        ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(_r(_total), style: _ts(16, FontWeight.w900, Colors.white)),
+                    Text(cart.isEmpty ? 'khaali · product chunein' : '${cart.length} itm · ${_qs(_qty)} qty${cn.isNotEmpty || _phone.isNotEmpty ? ' · ${cn.isNotEmpty ? cn : _phone}' : ''}',
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(10, FontWeight.w600, Colors.white60)),
+                  ]),
+                ),
+                if (cart.isNotEmpty)
+                  GestureDetector(
                     onTap: () {
                       cart.clear();
                       _save();
                       setState(() {});
                     },
-                    child: Text('Saaf karein', style: _ts(10.5, FontWeight.w800, _mut))),
+                    child: Container(width: 26, height: 26, decoration: const BoxDecoration(color: Color(0x33FFFFFF), shape: BoxShape.circle), child: const Icon(Icons.close_rounded, size: 15, color: Colors.white)),
+                  ),
               ]),
             ),
-            Expanded(
-              flex: 4,
-              child: ListView(
-                padding: EdgeInsets.zero,
-                children: cart.keys.toList().reversed.map((k) {
-                  final p = _byName(k.split(' · ').first);
-                  final sz = k.contains(' · ') ? k.split(' · ')[1] : '';
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 5),
-                    padding: const EdgeInsets.fromLTRB(5, 5, 8, 5),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11), border: Border.all(color: const Color(0xFFEFE5D2))),
-                    child: Row(children: [
-                      if (p != null) _thumb(p, 34),
-                      const SizedBox(width: 7),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(k.split(' · ').first, maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(11.5, FontWeight.w800, _ink)),
-                          Text('${sz.isNotEmpty ? 'Size $sz · ' : ''}${_r(_price(k))}${p != null && p.un != 'pc' ? '/${p.un}' : ''}', style: _ts(10, FontWeight.w600, _mut)),
-                        ]),
-                      ),
-                      _step(k),
-                      SizedBox(width: 58, child: Text(_r(_price(k) * (cart[k] ?? 0)), textAlign: TextAlign.right, style: _ts(12, FontWeight.w800, _ink))),
-                    ]),
-                  );
-                }).toList(),
+          ),
+        ),
+        const SizedBox(width: 8),
+        GestureDetector(
+          onTap: () {
+            nc.text = cn;
+            mc.text = cm;
+            setState(() => custSheet = true);
+          },
+          child: Container(width: 46, height: 46, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.person_add_alt_1_rounded, size: 23, color: _ink)),
+        ),
+      ]),
+    );
+  }
+
+  Widget _sheetWrap({required Widget child, required VoidCallback onClose}) => Positioned.fill(
+        child: GestureDetector(
+          onTap: onClose,
+          child: Container(
+            color: const Color(0x73000000),
+            alignment: Alignment.bottomCenter,
+            child: GestureDetector(
+              onTap: () {},
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                decoration: const BoxDecoration(color: Color(0xFFFDFAF3), borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+                child: child,
               ),
             ),
-          ],
-          const SizedBox(height: 6),
+          ),
+        ),
+      );
+
+  Widget _billSheet() => _sheetWrap(
+        onClose: () => setState(() => sheet = false),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(child: Container(width: 36, height: 4, decoration: BoxDecoration(color: const Color(0xFFE3D6BD), borderRadius: BorderRadius.circular(4)))),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(child: Text('Bill · ${cart.length} item · ${_qs(_qty)} qty', style: _ts(14.5, FontWeight.w800, _ink))),
+            GestureDetector(onTap: () => setState(() => sheet = false), child: const Icon(Icons.close_rounded, size: 20, color: _mut)),
+          ]),
+          const SizedBox(height: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 250),
+            child: ListView(
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              children: cart.keys.toList().reversed.map((k) {
+                final p = _byName(k.split(' · ').first);
+                final sz = k.contains(' · ') ? k.split(' · ')[1] : '';
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 5),
+                  padding: const EdgeInsets.fromLTRB(5, 5, 8, 5),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: _line)),
+                  child: Row(children: [
+                    _thumb(p, 36, 42, r: 8),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(_short(k.split(' · ').first), maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(11.5, FontWeight.w800, _ink)),
+                        Text('${sz.isNotEmpty ? 'Size $sz · ' : ''}${_r(_price(k))}', style: _ts(10, FontWeight.w600, _mut)),
+                      ]),
+                    ),
+                    _step(k),
+                    SizedBox(width: 60, child: Text(_r(_price(k) * (cart[k] ?? 0)), textAlign: TextAlign.right, style: _ts(12, FontWeight.w800, _ink))),
+                  ]),
+                );
+              }).toList(),
+            ),
+          ),
+          GestureDetector(
+            onTap: () {
+              nc.text = cn;
+              mc.text = cm;
+              setState(() => custSheet = true);
+            },
+            child: Container(
+              margin: const EdgeInsets.only(top: 4, bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11), border: Border.all(color: const Color(0xFFE8DCC5), width: 1.5)),
+              child: Row(children: [
+                const Icon(Icons.person_outline_rounded, size: 18, color: _mut),
+                const SizedBox(width: 8),
+                Expanded(child: Text(cn.isEmpty && _phone.isEmpty ? 'Grahak jodein (naam / mobile)' : '${cn.isEmpty ? 'Grahak' : cn} · ${_phone.isEmpty ? 'mobile nahi' : _phone}', style: _ts(12, FontWeight.w700, cn.isEmpty && _phone.isEmpty ? _mut : _ink))),
+                Text('›', style: _ts(14, FontWeight.w800, _org)),
+              ]),
+            ),
+          ),
           Container(
             padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(color: const Color(0xFFEFE7D6), borderRadius: BorderRadius.circular(11)),
+            decoration: BoxDecoration(color: const Color(0xFFEFE7D6), borderRadius: BorderRadius.circular(12)),
             child: Row(
                 children: [['Cash', '💵 Cash'], ['UPI', '📲 Online'], ['Udhaar', '📒 Udhaar']].map((m) {
               final on = pay == m[0];
@@ -430,7 +687,7 @@ class _QBState extends State<QuickBill> {
                     _save();
                   },
                   child: Container(
-                      height: 30,
+                      height: 32,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: on ? _ink : Colors.transparent, borderRadius: BorderRadius.circular(9)),
                       child: Text(m[1], style: _ts(11.5, FontWeight.w800, on ? const Color(0xFFF5D58A) : _mut))),
@@ -438,93 +695,187 @@ class _QBState extends State<QuickBill> {
               );
             }).toList()),
           ),
-          const SizedBox(height: 6),
-          _btn(cart.isEmpty ? 'Product chunein ya scan karein' : '✓ Bill banayein · ${_r(_total)}', cart.isEmpty ? const Color(0xFFD6CDBA) : _grn, Colors.white, _bill, h: 44),
+          const SizedBox(height: 8),
+          _btn('✓ Bill banayein · ${_r(_total)}', _grn, Colors.white, _bill, h: 46),
         ]),
-      ),
-      if (pick != null) _sizes(pick!),
-      if (flash != null)
-        Positioned(
-          left: 20,
-          right: 20,
-          top: 92,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(12)),
-            child: Text(flash!, textAlign: TextAlign.center, style: _ts(12, FontWeight.w800, Colors.white)),
-          ),
-        ),
-    ]);
-  }
+      );
 
-  Widget _sizes(_P p) => Positioned.fill(
-        child: GestureDetector(
-          onTap: () => setState(() => pick = null),
-          child: Container(
-            color: const Color(0x66000000),
-            alignment: Alignment.bottomCenter,
-            child: GestureDetector(
-              onTap: () {},
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: const BoxDecoration(color: Color(0xFFFDFAF3), borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
-                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [
-                    _thumb(p, 44),
-                    const SizedBox(width: 8),
-                    Expanded(
+  Widget _custSheet() => _sheetWrap(
+        onClose: () => setState(() => custSheet = false),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Grahak', style: _ts(15, FontWeight.w800, _ink)),
+          const SizedBox(height: 2),
+          Text('Mobile likhne se bill seedha usi ke WhatsApp par jayega', style: _ts(11, FontWeight.w600, _mut)),
+          const SizedBox(height: 10),
+          _field(nc, fn, 'Naam (optional)', ic: Icons.person_outline_rounded),
+          const SizedBox(height: 6),
+          _field(mc, fm, 'Mobile — 10 ank', ic: Icons.phone_iphone_rounded, kb: TextInputType.phone),
+          const SizedBox(height: 10),
+          _btn('✓ Jodein', _ink, const Color(0xFFF5D58A), () {
+            final m = mc.text.replaceAll(RegExp(r'\D'), '');
+            if (m.isNotEmpty && m.length != 10) {
+              _flash('Mobile 10 ank ka likhein');
+              return;
+            }
+            cn = nc.text.trim();
+            cm = m;
+            FocusScope.of(context).unfocus();
+            _save();
+            setState(() => custSheet = false);
+          }),
+        ]),
+      );
+
+  Widget _sizes(_P p) => _sheetWrap(
+        onClose: () => setState(() => pick = null),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            _thumb(p, 44, 52, r: 9),
+            const SizedBox(width: 8),
+            Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(p.n, maxLines: 2, overflow: TextOverflow.ellipsis, style: _ts(13, FontWeight.w800, _ink)),
+              Text('${_r(p.p)} · size chunein', style: _ts(10.5, FontWeight.w600, _mut)),
+            ])),
+          ]),
+          const SizedBox(height: 8),
+          ...p.sz.map((s) {
+            final key = '${p.n} · ${s['l']}';
+            final st = (s['s'] as num?)?.toInt() ?? 0;
+            final on = (cart[key] ?? 0) > 0;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 5),
+              padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
+              decoration: BoxDecoration(color: on ? const Color(0xFFFFF7ED) : Colors.white, borderRadius: BorderRadius.circular(11), border: Border.all(color: on ? _org : _line, width: 1.5)),
+              child: Row(children: [
+                SizedBox(width: 40, child: Text('${s['l']}', style: _ts(14, FontWeight.w800, _ink))),
+                Expanded(child: Text(st > 0 ? '$st stock' : 'khatam', style: _ts(10.5, FontWeight.w600, st > 0 ? _mut : const Color(0xFFDC2626)))),
+                if (st > 0) _step(key),
+              ]),
+            );
+          }),
+          const SizedBox(height: 4),
+          _btn('✓ Ho gaya', _ink, const Color(0xFFF5D58A), () => setState(() => pick = null), h: 40),
+        ]),
+      );
+
+  // ---------- invoice (ऐप jaisa) ----------
+  Widget _kv(String k, String v, {bool b = false}) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 1.5),
+        child: Row(children: [Text(k, style: _ts(10.5, FontWeight.w500, const Color(0xFF555555))), const Spacer(), Text(v, style: _ts(10.5, b ? FontWeight.w800 : FontWeight.w700, Colors.black))]),
+      );
+
+  Widget _dash() => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: LayoutBuilder(
+            builder: (_, c) => Row(children: List.generate((c.maxWidth / 6).floor(), (i) => Container(width: 3, height: 1, margin: const EdgeInsets.only(right: 3), color: const Color(0xFFBBBBBB))))),
+      );
+
+  Widget _invoice() {
+    final d = done!;
+    final it = (d['it'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    return Container(
+      color: const Color(0xFFEDE6D8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(
+          color: Colors.white,
+          padding: const EdgeInsets.fromLTRB(12, 10, 8, 8),
+          child: Row(children: [
+            Container(width: 34, height: 34, decoration: const BoxDecoration(color: _grn, shape: BoxShape.circle), child: const Icon(Icons.check_rounded, color: Colors.white, size: 22)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Bill ban gaya! · ${_r(d['t'] as num)}', style: _ts(14.5, FontWeight.w800, _ink)),
+                Text('${d['no']} · ${d['pay']} · ${(d['cn'] as String).isNotEmpty ? d['cn'] : 'Walk-in'}', style: _ts(10.5, FontWeight.w600, const Color(0xFFB45309))),
+              ]),
+            ),
+            GestureDetector(onTap: () => setState(() => done = null), child: const Padding(padding: EdgeInsets.all(6), child: Icon(Icons.close_rounded, size: 20, color: _ink))),
+          ]),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4), boxShadow: const [BoxShadow(color: Color(0x1A000000), blurRadius: 10, offset: Offset(0, 3))]),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Center(child: Container(width: 34, height: 34, decoration: const BoxDecoration(color: Color(0xFFF3EBDD), shape: BoxShape.circle), child: const Icon(Icons.checkroom_rounded, size: 19, color: Color(0xFFB45309)))),
+                const SizedBox(height: 5),
+                Text('${si['nm'] ?? ''}', textAlign: TextAlign.center, style: _ts(15, FontWeight.w800, Colors.black)),
+                if ('${si['addr'] ?? ''}'.isNotEmpty) Text('${si['addr']}', textAlign: TextAlign.center, style: _ts(9.5, FontWeight.w500, const Color(0xFF444444))),
+                if ('${si['ph'] ?? ''}'.isNotEmpty) Text('📞 ${si['ph']}', textAlign: TextAlign.center, style: _ts(9.5, FontWeight.w500, const Color(0xFF444444))),
+                if ('${si['gst'] ?? ''}'.isNotEmpty) Text('GSTIN: ${si['gst']}', textAlign: TextAlign.center, style: _ts(9.5, FontWeight.w500, const Color(0xFF444444))),
+                const SizedBox(height: 8),
+                Container(
+                    color: Colors.black,
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Text('${'${si['gst'] ?? ''}'.isNotEmpty ? 'TAX ' : ''}INVOICE', textAlign: TextAlign.center, style: _ts(10.5, FontWeight.w800, Colors.white).copyWith(letterSpacing: 2))),
+                const SizedBox(height: 6),
+                _kv('Bill no.', '${d['no']}', b: true),
+                _kv('Date', '${d['dt']}'),
+                _kv('Payment', '${d['pay'] == 'UPI' ? 'Online' : d['pay']}'),
+                _dash(),
+                Text('BILL TO', style: _ts(9, FontWeight.w800, const Color(0xFF888888)).copyWith(letterSpacing: 1)),
+                Text((d['cn'] as String).isNotEmpty ? '${d['cn']}' : ((d['cm'] as String).isNotEmpty ? 'Grahak' : 'Walk-in customer'), style: _ts(12.5, FontWeight.w800, Colors.black)),
+                if ((d['cm'] as String).isNotEmpty) Text('📱 +91 ${d['cm']}', style: _ts(10, FontWeight.w500, const Color(0xFF444444))),
+                _dash(),
+                Row(children: [Text('Item · Qty × Rate', style: _ts(9, FontWeight.w800, const Color(0xFF888888))), const Spacer(), Text('Amount', style: _ts(9, FontWeight.w800, const Color(0xFF888888)))]),
+                const SizedBox(height: 4),
+                ...it.map((e) {
+                  final k = '${e['k']}';
+                  final p = _byName(k.split(' · ').first);
+                  final sz = k.contains(' · ') ? k.split(' · ')[1] : '';
+                  final qq = (e['q'] as num).toDouble(), u = (e['u'] as num).toDouble();
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      _thumb(p, 34, 40, r: 6),
+                      const SizedBox(width: 8),
+                      Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(p.n, maxLines: 2, overflow: TextOverflow.ellipsis, style: _ts(13, FontWeight.w800, _ink)),
-                      Text('${_r(p.p)} · size chunein', style: _ts(10.5, FontWeight.w600, _mut)),
-                    ])),
-                  ]),
-                  const SizedBox(height: 8),
-                  ...p.sz.map((s) {
-                    final key = '${p.n} · ${s['l']}';
-                    final st = (s['s'] as num?)?.toInt() ?? 0;
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 5),
-                      padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
-                      decoration: BoxDecoration(
-                          color: (cart[key] ?? 0) > 0 ? const Color(0xFFFFF7ED) : Colors.white,
-                          borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: (cart[key] ?? 0) > 0 ? _org : const Color(0xFFEFE5D2), width: 1.5)),
-                      child: Row(children: [
-                        SizedBox(width: 38, child: Text('${s['l']}', style: _ts(14, FontWeight.w800, _ink))),
-                        Expanded(child: Text(st > 0 ? '$st stock' : 'khatam', style: _ts(10.5, FontWeight.w600, st > 0 ? _mut : const Color(0xFFDC2626)))),
-                        if (st > 0) _step(key),
-                      ]),
-                    );
-                  }),
-                  const SizedBox(height: 4),
-                  _btn('✓ Ho gaya', _ink, const Color(0xFFF5D58A), () => setState(() => pick = null), h: 38),
-                ]),
-              ),
+                          Text(k.split(' · ').first, style: _ts(11, FontWeight.w800, Colors.black)),
+                          if (sz.isNotEmpty) Text('Size: $sz', style: _ts(9.5, FontWeight.w500, const Color(0xFF666666))),
+                          Text('${_qs(qq)} × ${_r(u)}', style: _ts(10, FontWeight.w800, Colors.black)),
+                        ]),
+                      ),
+                      Text(_r(qq * u), style: _ts(11, FontWeight.w800, Colors.black)),
+                    ]),
+                  );
+                }),
+                _dash(),
+                _kv('Subtotal (${_qs((d['q'] as num).toDouble())} pcs)', _r(d['t'] as num)),
+                const SizedBox(height: 6),
+                Container(
+                  color: Colors.black,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  child: Row(children: [Text('TOTAL', style: _ts(12, FontWeight.w800, Colors.white)), const Spacer(), Text(_r(d['t'] as num), style: _ts(14, FontWeight.w900, Colors.white))]),
+                ),
+                const SizedBox(height: 8),
+                Text('Dhanyavaad 🙏 Phir aaiye', textAlign: TextAlign.center, style: _ts(10, FontWeight.w700, const Color(0xFF666666))),
+              ]),
             ),
           ),
         ),
-      );
-
-  Widget _done() => Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Spacer(),
-          Container(width: 64, height: 64, alignment: Alignment.center, decoration: const BoxDecoration(color: Color(0xFFDCFCE7), shape: BoxShape.circle), child: const Icon(Icons.check_rounded, size: 38, color: _grn)),
-          const SizedBox(height: 10),
-          Text('Bill ban gaya', textAlign: TextAlign.center, style: _ts(18, FontWeight.w800, _ink)),
-          Text('${_r(done!['t'] as num)} · $pay · ${done!['n']} item', textAlign: TextAlign.center, style: _ts(13, FontWeight.w700, _mut)),
-          const SizedBox(height: 6),
-          Text('Bill number aur stock ऐप khulte hi apne-aap lag jayega', textAlign: TextAlign.center, style: _ts(10.5, FontWeight.w600, _mut)),
-          const Spacer(),
-          _btn('WhatsApp par bhejein', _grn, Colors.white, _wa, h: 46),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(child: _btn('+ Naya bill', _ink, const Color(0xFFF5D58A), () => setState(() => done = null))),
-            const SizedBox(width: 8),
-            Expanded(child: _btn('ऐप me dekhein ›', const Color(0xFFF2EEE5), _ink, () => widget.onApp('bills:'))),
+        Container(
+          color: Colors.white,
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+          child: Column(children: [
+            Row(children: [
+              Expanded(child: _field(wc, fw, 'Grahak ka mobile (WhatsApp)', ic: Icons.phone_iphone_rounded, kb: TextInputType.phone)),
+            ]),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(flex: 6, child: _btn('WhatsApp bhejein', _grn, Colors.white, _wa, h: 46, ic: Icons.chat_rounded)),
+              const SizedBox(width: 8),
+              Expanded(flex: 4, child: _btn('+ Naya bill', _ink, const Color(0xFFF5D58A), () => setState(() => done = null), h: 46)),
+            ]),
+            const SizedBox(height: 4),
+            GestureDetector(
+                onTap: () => widget.onApp('bills:'),
+                child: Padding(padding: const EdgeInsets.all(5), child: Text('Print / PDF ke liye ऐप me kholein ›', style: _ts(11, FontWeight.w800, _mut)))),
           ]),
-          const SizedBox(height: 6),
-          GestureDetector(onTap: widget.onClose, child: Padding(padding: const EdgeInsets.all(6), child: Text('← Requests par wapas', textAlign: TextAlign.center, style: _ts(11.5, FontWeight.w800, _mut)))),
-        ]),
-      );
+        ),
+      ]),
+    );
+  }
 }

@@ -178,7 +178,16 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
   final Set<String> busy = {};
   bool qb = false; // popup me Quick bill
   String? leadAsk, note;
-  int get _hNow => qb ? (_screenH - 70).clamp(480, 640).toInt() : _hOpen;
+  int get _hNow => qb ? (_screenH - 40).clamp(520, 780).toInt() : _hOpen;
+  int get _wNow => qb ? (_screenW - 12).clamp(336, 480).toInt() : _wOpen;
+  double get _screenW {
+    try {
+      final v = ui.PlatformDispatcher.instance.views.first;
+      return v.display.size.width / v.display.devicePixelRatio;
+    } catch (_) {
+      return 380;
+    }
+  }
   late final AnimationController glow = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
 
   int get n => leads.length + ords.length;
@@ -352,7 +361,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
         yBeforeOpen = y;
         final lim = (_screenH - _hNow) / 2 - 8;
         final oy = y.clamp(-lim, lim).toDouble();
-        await FlutterOverlayWindow.resizeOverlay(_wOpen, _hNow, false);
+        await FlutterOverlayWindow.resizeOverlay(_wNow, _hNow, false);
         await FlutterOverlayWindow.moveOverlay(OverlayPosition(0, oy));
         return;
       }

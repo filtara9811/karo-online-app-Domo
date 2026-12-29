@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=350;
+window.KO_V=351;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -36232,15 +36232,15 @@ body.k9q #ivShO{display:none!important}
   /* ---------- 1) product list → patti (chhoti photo ke saath) ---------- */
   const TH={};
   function thumb(src){ return new Promise(res=>{ if(!src) return res(''); if(TH[src]!==undefined) return res(TH[src]); const im=new Image(); im.crossOrigin='anonymous';
-      im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=c.height=72; const x=c.getContext('2d'); const s=Math.min(im.width,im.height); x.drawImage(im,(im.width-s)/2,(im.height-s)*.15,s,s,0,0,72,72); TH[src]=c.toDataURL('image/jpeg',.7); }catch(e){ TH[src]=''; } res(TH[src]); };
+      im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=96; c.height=120; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,96,120); const r=Math.max(96/im.width,120/im.height), w=im.width*r, h=im.height*r; x.drawImage(im,(96-w)/2,0,w,h); TH[src]=c.toDataURL('image/jpeg',.78); }catch(e){ TH[src]=''; } res(TH[src]); };
       im.onerror=()=>{ TH[src]=''; res(''); }; im.src=src; setTimeout(()=>{ if(TH[src]===undefined){ TH[src]=''; res(''); } },4000); }); }
   let lastH='';
   async function cat(){ if(!VEND()) return; let P=[]; try{ P=posP(); }catch(e){ return; } if(!P.length) return;
     const items=[]; for(const p of P){ const X=p[6]||{}, S=posSizes(p); let c=[]; try{ c=[posVcode(p,'')]; const pc=posCode&&posCode(p); if(pc) c.push(String(pc)); }catch(e){}
-      items.push({n:p[1],p:posPrice(p),st:(()=>{ try{ return posOut(p)?0:posTot(p); }catch(e){ return posStk(p); } })(),un:X.un||'pc',step:+X.step||((X.un&&!['pc','dozen','box','set','jodi'].includes(X.un))?0.5:1),
+      items.push({n:p[1],cat:(()=>{ try{ return posCat(p); }catch(e){ return 'Other'; } })(),p:posPrice(p),st:(()=>{ try{ return posOut(p)?0:posTot(p); }catch(e){ return posStk(p); } })(),un:X.un||'pc',step:+X.step||((X.un&&!['pc','dozen','box','set','jodi'].includes(X.un))?0.5:1),
         sz:S.map(o=>({l:o.l,s:+o.s||0,p:+(String(o.p||'').replace(/[^\d.]/g,''))||0,c:posVcode(p,o.l)})),c,im:await thumb(p[3])}); }
     const h=JSON.stringify(items).length+':'+items.map(i=>i.n+i.p+i.st+i.sz.map(s=>s.l+s.s).join('')).join('|'); if(h===lastH) return; lastH=h;
-    post({t:'cat',shop:window.SHN||'',items}); }
+    let S={}; try{ S=shopInfo(); }catch(e){} post({t:'cat',shop:S.nm||window.SHN||'',si:{nm:S.nm||'',addr:S.addr||'',ph:S.ph||'',gst:S.gst||'',terms:S.terms||''},no:(()=>{ try{ return sdBillNo; }catch(e){ return 0; } })(),items}); }
   setTimeout(cat,6000); setInterval(cat,30000);
   /* ---------- 2) patti se camera scan: scan → patti ke bill me ---------- */
   let HOP=0;
@@ -36258,7 +36258,7 @@ body.k9q #ivShO{display:none!important}
   try{ const _q=window.koBizQ; window.koBizQ=function(q){ const rest=[]; let made=0, sum=0;
       (q||[]).forEach(s=>{ if(!String(s).startsWith('qb|')){ rest.push(s); return; } try{ const d=JSON.parse(String(s).slice(3)); const it={}; (d.it||[]).forEach(x=>{ if(posByName(x.k)) it[x.k]=+x.q; }); if(!Object.keys(it).length) return;
           bSave(); const keep=BCUR; BILLS.push({c:(BCNT=(+BCNT||BILLS.length)+1),items:it}); bLoad(BILLS.length-1); const old=POSPAY; POSPAY=d.pay||'Cash'; const g=posCalc().grand;
-          posFinalize(null); POSPAY=old; made++; sum+=g; try{ document.getElementById('sdRc').classList.remove('on'); }catch(e){} bLoad(Math.min(keep,BILLS.length-1)); }catch(e){ console.log('qb',e); } });
+          let cu=null; if(d.cm){ cu=CUSTS.find(x=>x.m===d.cm)||null; if(!cu){ cu={n:d.cn||'Grahak',m:d.cm,due:0,h:[]}; CUSTS.unshift(cu); } try{ IV.next=cu; }catch(e){} } posFinalize(cu); POSPAY=old; made++; sum+=g; try{ document.getElementById('sdRc').classList.remove('on'); }catch(e){} bLoad(Math.min(keep,BILLS.length-1)); }catch(e){ console.log('qb',e); } });
       if(made){ try{ sdPosGrid(); sdCartUi(); sdPosT(); }catch(e){} T('🧾 Patti se '+made+' bill jude · '+inr(sum)); lastH=''; setTimeout(cat,800); }
       return _q.call(this,rest); }; }catch(e){}
   /* ---------- 4) bill card me size par seedha − / + ---------- */
