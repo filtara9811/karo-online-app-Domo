@@ -177,6 +177,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
   String? rejecting;
   final Set<String> busy = {};
   bool qb = false; // popup me Quick bill
+  bool stMon = false; // staff commission: aaj / mahina
   String? leadAsk, note;
   Map<String, dynamic>? sum;
   double? hQb, hReq;
@@ -607,8 +608,8 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
 
   /// staff ki bikri + commission (% par tap karke badlein)
   List<Widget> _staffRows(Map<String, dynamic> s0) {
-    final sts = (s0['sts'] as Map<String, double>?) ?? {};
-    if (sts.isEmpty) return [];
+    final sts = ((stMon ? s0['stm'] : s0['sts']) as Map<String, double>?) ?? {};
+    if (((s0['stm'] as Map?) ?? {}).isEmpty && sts.isEmpty) return [];
     final cm = (s0['cm'] as Map<String, dynamic>?) ?? {};
     final l = sts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     double totC = 0;
@@ -651,7 +652,23 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
     return [
       const Divider(height: 14),
       Row(children: [
-        Expanded(child: Text('👥 Staff ki bikri · commission', style: _ts(12.5, FontWeight.w800, _ink))),
+        Expanded(child: Text('👥 Staff · commission', style: _ts(12.5, FontWeight.w800, _ink))),
+        Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(color: const Color(0xFFEFE7D6), borderRadius: BorderRadius.circular(8)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            for (final m in [false, true])
+              GestureDetector(
+                onTap: () => setState(() => stMon = m),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(color: stMon == m ? _ink : Colors.transparent, borderRadius: BorderRadius.circular(6)),
+                  child: Text(m ? 'Mahina' : 'Aaj', style: _ts(10.5, FontWeight.w800, stMon == m ? Colors.white : _mut)),
+                ),
+              ),
+          ]),
+        ),
+        const SizedBox(width: 8),
         Text(_rs(totC), style: _ts(13, FontWeight.w900, const Color(0xFF7C5CFF))),
       ]),
       Text('% par tap karke commission badlein', style: _ts(9.5, FontWeight.w600, _mut)),
@@ -1186,13 +1203,25 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
                 sts[n] = (sts[n] ?? 0) + ((j['g'] as num?) ?? 0).toDouble();
               }
             } catch (_) {}
+            final stm = <String, double>{};
+            try {
+              final n = DateTime.now();
+              final mon = '${n.year}-${n.month.toString().padLeft(2, '0')}-';
+              final day = '$mon${n.day.toString().padLeft(2, '0')}';
+              final h = Map<String, dynamic>.from(jsonDecode(p.getString('ovStaffHist') ?? '{}') as Map);
+              h.forEach((k, v) {
+                if (!k.startsWith(mon) || k == day) return;
+                (v as Map).forEach((a, b) => stm['$a'] = (stm['$a'] ?? 0) + (b as num).toDouble());
+              });
+              sts.forEach((a, b) => stm[a] = (stm[a] ?? 0) + b);
+            } catch (_) {}
             Map<String, dynamic> cm = {};
             try {
               cm = Map<String, dynamic>.from(jsonDecode(p.getString('ovComm') ?? '{}') as Map);
             } catch (_) {}
             setState(() {
               menu = false;
-              sum = {...td, 'pend': pend, 'sts': sts, 'cm': cm};
+              sum = {...td, 'pend': pend, 'sts': sts, 'stm': stm, 'cm': cm};
             });
           }),
           _menuRow('📦 Mere orders', tap: () => setState(() {

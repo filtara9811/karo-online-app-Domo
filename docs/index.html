@@ -21993,7 +21993,7 @@ const R=n=>'₹'+(Math.round((+n||0)*100)/100).toLocaleString('en-IN',{maximumFr
 const sum=c=>(c.h||[]).reduce((a,x)=>a+(+x.a||0),0);
 const fmtM=m=>m&&m.length===10?m.slice(0,5)+' '+m.slice(5):m||'';
 try{ const AD=[['B-12, Lajpat Nagar II, New Delhi 110024',''],['House 45, Gali 7, Seelampur, Delhi 110053','07ABCPA1234K1Z2'],['22/4 Kishan Ganj, Delhi 110007',''],['Jain Traders, 1150 Chandni Chowk, Delhi 110006','07AAJFJ5678L1Z9']]; CUSTS.forEach((c,i)=>{ if(c.addr==null){ c.addr=AD[i]?AD[i][0]:''; c.gst=AD[i]?AD[i][1]:''; } }); }catch(e){}
-function shopInfo(){ const s=SHOPS[MY_SHOP]||[], x=s[8]||{}; return {nm:s[0]||'Meri Dukaan', e:s[1]||'🏪', addr:[x.addr,x.area,x.city].filter(Boolean).join(', ')+(x.city==='Delhi'?' 110006':''), ph:x.phone?'+91 '+fmtM(x.phone):'', gst:'07AAKFA1234Q1Z5', upi:(()=>{ try{ const v=JSON.parse(localStorage.getItem('1qr_upi')||'null'); if(v&&v.id) return v.id; }catch(e){} return 'ashugarments@okaxis'; })(), terms:'Exchange 7 din ke andar, bill ke saath · Sale item wapas nahi hoga'}; }
+function shopInfo(){ const s=SHOPS[MY_SHOP]||[], x=s[8]||{}; return {nm:s[0]||'Meri Dukaan', e:s[1]||'🏪', addr:[x.addr,x.area,x.city].filter(Boolean).join(', ')+(x.city==='Delhi'?' 110006':''), ph:x.phone?'+91 '+fmtM(x.phone):'', gst:'07AAKFA1234Q1Z5', upi:(()=>{ try{ const v=JSON.parse(localStorage.getItem('1qr_upi')||'null'); if(v&&v.id) return v.id; }catch(e){} return 'ashugarments@okaxis'; })(), terms:'Exchange 7 din ke andar, bill ke saath · Sale item wapas nahi hoga'}; } try{ window.shopInfo=shopInfo; }catch(e){}
 
 /* ---------- 1. Customer chunna ---------- */
 let PV={c:null,walk:false,q:''};
@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=357;
+window.KO_V=358;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -36390,5 +36390,17 @@ html.ko-mini .ko-update,html.ko-mini #koUpd,html.ko-mini .upd-pill{display:none!
 (function(){
   try{ const _pf=posFinalize; posFinalize=function(){ const st=(BILLS[BCUR]&&BILLS[BCUR].staff)||''; const n0=sdBills.length; const r=_pf.apply(this,arguments);
       try{ if(st&&sdBills.length>n0&&sdBills[0]) sdBills[0][9]=Object.assign({},sdBills[0][9]||{},{st}); }catch(e){} return r; }; window.posFinalize=posFinalize; }catch(e){}
+})();
+</script>
+<script id="v358">
+/* ===== v358: popup se UPI save, UPI turant popup tak, offline cache taaza ===== */
+(function(){
+  const post=m=>{ try{ if(window.KoBiz) KoBiz.postMessage(JSON.stringify(m)); }catch(e){} };
+  const cur=()=>{ try{ return shopInfo().upi||''; }catch(e){ return ''; } };
+  try{ const _q=window.koBizQ; window.koBizQ=function(q){ const rest=[]; (q||[]).forEach(s=>{ const t=String(s); if(t.startsWith('upi|')){ const v=t.slice(4).trim(); if(/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(v)){ try{ if(typeof SHOP!=='undefined') SHOP.upi=v; const u=JSON.parse(localStorage.getItem('1qr_upi')||'{}'); u.id=v; localStorage.setItem('1qr_upi',JSON.stringify(u)); }catch(e){} post({t:'upi',id:v}); } } else rest.push(s); }); return rest.length?_q.call(this,rest):undefined; }; }catch(e){}
+  let last=''; const tick=()=>{ const u=cur(); if(u&&u!==last){ last=u; post({t:'upi',id:u}); } };
+  setTimeout(tick,2500); setInterval(tick,8000);
+  // naya sw.js turant lage (offline ke liye page ki taaza copy)
+  try{ if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.getRegistration().then(r=>{ try{ r&&r.update(); }catch(e){} }).catch(()=>{}); }catch(e){}
 })();
 </script>

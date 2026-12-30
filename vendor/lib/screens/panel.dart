@@ -29,6 +29,7 @@ class DukaanPanel extends StatefulWidget {
 class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
   late final WebViewController _c;
   bool _loading = true;
+  bool _offline = false;
   DateTime? _lastBack;
   String? _pendingJs;
 
@@ -75,6 +76,15 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
           if (js != null) {
             _pendingJs = null;
             Future.delayed(const Duration(seconds: 4), () => run(js));
+          }
+        },
+        onWebResourceError: (e) {
+          // pehli baar bina internet (koi saved copy nahi) — native screen dikhao
+          if (e.isForMainFrame == true && mounted) {
+            setState(() {
+              _offline = true;
+              _loading = false;
+            });
           }
         },
         onNavigationRequest: (req) {
@@ -212,6 +222,21 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
         await p.setBool('ovMute', j['snd'] == false);
       } else if (j['t'] == 'cx') {
         await p.setString('ovCx', raw);
+        final u = '${j['upi'] ?? ''}';
+        if (u.contains('@')) await p.setString('ovUpi', u);
+        // staff ki roz ki bikri — mahine ka commission isi se
+        try {
+          final n = DateTime.now();
+          final day = '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
+          final h = Map<String, dynamic>.from(jsonDecode(p.getString('ovStaffHist') ?? '{}') as Map);
+          h[day] = (j['td'] as Map?)?['sts'] ?? {};
+          final old = n.subtract(const Duration(days: 70));
+          h.removeWhere((k, _) => (DateTime.tryParse(k) ?? n).isBefore(old));
+          await p.setString('ovStaffHist', jsonEncode(h));
+        } catch (_) {}
+      } else if (j['t'] == 'upi') {
+        final u = '${j['id'] ?? ''}';
+        if (u.contains('@')) await p.setString('ovUpi', u);
       } else if (j['t'] == 'cat') {
         await p.setString('ovCat', raw);
       } else if (j['t'] == 'scan') {
@@ -322,6 +347,50 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
           backgroundColor: const Color(0xFFF6F4EF),
           body: Stack(children: [
             WebViewWidget(controller: _c),
+            if (_offline)
+              Container(
+                color: const Color(0xFFF6F4EF),
+                padding: const EdgeInsets.all(28),
+                alignment: Alignment.center,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.wifi_off_rounded, size: 52, color: Color(0xFFB7791F)),
+                  const SizedBox(height: 12),
+                  const Text('Internet nahi hai', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF1D1A14))),
+                  const SizedBox(height: 6),
+                  const Text('Billing bina internet chalti hai — popup me bill banayein. Net aate hi sab jud jayega.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF8A7A5A), height: 1.4)),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16A34A), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+                      onPressed: () async {
+                        final p = await SharedPreferences.getInstance();
+                        await p.setBool('ovBillOn', true);
+                        if (!await Bubble.ok()) {
+                          await Bubble.ask();
+                          return;
+                        }
+                        await Bubble.show();
+                        SystemNavigator.pop();
+                      },
+                      icon: const Icon(Icons.receipt_long_rounded),
+                      label: const Text('Bill banayein (bina internet)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        _offline = false;
+                        _loading = true;
+                      });
+                      _c.loadRequest(Uri.parse('$kPanelUrl?app=dukaan&biz=1&v=${DateTime.now().millisecondsSinceEpoch ~/ 60000}'));
+                    },
+                    child: const Text('⟳ Dobara try karein', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF1D1A14))),
+                  ),
+                ]),
+              ),
             if (_loading)
               Container(
                 color: const Color(0xFFF6F4EF),

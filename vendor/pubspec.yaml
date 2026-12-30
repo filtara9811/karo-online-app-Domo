@@ -1,7 +1,7 @@
 name: karo_business
 description: "Karo Online Business — Vendor app (Filipra Private Limited)"
 publish_to: 'none'
-version: 2.0.0+1
+version: 2.1.0+1
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -19,6 +19,8 @@ dependencies:
   flutter_background_service: ^5.1.0
   image_picker: ^1.1.2
   qr_flutter: ^4.1.0
+  ko_share:
+    path: plugins/ko_share
   pdf: ^3.11.1
   printing: ^5.13.4
   webview_flutter: ^4.10.0
