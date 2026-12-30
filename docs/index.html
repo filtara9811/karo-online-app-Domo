@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=356;
+window.KO_V=357;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -36238,7 +36238,7 @@ body.k9q #ivShO{display:none!important}
   async function cat(){ if(!VEND()) return; let P=[]; try{ P=posP(); }catch(e){ return; } if(!P.length) return;
     const items=[]; for(const p of P){ const X=p[6]||{}, S=posSizes(p); let c=[]; try{ c=[posVcode(p,'')]; const pc=posCode&&posCode(p); if(pc) c.push(String(pc)); }catch(e){}
       items.push({n:p[1],cat:(()=>{ try{ return posCat(p); }catch(e){ return 'Other'; } })(),p:posPrice(p),st:(()=>{ try{ return posOut(p)?0:posTot(p); }catch(e){ return posStk(p); } })(),un:X.un||'pc',step:+X.step||((X.un&&!['pc','dozen','box','set','jodi'].includes(X.un))?0.5:1),
-        sz:S.map(o=>({l:o.l,s:+o.s||0,p:+(String(o.p||'').replace(/[^\d.]/g,''))||0,c:posVcode(p,o.l)})),c,im:await thumb(p[3])}); }
+        sz:S.map(o=>({l:o.l,s:+o.s||0,p:+(String(o.p||'').replace(/[^\d.]/g,''))||0,c:posVcode(p,o.l)})),c,b:(()=>{ try{ return +posBuy(p)||0; }catch(e){ return 0; } })(),wp:+X.wp||0,bulk:(X.bulk||[]).filter(s=>+s.f>0&&+s.p>0).map(s=>({f:+s.f,p:+s.p})),im:await thumb(p[3])}); }
     const h=JSON.stringify(items).length+':'+items.map(i=>i.n+i.p+i.st+i.sz.map(s=>s.l+s.s).join('')).join('|'); if(h===lastH) return; lastH=h;
     let S={}; try{ S=shopInfo(); }catch(e){} post({t:'cat',shop:S.nm||window.SHN||'',si:{nm:S.nm||'',addr:S.addr||'',ph:S.ph||'',gst:S.gst||'',terms:S.terms||'',upi:S.upi||''},no:(()=>{ try{ return sdBillNo; }catch(e){ return 0; } })(),items}); }
   setTimeout(cat,6000); setInterval(cat,30000);
@@ -36257,7 +36257,8 @@ body.k9q #ivShO{display:none!important}
   /* ---------- 3) patti me bana bill → asli bill ---------- */
   try{ const _q=window.koBizQ; window.koBizQ=function(q){ const rest=[]; let made=0, sum=0;
       (q||[]).forEach(s=>{ if(!String(s).startsWith('qb|')){ rest.push(s); return; } try{ const d=JSON.parse(String(s).slice(3)); const it={}; (d.it||[]).forEach(x=>{ if(posByName(x.k)) it[x.k]=+x.q; }); if(!Object.keys(it).length) return;
-          bSave(); const keep=BCUR; BILLS.push({c:(BCNT=(+BCNT||BILLS.length)+1),items:it,staff:d.st||undefined}); bLoad(BILLS.length-1); const old=POSPAY; POSPAY=d.pay||'Cash'; if(POSPAY==='Split') window.POSSPLIT={a:'Cash',b:'UPI',x:Math.round(+d.sx||0)}; const g=posCalc().grand;
+          bSave(); const keep=BCUR; const ad=d.ad||{}; const ex=[]; if(+ad.del) ex.push({l:'Delivery',a:+ad.del}); if(+ad.pk) ex.push({l:'Packing',a:+ad.pk}); if(+ad.cpa) ex.push({l:'Coupon '+(ad.cpc||''),a:-(+ad.cpa)}); let adj=null; try{ adj=Object.assign(adjDef(),{gr:+ad.gr||0,gm:'extra',bt:'amt',bv:+ad.dv||0,ex,io:Object.assign({},ad.io||{})}); }catch(e){}
+          BILLS.push({c:(BCNT=(+BCNT||BILLS.length)+1),items:it,staff:d.st||undefined,adj:adj||undefined,k9:{ws:!!d.ws}}); bLoad(BILLS.length-1); const old=POSPAY; POSPAY=d.pay||'Cash'; if(POSPAY==='Split') window.POSSPLIT={a:'Cash',b:'UPI',x:Math.round(+d.sx||0)}; const g=posCalc().grand;
           let cu=null; if(d.cm){ cu=CUSTS.find(x=>x.m===d.cm)||null; if(!cu){ cu={n:d.cn||'Grahak',m:d.cm,due:0,h:[]}; CUSTS.unshift(cu); } try{ IV.next=cu; }catch(e){} } posFinalize(cu); POSPAY=old; if(+d.dd>0&&sdBills[0]){ const dt=new Date(Date.now()-d.dd*864e5).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); sdBills[0][9]=Object.assign({},sdBills[0][9]||{},{dt,dd:+d.dd}); try{ syncToday(); }catch(e){} sdBills[0][3]=dt.replace(/ \d{4}$/,'')+' · '+sdBills[0][3]; } made++; sum+=g; try{ document.getElementById('sdRc').classList.remove('on'); }catch(e){} bLoad(Math.min(keep,BILLS.length-1)); }catch(e){ console.log('qb',e); } });
       if(made){ try{ sdPosGrid(); sdCartUi(); sdPosT(); }catch(e){} T('🧾 Patti se '+made+' bill jude · '+inr(sum)); lastH=''; setTimeout(cat,800); }
       return _q.call(this,rest); }; }catch(e){}
@@ -36342,7 +36343,7 @@ body.k9q #ivShO{display:none!important}
   try{ const it=window.k9Menu; window.k9Menu=function(){ const r=it.apply(this,arguments); try{ const mn=document.querySelector('.k9mn'); if(mn&&!mn.querySelector('.k9cai')) mn.insertAdjacentHTML('beforeend',`<div class="it k9cai" onclick="o2X();setTimeout(k9Ca,150)"><em>📑</em><div><b>CA report (GST)</b><small>Mahine ki saari bikri Excel me — CA ko WhatsApp / email karein</small></div><i>›</i></div>`); }catch(e){} return r; }; }catch(e){}
   /* ---------- 4) patti ko grahak + aaj ka hisaab + UPI ---------- */
   function extra(){ let C=[]; try{ C=CUSTS.slice(0,300).map(c=>({n:c.n,m:String(c.m||''),due:+c.due||0,last:c.h&&c.h[0]?((c.h[0].d||'')+' · '+(c.h[0].it||'')).slice(0,60):'',la:c.h&&c.h[0]?+c.h[0].a||0:0})); }catch(e){}
-    const td={s:0,n:0,cash:0,upi:0,ud:0,pr:0}; try{ sdBills.forEach(r=>{ if(!String(r[0]).startsWith('#')) return; if(r[9]&&+r[9].dd) return; td.n++; td.s+=+r[2]||0; td.pr+=+r[6]||0; const m=r[5]||'Cash'; if(m==='UPI') td.upi+=+r[2]||0; else if(m==='Udhaar') td.ud+=+r[2]||0; else td.cash+=+r[2]||0; }); }catch(e){}
+    const td={s:0,n:0,cash:0,upi:0,ud:0,pr:0,sts:{}}; try{ sdBills.forEach(r=>{ if(!String(r[0]).startsWith('#')) return; if(r[9]&&+r[9].dd) return; td.n++; const sn=(r[9]&&r[9].st)||r.staff; if(sn) td.sts[sn]=(td.sts[sn]||0)+(+r[2]||0); td.s+=+r[2]||0; td.pr+=+r[6]||0; const m=r[5]||'Cash'; if(m==='UPI') td.upi+=+r[2]||0; else if(m==='Udhaar') td.ud+=+r[2]||0; else td.cash+=+r[2]||0; }); }catch(e){}
     let upi=''; try{ upi=shopInfo().upi||''; }catch(e){} let st=[]; try{ st=(JSON.parse(localStorage.getItem('ko_staff')||'null')||[{n:'Ashu'},{n:'Rahul'},{n:'Sana'},{n:'Imran'}]).map(x=>x.n).filter(Boolean); }catch(e){} return {cu:C,td,upi,st}; }
   let lastX=''; setInterval(()=>{ if(!window.KoBiz) return; const x=extra(), h=JSON.stringify(x); if(h===lastX) return; lastX=h; post(Object.assign({t:'cx'},x)); },15000);
   setTimeout(()=>{ if(window.KoBiz){ const x=extra(); lastX=JSON.stringify(x); post(Object.assign({t:'cx'},x)); } },7000);
@@ -36382,5 +36383,12 @@ html.ko-mini .ko-update,html.ko-mini #koUpd,html.ko-mini .upd-pill{display:none!
       try{ if(POSCTX!=='cart') sdShClose(); }catch(e){}
       setTimeout(()=>{ try{ if(POSCTX!=='cart'&&document.querySelector('#sdShOv.on')) sdShClose(); if(Object.keys(sdCart).length) posCart(); else { const g=document.getElementById('sdPos'), b=document.getElementById('sdBody'); if(g&&b) b.scrollTop=Math.max(0,g.getBoundingClientRect().top-b.getBoundingClientRect().top+b.scrollTop-110); } }catch(e){} },900); },400); };
   if(document.readyState==='complete') setTimeout(open,1200); else window.addEventListener('load',()=>setTimeout(open,1200));
+})();
+</script>
+<script id="v357">
+/* ===== v357: bill me staff ka naam (commission ke liye) ===== */
+(function(){
+  try{ const _pf=posFinalize; posFinalize=function(){ const st=(BILLS[BCUR]&&BILLS[BCUR].staff)||''; const n0=sdBills.length; const r=_pf.apply(this,arguments);
+      try{ if(st&&sdBills.length>n0&&sdBills[0]) sdBills[0][9]=Object.assign({},sdBills[0][9]||{},{st}); }catch(e){} return r; }; window.posFinalize=posFinalize; }catch(e){}
 })();
 </script>

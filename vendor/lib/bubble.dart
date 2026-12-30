@@ -8,7 +8,6 @@ import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
 import 'quickbill.dart';
-import 'miniweb.dart';
 import 'ring.dart';
 
 /// Floating patti (flutter_overlay_window 0.4.5 ke hisaab se):
@@ -178,13 +177,12 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
   String? rejecting;
   final Set<String> busy = {};
   bool qb = false; // popup me Quick bill
-  bool mw = true; // Quick bill = ऐप wali screen (WebView); false = chhota native bill
   String? leadAsk, note;
   Map<String, dynamic>? sum;
   double? hQb, hReq;
   String pbNm = '';
-  int get _hNow => (qb ? (hQb ?? (mw ? 580 : 500)) : (hReq ?? _hOpen)).round();
-  int get _wNow => qb ? (mw ? 360 : 350) : _wOpen;
+  int get _hNow => (qb ? (hQb ?? 580) : (hReq ?? _hOpen)).round();
+  int get _wNow => qb ? 360 : _wOpen;
   double pbTot = 0;
   int pbN = 0;
   double? _kbY;
@@ -282,7 +280,6 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
         pbN = (pb['n'] as num?)?.toInt() ?? 0;
         pbNm = '${pb['nm'] ?? ''}';
         hQb ??= p.getDouble('ovHqb');
-        mw = p.getBool('ovMw') ?? true;
         hReq ??= p.getDouble('ovHreq');
       } catch (_) {}
       final P = _maps(w['p']);
@@ -592,6 +589,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
                 row('📒 Udhaar', _rs(s0['ud']), c: const Color(0xFFDC2626)),
                 const Divider(height: 10),
                 row('Munafa', _rs(s0['pr']), c: const Color(0xFF15803D), big: true),
+                ..._staffRows(s0),
                 if ((s0['pend'] as int? ?? 0) > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
@@ -605,6 +603,60 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
         ),
       ),
     );
+  }
+
+  /// staff ki bikri + commission (% par tap karke badlein)
+  List<Widget> _staffRows(Map<String, dynamic> s0) {
+    final sts = (s0['sts'] as Map<String, double>?) ?? {};
+    if (sts.isEmpty) return [];
+    final cm = (s0['cm'] as Map<String, dynamic>?) ?? {};
+    final l = sts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    double totC = 0;
+    final rows = <Widget>[];
+    for (final e in l) {
+      final pc = ((cm[e.key] as num?) ?? 0).toDouble();
+      final c = e.value * pc / 100;
+      totC += c;
+      rows.add(Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(children: [
+          Container(
+              width: 24,
+              height: 24,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: Color(0xFF7C5CFF), shape: BoxShape.circle),
+              child: Text(e.key.isEmpty ? '?' : e.key[0].toUpperCase(), style: _ts(11, FontWeight.w800, Colors.white))),
+          const SizedBox(width: 7),
+          Expanded(child: Text('${e.key} · ${_rs(e.value)}', style: _ts(12, FontWeight.w700, _ink))),
+          GestureDetector(
+            onTap: () async {
+              const steps = [0, 1, 2, 3, 5, 10];
+              final i = steps.indexOf(pc.round());
+              final nx = steps[(i + 1) % steps.length];
+              cm[e.key] = nx;
+              final p = await SharedPreferences.getInstance();
+              await p.setString('ovComm', jsonEncode(cm));
+              setState(() => sum = {...s0, 'cm': cm});
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(color: const Color(0xFFF2EBDD), borderRadius: BorderRadius.circular(8)),
+              child: Text('${pc.round()}% ▾', style: _ts(11, FontWeight.w800, _ink)),
+            ),
+          ),
+          SizedBox(width: 62, child: Text(_rs(c), textAlign: TextAlign.right, style: _ts(12.5, FontWeight.w900, const Color(0xFF7C5CFF)))),
+        ]),
+      ));
+    }
+    return [
+      const Divider(height: 14),
+      Row(children: [
+        Expanded(child: Text('👥 Staff ki bikri · commission', style: _ts(12.5, FontWeight.w800, _ink))),
+        Text(_rs(totC), style: _ts(13, FontWeight.w900, const Color(0xFF7C5CFF))),
+      ]),
+      Text('% par tap karke commission badlein', style: _ts(9.5, FontWeight.w600, _mut)),
+      ...rows,
+    ];
   }
 
   Future<void> _qbSet(bool on) async {
@@ -1110,18 +1162,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
           if (mute) _menuRow('📳 Vibrate karein', val: vib, on: _setVib),
           _menuRow(online ? '🟢 Online (order lein)' : '⏸ Offline', val: online, on: _setOnline),
           _menuRow('🙈 Patti 1 ghanta chhupayein', tap: _hideHour),
-          _menuRow('🧾 Bill — ऐप jaisa (yahin)', tap: () async {
-            final p = await SharedPreferences.getInstance();
-            await p.setBool('ovMw', true);
-            mw = true;
-            await _qbSet(true);
-          }),
-          _menuRow('⚡ Chhota bill (bina internet)', tap: () async {
-            final p = await SharedPreferences.getInstance();
-            await p.setBool('ovMw', false);
-            mw = false;
-            await _qbSet(true);
-          }),
+          _menuRow('🧾 Bill banayein (yahin)', tap: () => _qbSet(true)),
           _menuRow('📊 Aaj ka hisaab', tap: () async {
             final p = await SharedPreferences.getInstance();
             await p.reload();
@@ -1130,12 +1171,28 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
               td = Map<String, dynamic>.from((jsonDecode(p.getString('ovCx') ?? '{}') as Map)['td'] as Map? ?? {});
             } catch (_) {}
             int pend = 0;
+            final sts = <String, double>{};
             try {
-              pend = ((p.getStringList('ovQ') ?? []).where((x) => x.startsWith('qb|'))).length;
+              (td['sts'] as Map? ?? {}).forEach((k, v) => sts['$k'] = (v as num).toDouble());
+            } catch (_) {}
+            try {
+              final qq = (p.getStringList('ovQ') ?? []).where((x) => x.startsWith('qb|')).toList();
+              pend = qq.length;
+              for (final x in qq) {
+                final j = jsonDecode(x.substring(3)) as Map;
+                if (((j['dd'] as num?) ?? 0) > 0) continue;
+                final n = '${j['st'] ?? ''}';
+                if (n.isEmpty) continue;
+                sts[n] = (sts[n] ?? 0) + ((j['g'] as num?) ?? 0).toDouble();
+              }
+            } catch (_) {}
+            Map<String, dynamic> cm = {};
+            try {
+              cm = Map<String, dynamic>.from(jsonDecode(p.getString('ovComm') ?? '{}') as Map);
             } catch (_) {}
             setState(() {
               menu = false;
-              sum = {...td, 'pend': pend};
+              sum = {...td, 'pend': pend, 'sts': sts, 'cm': cm};
             });
           }),
           _menuRow('📦 Mere orders', tap: () => setState(() {
@@ -1165,21 +1222,10 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
               _grab(),
               Expanded(
                 child: qb
-                ? (mw
-                    ? MiniWeb(
-                        onClose: () => _qbSet(false),
-                        onMin: () async => _close(),
-                        onKb: _kb,
-                        onOldBill: () async {
-                          final p = await SharedPreferences.getInstance();
-                          await p.setBool('ovMw', false);
-                          setState(() => mw = false);
-                          await _size(_M.open);
-                        })
-                    : QuickBill(onClose: () => _qbSet(false), onApp: _openApp, queue: _q, onKb: _kb, onMin: () async => _close(), onOrders: () {
+                ? QuickBill(onClose: () => _qbSet(false), onApp: _openApp, queue: _q, onKb: _kb, onMin: () async => _close(), onOrders: () {
                     setState(() => tab = 1);
                     _qbSet(false);
-                  }))
+                  })
                 : Stack(children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),

@@ -1,0 +1,84 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bill · Karo Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{background:#EDE6D8;font-family:Poppins,system-ui,sans-serif;color:#111;padding:14px 12px 30px}
+.w{max-width:420px;margin:0 auto}.inv{background:#fff;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.08);padding:18px 16px}
+.c{text-align:center}.lg{width:44px;height:44px;border-radius:50%;background:#F3EBDD;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:22px}
+h1{font-size:18px;font-weight:800}.mu{font-size:11.5px;color:#555}.bar{background:#000;color:#fff;font-weight:800;font-size:12px;letter-spacing:3px;padding:6px;text-align:center;margin:10px 0 8px}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0}.kv b{font-weight:800}.d{border-top:1px dashed #bbb;margin:9px 0}
+.lab{font-size:10px;font-weight:800;color:#888;letter-spacing:1px}.it{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:12.5px}.it b{font-weight:800}.it small{display:block;color:#555;font-weight:700}
+.tot{background:#000;color:#fff;display:flex;justify-content:space-between;padding:9px 12px;margin-top:8px;font-weight:800}.tot b{font-size:17px}
+.qr{border:1px solid #EFE5D2;border-radius:12px;padding:12px;margin-top:12px;text-align:center}.qr svg{width:190px;height:190px}
+.pay{display:block;margin-top:10px;background:#16A34A;color:#fff;text-decoration:none;font-weight:800;font-size:15px;padding:13px;border-radius:14px;text-align:center}
+.ty{font-size:12px;color:#666;font-weight:700;margin-top:12px}.ft{font-size:10.5px;color:#8A7A5A;text-align:center;margin-top:14px;font-weight:600}
+.err{background:#fff;border-radius:14px;padding:30px 18px;text-align:center;font-weight:700;color:#8A7A5A}
+</style></head><body><div class="w" id="w"></div>
+<script>
+const QRG=(function(){
+ const ECC=[-1,10,16,26,18,24,16,18,22,22,26], BLK=[-1,1,1,1,2,2,4,4,4,5,5];
+ const mul=(x,y)=>{ let z=0; for(let i=7;i>=0;i--){ z=(z<<1)^((z>>>7)*0x11D); z^=((y>>>i)&1)*x; } return z; };
+ const raw=v=>{ let r=(16*v+128)*v+64; if(v>=2){ const a=Math.floor(v/7)+2; r-=(25*a-10)*a-55; if(v>=7) r-=36; } return r; };
+ const dcw=v=>Math.floor(raw(v)/8)-ECC[v]*BLK[v];
+ const div=d=>{ const r=new Array(d).fill(0); r[d-1]=1; let root=1; for(let i=0;i<d;i++){ for(let j=0;j<d;j++){ r[j]=mul(r[j],root); if(j+1<d) r[j]^=r[j+1]; } root=mul(root,2); } return r; };
+ const rem=(data,dv)=>{ const r=new Array(dv.length).fill(0); for(const b of data){ const f=b^r.shift(); r.push(0); dv.forEach((c,i)=>r[i]^=mul(c,f)); } return r; };
+ const align=(v,n)=>{ if(v===1) return []; const a=Math.floor(v/7)+2, st=Math.ceil((v*4+4)/(a*2-2))*2, r=[6]; for(let p=n-7;r.length<a;p-=st) r.splice(1,0,p); return r; };
+ function make(text){
+  const bytes=Array.from(new TextEncoder().encode(text)); let v=1;
+  for(;v<=10;v++){ const cap=dcw(v)*8, need=4+(v<10?8:16)+bytes.length*8; if(need<=cap) break; } if(v>10) throw new Error('too long');
+  const bb=[]; const ap=(val,len)=>{ for(let i=len-1;i>=0;i--) bb.push((val>>>i)&1); };
+  ap(4,4); ap(bytes.length,v<10?8:16); bytes.forEach(b=>ap(b,8)); const cap=dcw(v)*8;
+  ap(0,Math.min(4,cap-bb.length)); ap(0,(8-bb.length%8)%8); for(let p=0xEC;bb.length<cap;p^=0xEC^0x11) ap(p,8);
+  const data=[]; for(let i=0;i<bb.length;i+=8){ let x=0; for(let j=0;j<8;j++) x=(x<<1)|bb[i+j]; data.push(x); }
+  const nb=BLK[v], el=ECC[v], rc=Math.floor(raw(v)/8), ns=nb-rc%nb, sl=Math.floor(rc/nb), dv=div(el), blocks=[]; let k=0;
+  for(let i=0;i<nb;i++){ const d=data.slice(k,k+sl-el+(i<ns?0:1)); k+=d.length; const e=rem(d,dv); if(i<ns) d.push(0); blocks.push(d.concat(e)); }
+  const cw=[]; for(let i=0;i<blocks[0].length;i++) blocks.forEach((b,j)=>{ if(i!==sl-el||j>=ns) cw.push(b[i]); });
+  const n=v*4+17, M=[...Array(n)].map(()=>new Array(n).fill(false)), F=[...Array(n)].map(()=>new Array(n).fill(false));
+  const set=(x,y,d)=>{ M[y][x]=d; F[y][x]=true; };
+  for(let i=0;i<n;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+  [[3,3],[n-4,3],[3,n-4]].forEach(([x,y])=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const d=Math.max(Math.abs(dx),Math.abs(dy)), xx=x+dx, yy=y+dy; if(xx>=0&&xx<n&&yy>=0&&yy<n) set(xx,yy,d!==2&&d!==4); } });
+  const ap2=align(v,n), L=ap2.length; for(let i=0;i<L;i++) for(let j=0;j<L;j++){ if((i===0&&j===0)||(i===0&&j===L-1)||(i===L-1&&j===0)) continue; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) set(ap2[i]+dx,ap2[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1); }
+  const fmt=mask=>{ const d=(0<<3)|mask; let r=d; for(let i=0;i<10;i++) r=(r<<1)^((r>>>9)*0x537); const b=((d<<10)|r)^0x5412, g=i=>((b>>>i)&1)===1;
+   for(let i=0;i<=5;i++) set(8,i,g(i)); set(8,7,g(6)); set(8,8,g(7)); set(7,8,g(8)); for(let i=9;i<15;i++) set(14-i,8,g(i));
+   for(let i=0;i<8;i++) set(n-1-i,8,g(i)); for(let i=8;i<15;i++) set(8,n-15+i,g(i)); set(8,n-8,true); };
+  fmt(0);
+  if(v>=7){ let r=v; for(let i=0;i<12;i++) r=(r<<1)^((r>>>11)*0x1F25); const b=(v<<12)|r; for(let i=0;i<18;i++){ const bt=((b>>>i)&1)===1, a=n-11+i%3, c=Math.floor(i/3); set(a,c,bt); set(c,a,bt); } }
+  let i=0; for(let right=n-1;right>=1;right-=2){ if(right===6) right=5; for(let vt=0;vt<n;vt++) for(let j=0;j<2;j++){ const x=right-j, up=((right+1)&2)===0, y=up?n-1-vt:vt; if(!F[y][x]&&i<cw.length*8){ M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)===1; i++; } } }
+  const MF=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const am=m=>{ for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(!F[y][x]&&MF[m](x,y)) M[y][x]=!M[y][x]; };
+  const pen=()=>{ let p=0, dark=0; for(let a=0;a<n;a++){ let rc=1, cc=1; for(let b=0;b<n;b++){ if(M[a][b]) dark++;
+      if(b>0){ if(M[a][b]===M[a][b-1]){ rc++; if(rc===5) p+=3; else if(rc>5) p++; } else rc=1; if(M[b][a]===M[b-1][a]){ cc++; if(cc===5) p+=3; else if(cc>5) p++; } else cc=1; }
+      if(a<n-1&&b<n-1){ const c=M[a][b]; if(c===M[a][b+1]&&c===M[a+1][b]&&c===M[a+1][b+1]) p+=3; } } }
+    const P1=[1,0,1,1,1,0,1,0,0,0,0], P2=[0,0,0,0,1,0,1,1,1,0,1]; for(let a=0;a<n;a++) for(let b=0;b+11<=n;b++){ let r1=1,r2=1,c1=1,c2=1; for(let k=0;k<11;k++){ const h=M[a][b+k]?1:0, vv=M[b+k][a]?1:0; if(h!==P1[k]) r1=0; if(h!==P2[k]) r2=0; if(vv!==P1[k]) c1=0; if(vv!==P2[k]) c2=0; } p+=40*(r1+r2+c1+c2); }
+    p+=Math.floor(Math.abs(dark*20-n*n*10)/(n*n))*10; return p; };
+  let best=0, bp=1e9; for(let m=0;m<8;m++){ am(m); fmt(m); const p=pen(); if(p<bp){ bp=p; best=m; } am(m); }
+  am(best); fmt(best); return {n,m:M,v};
+ }
+ function svg(text,o){ o=o||{}; const q=make(text), Q=o.quiet==null?4:o.quiet, N=q.n+2*Q; let p='';
+  for(let y=0;y<q.n;y++) for(let x=0;x<q.n;x++) if(q.m[y][x]) p+=`M${x+Q},${y+Q}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}" ${o.px?`width="${o.px}" height="${o.px}"`:''} shape-rendering="crispEdges"><rect width="${N}" height="${N}" fill="${o.bg||'#fff'}"/><path fill="${o.fg||'#17130f'}" d="${p}"/></svg>`; }
+ return {make,svg};
+})();
+
+(function(){
+  const W=document.getElementById('w');
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const R=n=>{ n=Math.round(+n||0); const neg=n<0; return (neg?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN'); };
+  let d=null; try{ let h=(location.hash.match(/d=([^&]+)/)||[])[1]||''; h=h.replace(/-/g,'+').replace(/_/g,'/'); while(h.length%4) h+='=';
+    const bin=atob(h); const bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); d=JSON.parse(new TextDecoder().decode(bytes)); }catch(e){}
+  if(!d){ W.innerHTML='<div class="err">Bill nahi khula — link poora copy karke dobara kholein.</div>'; return; }
+  const pl=y=>y==='UPI'?'Online':(y==='Split'?'Aadha Cash · Aadha Online':y);
+  const sub=(d.i||[]).reduce((a,x)=>a+(+x[1]||0)*(+x[2]||0),0);
+  let h='<div class="inv"><div class="lg">🛍️</div><div class="c"><h1>'+E(d.s)+'</h1>'+(d.a?'<div class="mu">'+E(d.a)+'</div>':'')+(d.p?'<div class="mu">📞 '+E(d.p)+'</div>':'')+(d.g?'<div class="mu">GSTIN: '+E(d.g)+'</div>':'')+'</div>';
+  h+='<div class="bar">'+(d.g?'TAX ':'')+'INVOICE</div><div class="kv"><span>Bill no.</span><b>'+E(d.n)+'</b></div><div class="kv"><span>Date</span><b>'+E(d.d)+'</b></div><div class="kv"><span>Payment</span><b>'+E(pl(d.y))+'</b></div>';
+  h+='<div class="d"></div><div class="lab">BILL TO</div><div style="font-weight:800;font-size:14px">'+E(d.c||'Grahak')+'</div><div class="d"></div>';
+  (d.i||[]).forEach(x=>{ const k=String(x[0]), p=k.split(' · '); h+='<div class="it"><div><b>'+E(p[0])+'</b>'+(p[1]?'<small>Size: '+E(p[1])+'</small>':'')+'<small>'+E(x[1])+' × '+R(x[2])+'</small></div><b>'+R(x[1]*x[2])+'</b></div>'; });
+  h+='<div class="d"></div><div class="kv"><span>Subtotal</span><b>'+R(sub)+'</b></div>';
+  (d.x||[]).forEach(x=>{ h+='<div class="kv"><span>'+E(x[0])+'</span><b>'+(x[1]>0?'+':'')+R(x[1])+'</b></div>'; });
+  h+='<div class="tot"><span>TOTAL</span><b>'+R(d.t)+'</b></div>';
+  if(+d.up>0&&d.u){ const link='upi://pay?pa='+encodeURIComponent(d.u)+'&pn='+encodeURIComponent(d.s||'')+'&am='+(+d.up).toFixed(2)+'&cu=INR&tn='+encodeURIComponent('Bill '+(d.n||''));
+    h+='<div class="qr">'+QRG.svg(link,{quiet:1})+'<div style="font-weight:800;margin-top:6px">Scan karke '+R(d.up)+' pay karein</div><div class="mu">UPI: '+E(d.u)+'</div><div class="mu">PhonePe · GPay · Paytm · BHIM</div><a class="pay" href="'+link+'">📲 '+R(d.up)+' abhi pay karein</a></div>'; }
+  h+='<div class="c ty">Dhanyavaad 🙏 Phir aaiye</div></div><div class="ft">Powered by Karo Online · Filipra Private Limited</div>';
+  W.innerHTML=h; document.title='Bill '+(d.n||'')+' · '+(d.s||'');
+})();
+</script></body></html>

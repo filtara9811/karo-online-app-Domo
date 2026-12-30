@@ -219,6 +219,51 @@ Future<void> bgMain(ServiceInstance service) async {
     try {
       final p = await SharedPreferences.getInstance();
       await p.reload();
+      // Raat 9 baje: aaj ka hisaab (din me ek baar)
+      try {
+        final now = DateTime.now();
+        final day = '${now.year}-${now.month}-${now.day}';
+        if (now.hour >= 21 && now.hour < 23 && p.getString('sumDay') != day && (p.getBool('sum9') ?? true)) {
+          await p.setString('sumDay', day);
+          Map td = {};
+          try {
+            td = ((jsonDecode(p.getString('ovCx') ?? '{}') as Map)['td'] as Map?) ?? {};
+          } catch (_) {}
+          String rs(dynamic v) {
+            final n = ((v as num?) ?? 0).round();
+            return '₹${n.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d\d)+\d$)'), (m) => '${m[1]},')}';
+          }
+          double ps = 0;
+          int pn = 0;
+          for (final x in (p.getStringList('ovQ') ?? []).where((x) => x.startsWith('qb|'))) {
+            try {
+              final j = jsonDecode(x.substring(3)) as Map;
+              if (((j['dd'] as num?) ?? 0) > 0) continue;
+              ps += ((j['g'] as num?) ?? 0).toDouble();
+              pn++;
+            } catch (_) {}
+          }
+          final low = <String>[];
+          try {
+            for (final it in ((jsonDecode(p.getString('ovCat') ?? '{}') as Map)['items'] as List? ?? [])) {
+              final st = ((it as Map)['st'] as num?) ?? 0;
+              if (st <= 3) low.add('${it['n']}'.split(' – ').first);
+            }
+          } catch (_) {}
+          final s = ((td['s'] as num?) ?? 0) + ps;
+          final n = ((td['n'] as num?) ?? 0) + pn;
+          final body = 'Bikri ${rs(s)} · $n bill\n💵 Cash ${rs(td['cash'])} · 📲 Online ${rs(td['upi'])} · 📒 Udhaar ${rs(td['ud'])}\nMunafa ${rs(td['pr'])}'
+              '${low.isNotEmpty ? '\n⚠️ Kam stock: ${low.take(4).join(', ')}${low.length > 4 ? ' +${low.length - 4}' : ''}' : ''}';
+          await fln.show(
+            9921,
+            '📊 Aaj ka hisaab — ${rs(s)}',
+            body,
+            NotificationDetails(
+                android: AndroidNotificationDetails('ko_sum', 'Raat ka hisaab', importance: Importance.high, priority: Priority.high, styleInformation: BigTextStyleInformation(body))),
+            payload: 'sum:',
+          );
+        }
+      } catch (_) {}
       if (!(p.getBool('online') ?? true)) return;
       // Patti ka chaukidaar: ऐप band ho aur patti Android ne hata di ho to wapas lagao (~har 30 sec)
       if (st % 4 == 0 && !(p.getBool('appFg') ?? false)) {
