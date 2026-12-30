@@ -6011,7 +6011,7 @@ span.vd-k.k-wholesaler{background:#2F6FD6!important}span.vd-k.k-manufacturer{bac
         <div class="sd-shopcard"><div class="ssc-l"><div class="ssc-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#17130f" stroke-width="1.700" stroke-linejoin="round"><path d="M3 9l1.500-5h15L21 9v2a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0zM5 14v6h14v-6"/></svg></div><div><b id="sdShop2">Karo Shop</b><small>karo.online/ashu-qureshi</small><span class="ssc-tap">Tap karke dukaan dekhein ›</span></div></div>
           <label class="sd-sw"><input type="checkbox" checked onchange="toast(this.checked?'Shop open ✓':'Shop closed')"><i></i></label></div>
         <div class="sd-tiles sd-t2" id="sdPosT"></div>
-        <div class="sd-sec"><b>POS · Naya bill</b><button class="pos-set" onclick="posSettings()">⚙️ Dukaan edit</button></div>
+        <div class="sd-sec"><b>बिलिंग · नया बिल</b><button class="pos-set" onclick="posSettings()">⚙️ Dukaan edit</button></div>
         <div class="pos-cats" id="posCats"></div>
         <div class="pos-hint">Tap = cart mein jodein · Long press = edit</div>
         <div class="sd-pos" id="sdPos"></div>
@@ -11982,9 +11982,10 @@ function posSync(p){ const t=posTot(p); p[4]=t; if(p[6]) p[6].stock=t; }
 function posRefreshAll(){ try{ sdPosT(); sdPosGrid(); sdCartUi(); }catch(e){} try{ if(typeof shCur!=='undefined') bpCat(shCur,bpCatI,true); }catch(e){} }
 /* ---------- POS grid + size picker ---------- */
 sdPosGrid=function(){ const P=posP(), el=document.getElementById('sdPos'); if(!el||typeof sdCart==='undefined'||!sdCart) return;
-  const cats=['All'].concat([...new Set(P.map(posCat))]); if(!cats.includes(POSC)) POSC='All';
-  document.getElementById('posCats').innerHTML='<button class="posScanB" onclick="posScan(&quot;pos&quot;)">📷 Scan</button>'+cats.map(c=>`<button class="${c===POSC?'on':''}" onclick="POSC=this.dataset.c;sdPosGrid()" data-c="${c.replace(/"/g,'&quot;')}">${c}<em>${c==='All'?P.length:P.filter(p=>posCat(p)===c).length}</em></button>`).join('');
-  el.innerHTML=P.map((p,j)=>[p,j]).filter(([p])=>POSC==='All'||posCat(p)===POSC).map(([p,j])=>{ const s=posStk(p), q=posCartQ(p), off=posOut(p);
+  const inC=(p,c)=>window.posInCat?posInCat(p,c):posCat(p)===c, lb=c=>window.koCatLabel?koCatLabel(c):c;
+  const cats=['All'].concat(window.koCatOrder?koCatOrder(P):[...new Set(P.map(posCat))]); if(!cats.includes(POSC)) POSC='All';
+  document.getElementById('posCats').innerHTML='<button class="posScanB" onclick="posScan(&quot;pos&quot;)">📷 स्कैन</button>'+cats.map(c=>`<button class="${c===POSC?'on':''}" onclick="POSC=this.dataset.c;sdPosGrid()" data-c="${c.replace(/"/g,'&quot;')}">${lb(c)}<em>${c==='All'?P.length:P.filter(p=>inC(p,c)).length}</em></button>`).join('')+(window.koCatMgr?'<button class="kcAddB" onclick="koCatMgr()"><i>＋</i>कैटेगरी</button>':'');
+  el.innerHTML=P.map((p,j)=>[p,j]).filter(([p])=>POSC==='All'||inC(p,POSC)).map(([p,j])=>{ const s=posStk(p), q=posCartQ(p), off=posOut(p);
     return `<div class="sd-pi ${s<=0?'off':''}" data-j="${j}">${q?`<span class="q">${q}</span>`:''}<div class="e">${posIc(p)}</div><b>${p[1]}</b><small class="${s!==Infinity&&s<=5?'lo':''}">₹${posPrice(p)}${off?' · OFF':(s<=0?' · Out':(s!==Infinity?' · '+s+' pcs':''))}</small></div>`; }).join('')||'<div style="grid-column:1/-1;text-align:center;color:#a39a86;font-weight:700;padding:24px">Is category mein koi product nahi</div>'; };
 function sdAdd(j,sz){ const p=posP()[j]; if(!p) return; const S=posSizes(p);
   if(posOut(p)){ toast('Ye product OFF hai — out of stock'); return; }
@@ -18905,7 +18906,7 @@ window.a9Save=function(again){ vals(); const name=F.name.trim(), sell=+F.sell||0
 /* ---------- POS header: tiny search chip + Add product ---------- */
 function posHead(){ const sec=document.querySelector('#sdT1 .sd-sec'); if(!sec||sec.querySelector('.a9-add')) return;
   let n=42; try{ const s=document.querySelector('#v8i .v8i-h strong'); if(s) n=parseInt(s.textContent)||n; }catch(e){}
-  sec.insertAdjacentHTML('beforeend',`<button class="a9-srch" onclick="a9Srch(this)">🔎 ${n}</button><button class="a9-add" onclick="a9Open()"><i>＋</i>Add product</button>`); }
+  sec.insertAdjacentHTML('beforeend',`<button class="a9-srch" onclick="a9Srch(this)">🔎 ${n}</button><button class="a9-add" onclick="a9Open()"><i>＋</i>नया सामान</button>`); }
 window.a9Srch=function(el){ const v=document.getElementById('v8i'); const K=v?[...v.querySelectorAll('.v8i-k span')].map(s=>s.innerHTML):[]; const n=v?(v.querySelector('.v8i-h strong')||{}).textContent:'42';
   if(typeof s4Show==='function') s4Show(el,`<div class="s4p-h"><em style="background:#EDE9FE">🔎</em><div><b>Search se aaye log</b><small>Is hafte · ye shabd dhoondh kar aaye</small></div><strong style="color:#6D28D9">${n}</strong></div><div class="v8i-k" style="margin-top:4px">${K.map(k=>`<span>${k}</span>`).join('')}</div><div class="s4p-a"><button class="p" onclick="s4Close();toast('📢 Ads: in shabdon par upar aayein (jald)')">📢 Upar dikhein</button><button onclick="s4Close()">Theek hai</button></div>`); };
 /* ---------- inventory polish ---------- */
@@ -19211,67 +19212,165 @@ const _ls=posLabSheet; posLabSheet=function(){ const r=_ls.apply(this,arguments)
     act.outerHTML=`<div class="dv-prt"><button class="s" onclick="toast('Label PDF download ho gaya ✓')">⬇ PDF</button>${d?`<button class="p" onclick="dvPrint(${tot})">🖨 ${esc(d.name)} par print</button>`:`<button class="p" onclick="dvOpen('label')">＋ Printer jodein</button>`}</div><div id="dvPP"></div>${d?`<div style="font-size:11px;color:#8a8070;font-weight:700;text-align:center;margin-top:8px">${d.set.size} mm · ${d.set.dpi} DPI · gaadhapan ${d.set.dark} · <a style="color:#C2540A;cursor:pointer" onclick="dvSet('${d.id}')">printer settings</a></div>`:''}`; } return r; };
 window.dvPrint=function(n){ const d=DVget('label'); const box=document.getElementById('dvPP'); if(!d||!box) return; let i=0; box.innerHTML=`<div class="dv-pp"><b>🖨 ${esc(d.name)} par print ho raha hai…</b><small id="dvPPt">0 / ${n} labels</small><i><u id="dvPPb"></u></i></div>`;
   const t=setInterval(()=>{ i=Math.min(n,i+Math.max(1,Math.round(n/12))); const a=document.getElementById('dvPPt'), b=document.getElementById('dvPPb'); if(!a){ clearInterval(t); return; } a.textContent=i+' / '+n+' labels'; b.style.width=(i/n*100)+'%'; if(i>=n){ clearInterval(t); a.textContent='✅ '+n+' labels print ho gaye'; setTimeout(()=>{ try{ labDone(n); }catch(e){} },900); } },220); };
-/* ================= ADD PRODUCT with colour variants (replaces a9Open) ================= */
-const TYPES=[['tee','👕','T-shirt'],['shirt','👔','Shirt'],['jeans','👖','Jeans'],['trouser','👖','Trouser'],['jacket','🧥','Jacket'],['kurta','🥻','Kurta'],['kurti','👚','Kurti'],['saree','🥻','Saree'],['dress','👗','Dress'],['frock','👗','Frock'],['kidtee','👕','Kids tee']];
-const SZ={tee:['S','M','L','XL','XXL'],shirt:['38','40','42','44'],jeans:['28','30','32','34','36'],trouser:['28','30','32','34','36'],jacket:['M','L','XL','XXL'],kurta:['M','L','XL','XXL'],kurti:['S','M','L','XL'],saree:['Free'],dress:['S','M','L'],frock:['2-3Y','4-5Y','6-7Y','8-9Y'],kidtee:['2-3Y','4-5Y','6-7Y']};
+/* ================= ADD PRODUCT (v362): कई कैटेगरी, कई टाइप, अपनी कैटेगरी/टाइप/रंग, खूबियाँ ================= */
+const TYPES0=[['tee','👕','टी-शर्ट'],['shirt','👔','शर्ट'],['jeans','👖','जींस'],['trouser','👖','ट्राउज़र'],['jacket','🧥','जैकेट'],['kurta','🥻','कुर्ता'],['kurti','👚','कुर्ती'],['saree','🥻','साड़ी'],['dress','👗','ड्रेस'],['frock','👗','फ़्रॉक'],['kidtee','👕','बच्चों की टी-शर्ट']];
+const SZ0={tee:['S','M','L','XL','XXL'],shirt:['38','40','42','44'],jeans:['28','30','32','34','36'],trouser:['28','30','32','34','36'],jacket:['M','L','XL','XXL'],kurta:['M','L','XL','XXL'],kurti:['S','M','L','XL'],saree:['Free'],dress:['S','M','L'],frock:['2-3Y','4-5Y','6-7Y','8-9Y'],kidtee:['2-3Y','4-5Y','6-7Y']};
+const CAT0=[{n:'Men',ic:'👔',t:['shirt','tee','jeans','trouser','jacket','kurta']},{n:'Women',ic:'👗',t:['kurti','saree','dress','kurta']},{n:'Kids',ic:'🧒',t:['frock','kidtee']}];
+const CATHI={All:'सब',Men:'पुरुष',Women:'महिला',Kids:'बच्चे',Other:'अन्य'};
+window.koCatLabel=c=>CATHI[c]||c;
+const LSJ=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(e){ return d; } };
+const LSW=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+function typesAll(){ let T=LSJ('ko_types',null); if(!Array.isArray(T)){ T=TYPES0.map(t=>({id:t[0],ic:t[1],n:t[2],sz:SZ0[t[0]].slice()})); LSW('ko_types',T); } return T; }
+function catsAll(){ let C=LSJ('ko_cats',null); if(!Array.isArray(C)){ C=JSON.parse(JSON.stringify(CAT0)); LSW('ko_cats',C); }
+  try{ posP().forEach(p=>{ const k=posCat(p); if(k&&k!=='Other'&&!C.some(c=>c.n===k)) C.push({n:k,ic:'🛍️',t:[]}); }); }catch(e){} return C; }
+window.koCatsAll=catsAll; window.koTypesAll=typesAll;
+window.posInCat=(p,c)=>posCat(p)===c||(((p[6]&&p[6].cats)||[]).includes(c));
+window.koCatIcons=function(){ try{ const C=catsAll(); document.querySelectorAll('#posCats button[data-c]').forEach(b=>{ if(b.querySelector('img,.kci')) return; const c=C.find(x=>x.n===b.dataset.c); if(c&&c.ic) b.insertAdjacentHTML('afterbegin',`<span class="kci">${c.ic}</span>`); }); }catch(e){} };
+setTimeout(()=>{ try{ const _g=window.sdPosGrid; window.sdPosGrid=sdPosGrid=function(){ const r=_g.apply(this,arguments); koCatIcons(); return r; }; }catch(e){} },3000);
+window.koCatOrder=function(P){ const have=new Set(); (P||[]).forEach(p=>{ have.add(posCat(p)); ((p[6]&&p[6].cats)||[]).forEach(c=>have.add(c)); }); const out=[]; catsAll().forEach(c=>{ out.push(c.n); have.delete(c.n); }); have.forEach(c=>out.push(c)); return out; };
+const typeOf=id=>typesAll().find(t=>t.id===id);
+/* रंग: पहले वाले 12 + दुकानदार के अपने */
 const COLS=[['Navy','#24365f'],['Black','#1f1f1f'],['White','#f4f4f1'],['Red','#c0392b'],['Maroon','#8a2433'],['Pink','#e26aa0'],['Yellow','#f2c230'],['Green','#2f8f5b'],['Sky Blue','#8fb6dc'],['Beige','#d8c3a0'],['Grey','#8c8c8c'],['Mustard','#d4a52a']];
+LSJ('ko_cols',[]).forEach(c=>{ if(c&&c[0]&&!COLS.some(x=>x[0]===c[0])) COLS.push(c); });
+const MORECOL=[['Cream','#f3e9d2'],['Off White','#faf7ef'],['Peach','#f6b89a'],['Coral','#f2755e'],['Rust','#b5532a'],['Wine','#6d1f33'],['Purple','#6f3fa0'],['Lavender','#b9a3dc'],['Teal','#1f7f7a'],['Olive','#6b7a2e'],['Mint','#a8dcc0'],['Brown','#6b4426'],['Gold','#c9a227'],['Silver','#c0c0c0'],['Orange','#ec7a1c'],['Royal Blue','#2a4fb5']];
+const ATQ=['कपड़ा','पैटर्न','फ़िट','बाजू','गला','काम (वर्क)'];
 let F=null;
-const blank=()=>({imgs:{},name:'',cat:'Men',type:'tee',sell:'',mrp:'',buy:'',sizes:SZ.tee.slice(),cols:[0],ac:0,q:{0:{}},brand:'',pub:true});
-const cats=()=>{ let c=['Men','Women','Kids']; try{ posP().forEach(p=>{ const k=posCat(p); if(k&&!c.includes(k)) c.push(k); }); }catch(e){} if(F&&!c.includes(F.cat)) c.push(F.cat); return c; };
+const blank=()=>{ const c=catsAll()[0]||{n:'Men',t:['tee']}; const t=(c.t&&c.t[0])||'tee'; return {imgs:{},name:'',cats:[c.n],types:[t],sell:'',mrp:'',buy:'',sizes:((typeOf(t)||{}).sz||['S','M','L','XL']).slice(),cols:[0],ac:0,q:{0:{}},brand:'',pub:true,at:[]}; };
 const qty=(ci)=>Object.values(F.q[ci]||{}).reduce((a,b)=>a+(+b||0),0);
-const img=(ci)=>(F.imgs[ci]&&F.imgs[ci][0])||clSvg(F.type,COLS[ci][1]);
-function vals(){ const o=document.getElementById('a9Ov'); if(!o) return; const g=id=>{ const e=o.querySelector('#'+id); return e?e.value:null; }; ['name:a9N','sell:a9S','mrp:a9M','buy:a9B','brand:a9Br'].forEach(x=>{ const [k,id]=x.split(':'); const v=g(id); if(v!==null) F[k]=v; }); }
+const img=(ci)=>(F.imgs[ci]&&F.imgs[ci][0])||clSvg(F.types[0]||'tee',COLS[ci][1]);
+function vals(){ const o=document.getElementById('a9Ov'); if(!o) return; const g=id=>{ const e=o.querySelector('#'+id); return e?e.value:null; }; ['name:a9N','sell:a9S','mrp:a9M','buy:a9B','brand:a9Br'].forEach(x=>{ const [k,id]=x.split(':'); const v=g(id); if(v!==null) F[k]=v; });
+  o.querySelectorAll('.a9-at [data-k]').forEach(r=>{ const i=+r.dataset.k; if(F.at[i]){ F.at[i][0]=r.querySelector('.k').value; F.at[i][1]=r.querySelector('.v').value; } }); }
+const mgTxt=(s,b)=>{ const m=s&&b?Math.round((s-b)/s*100):null; return [m,m==null?'ख़रीद दाम डालें — मुनाफ़ा अपने आप दिखेगा':m<0?'⚠ ख़रीद से कम दाम — नुकसान '+m+'%':'✓ मुनाफ़ा '+m+'% · हर पीस पर '+inr(s-b)]; };
+function typesFor(){ const C=catsAll(), T=typesAll(); const ids=[]; F.cats.forEach(n=>{ const c=C.find(x=>x.n===n); (c&&c.t||[]).forEach(id=>{ if(!ids.includes(id)) ids.push(id); }); }); F.types.forEach(id=>{ if(!ids.includes(id)) ids.push(id); });
+  return (ids.length?ids.map(id=>T.find(t=>t.id===id)).filter(Boolean):T); }
 window.a9Open=function(){ F=blank(); b9R(false); };
 window.b9R=function(keep){ if(keep!==false) vals(); let o=document.getElementById('a9Ov'); if(!o){ o=document.createElement('div'); o.id='a9Ov'; o.className='sjp-ov'; o.style.zIndex=9995; o.onclick=e=>{ if(e.target===o) o.remove(); }; document.body.appendChild(o); }
-  const sc=(o.querySelector('.a9s-bd')||{}).scrollTop||0, s=+F.sell||0, b=+F.buy||0, m=s&&b?Math.round((s-b)/s*100):null, ac=F.ac, all=F.cols.reduce((a,c)=>a+qty(c),0);
-  const im=F.imgs[ac]||[];
-  o.innerHTML=`<div class="a9s"><div class="a9s-hd"><em>＋</em><div><b>Naya product jodein</b><small>Ek design · kai rang · har rang ka size-wise stock</small></div><button onclick="document.getElementById('a9Ov').remove()">✕</button></div>
+  const sc=(o.querySelector('.a9s-bd')||{}).scrollTop||0, s=+F.sell||0, b=+F.buy||0, [m,mt]=mgTxt(s,b), ac=F.ac, all=F.cols.reduce((a,c)=>a+qty(c),0);
+  const im=F.imgs[ac]||[], C=catsAll(), TT=typesFor(), cl=n=>koCatLabel(n);
+  o.innerHTML=`<div class="a9s"><div class="a9s-hd"><em>＋</em><div><b>नया सामान जोड़ें</b><small>एक डिज़ाइन · कई रंग · हर रंग का साइज़ वाला स्टॉक</small></div><button onclick="document.getElementById('a9Ov').remove()">✕</button></div>
    <div class="a9s-bd">
-    <div class="a9-l">PRODUCT KA NAAM</div><input class="a9-in" id="a9N" value="${esc(F.name)}" placeholder="jaise Round Neck Tee">
-    <div class="a9-l">CATEGORY</div><div class="a9-c">${cats().map(c=>`<button class="${F.cat===c?'on':''}" onclick="b9Set('cat','${esc(c)}')">${esc(c)}</button>`).join('')}<button class="nw" onclick="b9NewCat()">＋ Nayi</button></div>
-    <div class="a9-l">SUB-CATEGORY / TYPE</div><div class="a9-c">${TYPES.map(t=>`<button class="${F.type===t[0]?'on':''}" onclick="b9Type('${t[0]}')">${t[1]} ${t[2]}</button>`).join('')}</div>
-    <div class="a9-l">DAAM <i>sab rangon ke liye same</i></div><div class="a9-p3"><label><small>BECHNE KA ₹</small><input id="a9S" type="number" inputmode="numeric" value="${esc(F.sell)}" placeholder="349" oninput="b9Mg()"></label><label><small>MRP ₹</small><input id="a9M" type="number" inputmode="numeric" value="${esc(F.mrp)}" placeholder="599"></label><label><small>KHARID ₹</small><input id="a9B" type="number" inputmode="numeric" value="${esc(F.buy)}" placeholder="190" oninput="b9Mg()"></label></div>
-    <div class="a9-mg ${m!=null&&m<0?'bad':''}" id="a9Mg">${m==null?'Kharid daam daalein — margin apne-aap dikhega':m<0?'⚠ Kharid se kam daam — nuksaan '+m+'%':'✓ Margin '+m+'% · har piece par '+inr(s-b)}</div>
-    <div class="a9-l">RANG <i>jitne rang hain sab chunein · ${F.cols.length} chune</i></div>
-    <div class="a9v-c">${COLS.map((c,i)=>{ const sel=F.cols.includes(i); return `<button class="${sel?'sel':''} ${ac===i?'act':''}" onclick="b9Col(${i})"><i style="background:${c[1]}"></i><small>${c[0]}</small>${sel&&qty(i)?`<em>${qty(i)}</em>`:''}</button>`; }).join('')}</div>
-    <div class="a9-l">SIZE-WISE STOCK <i>${all} pcs kul · value ${inr(all*b)}</i></div>
-    ${F.cols.length>1?`<div class="a9v-tb">${F.cols.map(c=>`<button class="${ac===c?'on':''}" onclick="b9Ac(${c})"><i style="background:${COLS[c][1]}"></i>${COLS[c][0]} · ${qty(c)}</button>`).join('')}</div>`:''}
+    <div class="a9-l">सामान का नाम</div><input class="a9-in" id="a9N" value="${esc(F.name)}" placeholder="जैसे Round Neck Tee">
+    <div class="a9-l">कैटेगरी <i>एक से ज़्यादा चुन सकते हैं · <a style="color:#C2540A;cursor:pointer" onclick="koCatMgr()">✏️ बदलें</a></i></div>
+    <div class="a9-c">${C.map(c=>`<button class="${F.cats.includes(c.n)?'on':''}" onclick="b9Cat('${esc(c.n).replace(/'/g,"\\'")}')">${F.cats.includes(c.n)?'✓ ':''}${c.ic||''} ${esc(cl(c.n))}</button>`).join('')}<button class="nw" onclick="koCatNew()">＋ नई कैटेगरी</button></div>
+    <div class="a9-l">टाइप / सब-कैटेगरी <i>${esc(F.cats.map(cl).join(' · ')||'सब')}</i></div>
+    <div class="a9-c">${TT.map(t=>`<button class="${F.types.includes(t.id)?'on':''}" onclick="b9Type('${t.id}')">${F.types.includes(t.id)?'✓ ':''}${t.ic||''} ${esc(t.n)}</button>`).join('')}<button class="nw" onclick="koTypeNew()">＋ नया टाइप</button></div>
+    <div class="a9-l">दाम <i>सब रंगों के लिए एक</i></div><div class="a9-p3"><label><small>बेचने का ₹</small><input id="a9S" type="number" inputmode="numeric" value="${esc(F.sell)}" placeholder="349" oninput="b9Mg()"></label><label><small>MRP ₹</small><input id="a9M" type="number" inputmode="numeric" value="${esc(F.mrp)}" placeholder="599"></label><label><small>ख़रीद ₹</small><input id="a9B" type="number" inputmode="numeric" value="${esc(F.buy)}" placeholder="190" oninput="b9Mg()"></label></div>
+    <div class="a9-mg ${m!=null&&m<0?'bad':''}" id="a9Mg">${mt}</div>
+    <div class="a9-l">रंग <i>जितने रंग हैं सब चुनें · ${F.cols.length} चुने</i></div>
+    <div class="a9v-c">${COLS.map((c,i)=>{ const sel=F.cols.includes(i); return `<button class="${sel?'sel':''} ${ac===i?'act':''}" onclick="b9Col(${i})"><i style="background:${c[1]}"></i><small>${esc(c[0])}</small>${sel&&qty(i)?`<em>${qty(i)}</em>`:''}</button>`; }).join('')}<button onclick="koColMore()"><i style="background:conic-gradient(#e74c3c,#f1c40f,#2ecc71,#3498db,#9b59b6,#e74c3c);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900">＋</i><small>और रंग</small></button></div>
+    <div class="a9-l">साइज़ वाला स्टॉक <i>कुल ${all} पीस · माल ${inr(all*b)}</i></div>
+    ${F.cols.length>1?`<div class="a9v-tb">${F.cols.map(c=>`<button class="${ac===c?'on':''}" onclick="b9Ac(${c})"><i style="background:${COLS[c][1]}"></i>${esc(COLS[c][0])} · ${qty(c)}</button>`).join('')}</div>`:''}
     <div class="a9-sz">${F.sizes.map(k=>{ const v=+(F.q[ac]||{})[k]||0; return `<div class="${v?'':'z'}"><b>${esc(k)}</b><button onclick="b9Q('${esc(k)}',-1)">−</button><input type="number" inputmode="numeric" value="${v}" onchange="b9QS('${esc(k)}',this.value)"><button onclick="b9Q('${esc(k)}',1)">+</button></div>`; }).join('')}</div>
-    <div class="a9-c" style="margin-top:7px"><button class="nw" onclick="b9NewSz()">＋ Aur size</button>${F.cols.length>1?`<button class="a9v-cp" onclick="b9Copy()">⧉ ${COLS[ac][0]} ka stock sab rangon me copy</button>`:''}</div>
-    <div class="a9-l">${COLS[ac][0].toUpperCase()} KI PHOTOS <i>har rang ki alag photo</i></div>
-    <div class="a9-ph">${im.map((u,i)=>`<div style="background-image:url('${u}')"><button onclick="b9Rm(${i})">✕</button>${i===0?'<span>COVER</span>':''}</div>`).join('')}${im.length<4?`<label><input type="file" accept="image/*" multiple hidden onchange="b9Img(this)"><em>📷</em>+ Photo</label>`:''}${!im.length?`<div style="background-image:url('${img(ac)}');border-style:dashed"><span>AI DEMO</span></div>`:''}</div>
-    <div class="a9-l">BRAND <i>optional</i></div><input class="a9-in" id="a9Br" value="${esc(F.brand)}" placeholder="jaise Urban Cotton">
-    <label class="a9-pub"><div><b>🌐 Online dukaan par publish</b><small>Sab rang ek product page par · POS me hamesha</small></div><input type="checkbox" ${F.pub?'checked':''} onchange="b9Pub(this.checked)"><u></u></label>
-    <div class="a9-l">PREVIEW <i>${F.cols.length} product banenge</i></div>${F.cols.map(c=>`<div class="a9-pv"><i style="background-image:url('${img(c)}')"></i><div><b>${esc(F.name||'Product')} – ${COLS[c][0]}</b><small>${esc(F.cat)} · ${F.sizes.filter(k=>+(F.q[c]||{})[k]).map(k=>k+':'+F.q[c][k]).join(' ')||'stock 0'}</small></div><strong>${s?inr(s):'₹—'}</strong></div>`).join('')}
+    <div class="a9-c" style="margin-top:7px"><button class="nw" onclick="b9NewSz()">＋ और साइज़</button>${F.cols.length>1?`<button class="a9v-cp" onclick="b9Copy()">⧉ ${esc(COLS[ac][0])} का स्टॉक सब रंगों में</button>`:''}</div>
+    <div class="a9-l">${esc(COLS[ac][0])} की फ़ोटो <i>हर रंग की अलग फ़ोटो</i></div>
+    <div class="a9-ph">${im.map((u,i)=>`<div style="background-image:url('${u}')"><button onclick="b9Rm(${i})">✕</button>${i===0?'<span>कवर</span>':''}</div>`).join('')}${im.length<4?`<label><input type="file" accept="image/*" multiple hidden onchange="b9Img(this)"><em>📷</em>+ फ़ोटो</label>`:''}${!im.length?`<div style="background-image:url('${img(ac)}');border-style:dashed"><span>नमूना</span></div>`:''}</div>
+    <div class="a9-l">और जानकारी (खूबियाँ) <i>चाहें तो — जैसे कपड़ा: Cotton</i></div>
+    <div class="a9-at">${F.at.map((a,i)=>`<div class="r" data-k="${i}"><input class="k" value="${esc(a[0])}" placeholder="नाम"><input class="v" value="${esc(a[1])}" placeholder="जैसे Cotton"><button onclick="b9AtDel(${i})">✕</button></div>`).join('')}</div>
+    <div class="a9-c">${ATQ.filter(k=>!F.at.some(a=>a[0]===k)).map(k=>`<button class="nw" onclick="b9At('${k}')">＋ ${k}</button>`).join('')}<button class="nw" onclick="b9At('')">＋ अपनी</button></div>
+    <div class="a9-l">ब्रांड <i>चाहें तो</i></div><input class="a9-in" id="a9Br" value="${esc(F.brand)}" placeholder="जैसे Urban Cotton">
+    <label class="a9-pub"><div><b>🌐 ऑनलाइन दुकान पर दिखाएँ</b><small>सब रंग एक पेज पर · बिलिंग में हमेशा</small></div><input type="checkbox" ${F.pub?'checked':''} onchange="b9Pub(this.checked)"><u></u></label>
+    <div class="a9-l">प्रीव्यू <i>${F.cols.length} सामान बनेंगे</i></div>${F.cols.map(c=>`<div class="a9-pv"><i style="background-image:url('${img(c)}')"></i><div><b>${esc(F.name||'सामान')} – ${esc(COLS[c][0])}</b><small>${esc(F.cats.map(cl).join(', '))} · ${F.sizes.filter(k=>+(F.q[c]||{})[k]).map(k=>k+':'+F.q[c][k]).join(' ')||'स्टॉक 0'}</small></div><strong>${s?inr(s):'₹—'}</strong></div>`).join('')}
    </div>
-   <div class="a9s-ft"><button class="s" onclick="b9Save(1)">Save + naya</button><button class="p" onclick="b9Save(0)">✓ Save ${F.cols.length>1?F.cols.length+' rang':''} & publish</button></div></div>`;
+   <div class="a9s-ft"><button class="s" onclick="b9Save(1)">सेव + नया</button><button class="p" onclick="b9Save(0)">✓ सेव करें${F.cols.length>1?' ('+F.cols.length+' रंग)':''}</button></div></div>`;
   o.querySelector('.a9s-bd').scrollTop=sc; };
 window.b9Set=(k,v)=>{ vals(); F[k]=v; b9R(false); };
 window.b9Pub=v=>{ F.pub=v; };
-window.b9Type=t=>{ vals(); F.type=t; F.sizes=SZ[t].slice(); b9R(false); };
+function sizesFromTypes(){ const out=[]; F.types.forEach(id=>{ ((typeOf(id)||{}).sz||[]).forEach(z=>{ if(!out.includes(z)) out.push(z); }); }); return out.length?out:['Free']; }
+window.b9Cat=n=>{ vals(); if(F.cats.includes(n)){ if(F.cats.length>1) F.cats=F.cats.filter(x=>x!==n); } else F.cats.push(n); b9R(false); };
+window.b9Type=t=>{ vals(); if(F.types.includes(t)){ if(F.types.length>1) F.types=F.types.filter(x=>x!==t); } else F.types.push(t); F.sizes=sizesFromTypes(); b9R(false); };
 window.b9Col=i=>{ vals(); if(F.cols.includes(i)){ if(F.ac===i||F.cols.length===1){ if(F.cols.length>1){ F.cols=F.cols.filter(c=>c!==i); F.ac=F.cols[0]; } } else F.ac=i; } else { F.cols.push(i); F.q[i]=F.q[i]||{}; F.ac=i; } b9R(false); };
 window.b9Ac=i=>{ vals(); F.ac=i; b9R(false); };
 window.b9Q=(k,d)=>{ vals(); const Q=F.q[F.ac]=F.q[F.ac]||{}; Q[k]=Math.max(0,(+Q[k]||0)+d); b9R(false); };
 window.b9QS=(k,v)=>{ vals(); const Q=F.q[F.ac]=F.q[F.ac]||{}; Q[k]=Math.max(0,+v||0); b9R(false); };
-window.b9Copy=()=>{ vals(); const src=F.q[F.ac]||{}; F.cols.forEach(c=>{ F.q[c]={...src}; }); toast('⧉ Sab rangon me same stock'); b9R(false); };
-window.b9NewCat=()=>{ vals(); ask9(document.querySelector('#a9Ov .a9-c .nw'),'Nayi category (jaise Footwear)','',c=>{ F.cat=c; b9R(false); }); };
-window.b9NewSz=()=>{ vals(); ask9(document.querySelector('#a9Ov .a9-sz'),'Size likhein (jaise 3XL, 38, Free)','',c=>{ if(!F.sizes.includes(c)) F.sizes.push(c); b9R(false); }); };
+window.b9Copy=()=>{ vals(); const src=F.q[F.ac]||{}; F.cols.forEach(c=>{ F.q[c]={...src}; }); toast('⧉ सब रंगों में एक जैसा स्टॉक'); b9R(false); };
+window.b9NewCat=()=>koCatNew();
+window.b9NewSz=()=>{ vals(); ask9(document.querySelector('#a9Ov .a9-sz'),'साइज़ लिखें (जैसे 3XL, 38, Free)','',c=>{ if(!F.sizes.includes(c)) F.sizes.push(c); b9R(false); }); };
+window.b9At=k=>{ vals(); F.at.push([k,'']); b9R(false); setTimeout(()=>{ const r=document.querySelectorAll('#a9Ov .a9-at .r'); const x=r[r.length-1]; if(x) (k?x.querySelector('.v'):x.querySelector('.k')).focus(); },60); };
+window.b9AtDel=i=>{ vals(); F.at.splice(i,1); b9R(false); };
 window.b9Img=inp=>{ vals(); const L=[...(inp.files||[])]; const arr=F.imgs[F.ac]=F.imgs[F.ac]||[]; const T=L.slice(0,4-arr.length); let n=T.length; T.forEach(f=>{ const r=new FileReader(); r.onload=()=>{ arr.push(r.result); if(--n<=0) b9R(false); }; r.readAsDataURL(f); }); };
 window.b9Rm=i=>{ vals(); (F.imgs[F.ac]||[]).splice(i,1); b9R(false); };
-window.b9Mg=()=>{ const s=+document.getElementById('a9S').value||0, b=+document.getElementById('a9B').value||0, e=document.getElementById('a9Mg'); if(!e) return; const m=s&&b?Math.round((s-b)/s*100):null; e.className='a9-mg'+(m!=null&&m<0?' bad':''); e.textContent=m==null?'Kharid daam daalein — margin apne-aap dikhega':m<0?'⚠ Kharid se kam daam — nuksaan '+m+'%':'✓ Margin '+m+'% · har piece par '+inr(s-b); };
-window.b9Save=function(again){ vals(); const name=F.name.trim().replace(/\s*–\s*$/,''), sell=+F.sell||0; if(name.length<3){ toast('⚠ Product ka naam likhein'); document.getElementById('a9N').focus(); return; } if(!sell){ toast('⚠ Bechne ka daam daalein'); document.getElementById('a9S').focus(); return; }
-  const mrp=+F.mrp||Math.round(sell*1.4), buy=+F.buy||Math.round(sell*.65), t=TYPES.find(x=>x[0]===F.type); let total=0;
+window.b9Mg=()=>{ const s=+document.getElementById('a9S').value||0, b=+document.getElementById('a9B').value||0, e=document.getElementById('a9Mg'); if(!e) return; const [m,t]=mgTxt(s,b); e.className='a9-mg'+(m!=null&&m<0?' bad':''); e.textContent=t; };
+window.b9Save=function(again){ vals(); const name=F.name.trim().replace(/\s*–\s*$/,''), sell=+F.sell||0; if(name.length<3){ toast('⚠ सामान का नाम लिखें'); document.getElementById('a9N').focus(); return; } if(!sell){ toast('⚠ बेचने का दाम डालें'); document.getElementById('a9S').focus(); return; }
+  const mrp=+F.mrp||Math.round(sell*1.4), buy=+F.buy||Math.round(sell*.65), t=typeOf(F.types[0])||{ic:'🛍️',n:''}; let total=0; const at=F.at.filter(a=>String(a[0]).trim()&&String(a[1]).trim()).map(a=>[a[0].trim(),a[1].trim()]);
   try{ F.cols.forEach(ci=>{ const col=COLS[ci], Q=F.q[ci]||{}, tot=F.sizes.reduce((a,k)=>a+(+Q[k]||0),0); total+=tot; const full=name+' – '+col[0];
       const sku=(name.replace(/[^A-Za-z]/g,'').slice(0,3)+'-'+col[0].replace(/[^A-Za-z]/g,'').slice(0,2)).toUpperCase()+String(Date.now()+ci).slice(-3);
-      const ims=(F.imgs[ci]&&F.imgs[ci].length)?F.imgs[ci]:[clSvg(F.type,col[1])];
-      const X=pxDef(); Object.assign(X,{sub:F.cat,brand:F.brand||'',sku,color:col[0],desc:`${full} — ${F.brand||'Achhi'} quality. Pakka rang, aaram-dayak fit.`,hl:['Pakka rang','7 din exchange',F.cols.length>1?F.cols.length+' rang me':''].filter(Boolean),buy:String(buy),stock:tot,low:5,track:true,min:1,max:5,act:'add',rate:'',rev:'0',sold:'0',time:'Aaj/kal delivery',ret:'7 din exchange (tag ke saath)',
-        vg:[{n:'Size',o:F.sizes.map(k=>({l:k,p:'',m:'',s:String(+Q[k]||0),k:sku+'-'+k}))}],attrs:[['Color',col[0]],['Brand',F.brand||'—']],specs:[['Fit','Regular']],media:ims.map(u=>({t:'img',u})),reviews:[],family:name,colors:F.cols.map(c=>COLS[c][0])});
+      const ims=(F.imgs[ci]&&F.imgs[ci].length)?F.imgs[ci]:[clSvg(F.types[0]||'tee',col[1])];
+      const X=pxDef(); Object.assign(X,{sub:F.cats[0],cats:F.cats.slice(),types:F.types.slice(),tname:t.n,brand:F.brand||'',sku,color:col[0],desc:`${full} — ${F.brand||'अच्छी'} क्वालिटी। पक्का रंग, आरामदायक फ़िट।`,hl:['पक्का रंग','7 दिन में बदलाव',F.cols.length>1?F.cols.length+' रंगों में':''].filter(Boolean),buy:String(buy),stock:tot,low:5,track:true,min:1,max:5,act:'add',rate:'',rev:'0',sold:'0',time:'आज/कल डिलीवरी',ret:'7 दिन में बदलाव (टैग के साथ)',
+        vg:[{n:'Size',o:F.sizes.map(k=>({l:k,p:'',m:'',s:String(+Q[k]||0),k:sku+'-'+k}))}],attrs:[['Color',col[0]],['Brand',F.brand||'—'],...at],specs:[['Fit','Regular'],...at],media:ims.map(u=>({t:'img',u})),reviews:[],family:name,colors:F.cols.map(c=>COLS[c][0])});
       if(!F.pub) X.avail='out';
-      posP().push([t[1],full,'₹'+sell,ims[0],tot,'₹'+mrp,X]); try{ POS_CAT[full]=F.cat; POSBUY[full]=buy; }catch(e){} }); }
-  catch(e){ toast('⚠ Save nahi hua: '+e.message); return; }
+      posP().push([t.ic||'🛍️',full,'₹'+sell,ims[0],tot,'₹'+mrp,X]); try{ POS_CAT[full]=F.cats[0]; POSBUY[full]=buy; }catch(e){} }); }
+  catch(e){ toast('⚠ सेव नहीं हुआ: '+e.message); return; }
   try{ posRefreshAll(); }catch(e){} try{ ldRender(); }catch(e){} try{ if(typeof INVSHOW!=='undefined'&&INVSHOW) cvRender(); }catch(e){}
-  toast(`✅ ${name} · ${F.cols.length} rang · ${total} pcs${F.pub?' · online LIVE':''}`);
-  if(again){ const keep={cat:F.cat,type:F.type,sizes:F.sizes}; F=blank(); Object.assign(F,keep); b9R(false); } else { const o=document.getElementById('a9Ov'); if(o) o.remove(); } };
+  toast(`✅ ${name} · ${F.cols.length} रंग · ${total} पीस${F.pub?' · ऑनलाइन दिख रहा है':''}`);
+  if(again){ const keep={cats:F.cats,types:F.types,sizes:F.sizes}; F=blank(); Object.assign(F,keep); b9R(false); } else { const o=document.getElementById('a9Ov'); if(o) o.remove(); } };
+
+/* ---------- और रंग ---------- */
+window.koColMore=function(){ vals(); kcSheet(`<div class="kq-hd"><b>🎨 और रंग जोड़ें</b><button onclick="kcX()">✕</button></div>
+  <div class="kq-l">जल्दी चुनें</div><div class="a9v-c">${MORECOL.filter(c=>!COLS.some(x=>x[0]===c[0])).map(c=>`<button onclick="koColAdd('${c[0]}','${c[1]}')"><i style="background:${c[1]}"></i><small>${c[0]}</small></button>`).join('')||'<small style="color:#8a7f68">सब जुड़ चुके</small>'}</div>
+  <div class="kq-l">अपना रंग</div><div style="display:flex;gap:8px;align-items:center"><input type="color" id="kcCv" value="#7a4fd0" style="width:52px;height:44px;border:0;background:none;padding:0"><input class="a9-in" id="kcCn" placeholder="रंग का नाम (जैसे Onion Pink)" style="flex:1;margin:0"></div>
+  <button class="kq-go" onclick="koColAdd(document.getElementById('kcCn').value,document.getElementById('kcCv').value)">✓ रंग जोड़ें</button>`); };
+window.koColAdd=function(n,h){ n=String(n||'').trim(); if(!n){ toast('रंग का नाम लिखें'); return; } let i=COLS.findIndex(x=>x[0].toLowerCase()===n.toLowerCase()); if(i<0){ COLS.push([n,h]); i=COLS.length-1; const L=LSJ('ko_cols',[]); L.push([n,h]); LSW('ko_cols',L); }
+  if(F){ if(!F.cols.includes(i)){ F.cols.push(i); F.q[i]=F.q[i]||{}; } F.ac=i; } kcX(); toast('🎨 '+n+' जुड़ गया'); if(document.getElementById('a9Ov')) b9R(false); };
+
+/* ---------- कैटेगरी और टाइप सँभालना ---------- */
+function kcSheet(h){ let o=document.getElementById('kcOv'); if(!o){ o=document.createElement('div'); o.id='kcOv'; o.className='sjp-ov'; o.style.zIndex=9998; o.onclick=e=>{ if(e.target===o) kcX(); }; document.body.appendChild(o); } o.innerHTML=`<div class="xe9 kc">${h}</div>`; }
+window.kcX=()=>{ const o=document.getElementById('kcOv'); if(o) o.remove(); };
+const EMO2=['👔','👗','🧒','👕','👖','🥻','👚','🧥','👟','👜','💍','🧵','🕶️','🎒','🧸','🛍️'];
+let NC=null;
+window.koCatNew=function(){ if(F&&document.getElementById('a9Ov')) vals(); window.NC=NC={n:'',ic:'🛍️',t:[]}; kcNewR(); };
+window.kcNewR=kcNewR; window.kcTypeR=kcTypeR;
+function kcNewR(){ const T=typesAll();
+  kcSheet(`<div class="kq-hd"><b>＋ नई कैटेगरी</b><button onclick="kcX()">✕</button></div>
+   <div class="kq-l">नाम</div><input class="a9-in" id="kcN" value="${esc(NC.n)}" placeholder="जैसे शादी स्पेशल, Footwear" oninput="NC.n=this.value">
+   <div class="kq-l">आइकन</div><div class="kq-emo">${EMO2.map(e=>`<button class="${NC.ic===e?'on':''}" onclick="NC.ic='${e}';kcNewR()">${e}</button>`).join('')}</div>
+   <div class="kq-l">इसके टाइप <i>बाद में भी जोड़ सकते हैं</i></div><div class="a9-c">${T.map(t=>`<button class="${NC.t.includes(t.id)?'on':''}" onclick="kcNT('${t.id}')">${NC.t.includes(t.id)?'✓ ':''}${t.ic||''} ${esc(t.n)}</button>`).join('')}<button class="nw" onclick="koTypeNew('nc')">＋ नया टाइप</button></div>
+   <button class="kq-go" onclick="kcNewSave()">✓ सेव करें</button>`);
+  setTimeout(()=>{ const i=document.getElementById('kcN'); if(i&&!NC.n) i.focus(); },60); }
+window.kcNT=id=>{ NC.n=(document.getElementById('kcN')||{}).value||NC.n; NC.t=NC.t.includes(id)?NC.t.filter(x=>x!==id):NC.t.concat(id); kcNewR(); };
+window.kcNewSave=function(){ const n=String((document.getElementById('kcN')||{}).value||NC.n).trim(); if(!n){ toast('कैटेगरी का नाम लिखें'); return; } const C=catsAll(); if(C.some(c=>c.n.toLowerCase()===n.toLowerCase())){ toast('ये कैटेगरी पहले से है'); return; }
+  C.push({n,ic:NC.ic,t:NC.t}); LSW('ko_cats',C); kcX(); toast('✅ कैटेगरी "'+n+'" बन गई');
+  if(F&&document.getElementById('a9Ov')){ if(!F.cats.includes(n)) F.cats.push(n); if(NC.t.length&&!NC.t.some(x=>F.types.includes(x))){ F.types=[NC.t[0]]; F.sizes=sizesFromTypes(); } b9R(false); }
+  try{ sdPosGrid(); }catch(e){} if(window.KC_MGR) koCatMgr(); };
+let NT=null;
+window.koTypeNew=function(from){ if(F&&document.getElementById('a9Ov')&&from!=='nc'&&from!=='mgr') vals(); if(from==='nc') NC.n=(document.getElementById('kcN')||{}).value||NC.n; window.NT=NT={from:from||'',n:'',ic:'👕',sz:'S, M, L, XL'}; kcTypeR(); };
+window.koTypeNewIn=function(cat){ window.NT=NT={from:'mgr',cat,n:'',ic:'👕',sz:'S, M, L, XL'}; kcTypeR(); };
+function kcTypeR(){ kcSheet(`<div class="kq-hd"><b>＋ नया टाइप${NT.cat?' · '+esc(koCatLabel(NT.cat)):''}</b><button onclick="kcX()">✕</button></div>
+   <div class="kq-l">नाम</div><input class="a9-in" id="ktN" value="${esc(NT.n)}" placeholder="जैसे लहंगा, शेरवानी, जूते">
+   <div class="kq-l">आइकन</div><div class="kq-emo">${EMO2.map(e=>`<button class="${NT.ic===e?'on':''}" onclick="NT.n=document.getElementById('ktN').value;NT.sz=document.getElementById('ktS').value;NT.ic='${e}';kcTypeR()">${e}</button>`).join('')}</div>
+   <div class="kq-l">साइज़ <i>कॉमा लगाकर</i></div><input class="a9-in" id="ktS" value="${esc(NT.sz)}" placeholder="S, M, L, XL या 6, 7, 8, 9 या Free">
+   <div class="a9-c" style="margin-top:6px">${[['S, M, L, XL','कपड़े'],['28, 30, 32, 34, 36','कमर'],['6, 7, 8, 9, 10','जूते'],['Free','एक साइज़']].map(x=>`<button class="nw" onclick="document.getElementById('ktS').value='${x[0]}'">${x[1]}</button>`).join('')}</div>
+   <button class="kq-go" onclick="kcTypeSave()">✓ सेव करें</button>`); setTimeout(()=>{ const i=document.getElementById('ktN'); if(i&&!NT.n) i.focus(); },60); }
+window.kcTypeSave=function(){ const n=String(document.getElementById('ktN').value||'').trim(); if(!n){ toast('टाइप का नाम लिखें'); return; } const sz=String(document.getElementById('ktS').value||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+  const T=typesAll(); let t=T.find(x=>x.n.toLowerCase()===n.toLowerCase()); if(!t){ t={id:'t'+Date.now().toString(36),ic:NT.ic,n,sz:sz.length?sz:['Free']}; T.push(t); LSW('ko_types',T); }
+  const C=catsAll(); const addTo=c=>{ const x=C.find(y=>y.n===c); if(x&&!(x.t||[]).includes(t.id)){ x.t=(x.t||[]).concat(t.id); } };
+  if(NT.from==='nc'){ NC.t=NC.t.includes(t.id)?NC.t:NC.t.concat(t.id); kcNewR(); toast('✅ टाइप "'+n+'" बना'); return; }
+  if(NT.cat) addTo(NT.cat); else if(F) F.cats.forEach(addTo); LSW('ko_cats',C); kcX(); toast('✅ टाइप "'+n+'" बना');
+  if(F&&document.getElementById('a9Ov')&&NT.from!=='mgr'){ if(!F.types.includes(t.id)) F.types.push(t.id); F.sizes=sizesFromTypes(); b9R(false); }
+  if(NT.from==='mgr') koCatMgr(); };
+window.KC_MGR=false;
+const cntOf=n=>{ try{ return posP().filter(p=>posCat(p)===n||((p[6]&&p[6].cats)||[]).includes(n)).length; }catch(e){ return 0; } };
+window.koCatMgr=function(){ if(F&&document.getElementById('a9Ov')) vals(); window.KC_MGR=true; const C=catsAll(), T=typesAll();
+  kcSheet(`<div class="kq-hd"><b>🗂️ कैटेगरी और टाइप</b><button onclick="KC_MGR=false;kcX();if(document.getElementById('a9Ov'))b9R(false)">✕</button></div>
+   <div class="kq-l" style="margin-top:4px">ऊपर-नीचे करें — दुकान और बिलिंग में इसी क्रम में दिखेंगी</div>
+   ${C.map((c,i)=>`<div class="kq-row"><div class="kq-top"><span class="ic">${c.ic||'🛍️'}</span><div class="tx"><b>${esc(koCatLabel(c.n))}</b><small>${cntOf(c.n)} सामान</small></div>
+     <button onclick="kcMv(${i},-1)" ${i?'':'disabled'}>▲</button><button onclick="kcMv(${i},1)" ${i<C.length-1?'':'disabled'}>▼</button><button onclick="kcRen(${i})">✏️</button><button onclick="kcDel(${i})">🗑</button></div>
+     <div class="kq-ty">${(c.t||[]).map(id=>{ const t=T.find(x=>x.id===id); return t?`<span>${t.ic||''} ${esc(t.n)}<s onclick="kcTyRm(${i},'${id}')">✕</s></span>`:''; }).join('')}<span class="ad" onclick="kcTyAdd(${i})">＋ टाइप</span></div></div>`).join('')}
+   <button class="kq-go" onclick="koCatNew()">＋ नई कैटेगरी</button>`); };
+window.kcMv=(i,d)=>{ const C=catsAll(); const j=i+d; if(j<0||j>=C.length) return; [C[i],C[j]]=[C[j],C[i]]; LSW('ko_cats',C); koCatMgr(); try{ sdPosGrid(); }catch(e){} };
+window.kcTyRm=(i,id)=>{ const C=catsAll(); C[i].t=(C[i].t||[]).filter(x=>x!==id); LSW('ko_cats',C); koCatMgr(); };
+window.kcTyAdd=i=>{ const C=catsAll(), T=typesAll(), c=C[i]; kcSheet(`<div class="kq-hd"><b>${esc(koCatLabel(c.n))} में टाइप</b><button onclick="koCatMgr()">‹</button></div>
+   <div class="a9-c">${T.map(t=>`<button class="${(c.t||[]).includes(t.id)?'on':''}" onclick="kcTyTg(${i},'${t.id}')">${(c.t||[]).includes(t.id)?'✓ ':''}${t.ic||''} ${esc(t.n)}</button>`).join('')}<button class="nw" onclick="koTypeNewIn('${esc(c.n).replace(/'/g,"\\'")}')">＋ नया टाइप</button></div>
+   <button class="kq-go" onclick="koCatMgr()">✓ हो गया</button>`); };
+window.kcTyTg=(i,id)=>{ const C=catsAll(); const c=C[i]; c.t=(c.t||[]).includes(id)?c.t.filter(x=>x!==id):(c.t||[]).concat(id); LSW('ko_cats',C); kcTyAdd(i); };
+function moveProds(from,to){ try{ posP().forEach(p=>{ const X=p[6]||(p[6]={}); if(posCat(p)===from){ X.sub=to; try{ POS_CAT[p[1]]=to; }catch(e){} } if(Array.isArray(X.cats)){ X.cats=[...new Set(X.cats.map(c=>c===from?to:c))]; } }); }catch(e){} }
+window.kcRen=i=>{ const C=catsAll(), c=C[i]; kcSheet(`<div class="kq-hd"><b>✏️ नाम बदलें</b><button onclick="koCatMgr()">‹</button></div><input class="a9-in" id="kcRn" value="${esc(c.n)}">
+   <div class="kq-l">आइकन</div><div class="kq-emo">${EMO2.map(e=>`<button class="${c.ic===e?'on':''}" onclick="kcIc(${i},'${e}')">${e}</button>`).join('')}</div><button class="kq-go" onclick="kcRenSave(${i})">✓ सेव करें</button>`); };
+window.kcIc=(i,e)=>{ const C=catsAll(); C[i].ic=e; LSW('ko_cats',C); const v=document.getElementById('kcRn').value; kcRen(i); document.getElementById('kcRn').value=v; };
+window.kcRenSave=i=>{ const C=catsAll(), c=C[i], n=String(document.getElementById('kcRn').value||'').trim(); if(!n) return; if(n!==c.n){ if(C.some((x,k)=>k!==i&&x.n===n)){ toast('इस नाम की कैटेगरी पहले से है'); return; } moveProds(c.n,n); if(F) F.cats=F.cats.map(x=>x===c.n?n:x); c.n=n; } LSW('ko_cats',C); try{ posRefreshAll(); }catch(e){} toast('✅ सेव'); koCatMgr(); };
+window.kcDel=i=>{ const C=catsAll(), c=C[i], k=cntOf(c.n); if(C.length<=1){ toast('कम से कम एक कैटेगरी ज़रूरी है'); return; }
+  kcSheet(`<div class="kq-hd"><b>🗑 "${esc(koCatLabel(c.n))}" मिटाएँ?</b><button onclick="koCatMgr()">‹</button></div>
+   ${k?`<div class="kq-l">इसमें ${k} सामान हैं — इन्हें किस कैटेगरी में ले जाएँ?</div><div class="a9-c">${C.filter((x,j)=>j!==i).map(x=>`<button onclick="kcDelGo(${i},'${esc(x.n).replace(/'/g,"\\'")}')">${x.ic||''} ${esc(koCatLabel(x.n))}</button>`).join('')}</div>`:`<div class="kq-l">इसमें कोई सामान नहीं है।</div><button class="kq-go" style="background:#B42318;color:#fff" onclick="kcDelGo(${i},'')">✓ हाँ, मिटाएँ</button>`}`); };
+window.kcDelGo=(i,to)=>{ const C=catsAll(), c=C[i]; if(to) moveProds(c.n,to); C.splice(i,1); LSW('ko_cats',C); if(F){ F.cats=F.cats.filter(x=>x!==c.n); if(!F.cats.length) F.cats=[to||C[0].n]; } try{ posRefreshAll(); }catch(e){} toast('🗑 कैटेगरी हटाई'+(to?' — सामान "'+koCatLabel(to)+'" में गया':'')); koCatMgr(); };
 })();
 </script>
 <style>
@@ -26644,7 +26743,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=361;
+window.KO_V=362;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -35980,7 +36079,7 @@ body.k9q #ivShO{display:none!important}
   const catOf=p=>{ try{ return posCat(p); }catch(e){ return (p[6]&&p[6].cat)||'Other'; } };
   const tot=p=>{ try{ return posTot(p); }catch(e){ return +p[4]||0; } }, outP=p=>{ try{ return posOut(p)||tot(p)<=0; }catch(e){ return false; } };
   const inC=p=>Object.keys(sdCart).filter(k=>k===p[1]||k.startsWith(p[1]+' · ')).reduce((a,k)=>a+(+sdCart[k]||0),0);
-  const FL=[['all','Sab'],['stk','Stock me'],['lo','Daam ↑'],['hi','Daam ↓'],['cart','Bill me']];
+  const FL=[['all','सब'],['stk','स्टॉक में'],['lo','दाम ↑'],['hi','दाम ↓'],['cart','बिल में']];
   window.k9All=function(){ const P=posP(), cats=['All',...new Set(P.map(catOf))], ql=AP.q.toLowerCase();
     let L=P.map((p,j)=>[p,j]).filter(([p])=>(AP.c==='All'||catOf(p)===AP.c)&&(!ql||p[1].toLowerCase().includes(ql)));
     if(AP.f==='stk') L=L.filter(([p])=>!outP(p)); if(AP.f==='cart') L=L.filter(([p])=>inC(p)>0);
@@ -36076,7 +36175,7 @@ body.k9q #ivShO{display:none!important}
   const LS=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } }, SS=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
   /* ---------- POS: grid ⇄ side categories ---------- */
   let SIDEON=LS('ko_pos_side','0')==='1', PF='all';
-  const FL=[['all','Sab'],['stk','Stock me'],['lo','Daam ↑'],['hi','Daam ↓'],['cart','Bill me']];
+  const FL=[['all','सब'],['stk','स्टॉक में'],['lo','दाम ↑'],['hi','दाम ↓'],['cart','बिल में']];
   window.k9PosVw=()=>{ SIDEON=!SIDEON; SS('ko_pos_side',SIDEON?'1':'0'); sdPosGrid(); };
   window.k9PosF=f=>{ PF=f; sdPosGrid(); };
   const inC=p=>Object.keys(sdCart).filter(k=>k===p[1]||k.startsWith(p[1]+' · ')).reduce((a,k)=>a+(+sdCart[k]||0),0);
@@ -36241,7 +36340,7 @@ body.k9q #ivShO{display:none!important}
   async function cat(){ if(!VEND()) return; let P=[]; try{ P=posP(); }catch(e){ return; } if(!P.length) return;
     const items=[]; for(const p of P){ const X=p[6]||{}, S=posSizes(p); let c=[]; try{ c=[posVcode(p,'')]; const pc=posCode&&posCode(p); if(pc) c.push(String(pc)); }catch(e){}
       items.push({n:p[1],cat:(()=>{ try{ return posCat(p); }catch(e){ return 'Other'; } })(),p:posPrice(p),st:(()=>{ try{ return posOut(p)?0:posTot(p); }catch(e){ return posStk(p); } })(),un:X.un||'pc',step:+X.step||((X.un&&!['pc','dozen','box','set','jodi'].includes(X.un))?0.5:1),
-        sz:S.map(o=>({l:o.l,s:+o.s||0,p:+(String(o.p||'').replace(/[^\d.]/g,''))||0,c:posVcode(p,o.l)})),c,b:(()=>{ try{ return +posBuy(p)||0; }catch(e){ return 0; } })(),wp:+X.wp||0,bulk:(X.bulk||[]).filter(s=>+s.f>0&&+s.p>0).map(s=>({f:+s.f,p:+s.p})),hsn:String(X.hsn||''),g:+X.gr||0,im:await thumb(p[3])}); }
+        sz:S.map(o=>({l:o.l,s:+o.s||0,p:+(String(o.p||'').replace(/[^\d.]/g,''))||0,c:posVcode(p,o.l)})),c,b:(()=>{ try{ return +posBuy(p)||0; }catch(e){ return 0; } })(),wp:+X.wp||0,bulk:(X.bulk||[]).filter(s=>+s.f>0&&+s.p>0).map(s=>({f:+s.f,p:+s.p})),hsn:String(X.hsn||''),g:+X.gr||0,mrp:(()=>{ try{ return +String(p[5]||'').replace(/[^\d.]/g,'')||0; }catch(e){ return 0; } })(),col:X.color||'',sku:X.sku||'',im:await thumb(p[3])}); }
     const h=JSON.stringify(items).length+':'+items.map(i=>i.n+i.p+i.st+(i.hsn||'')+(i.g||0)+i.sz.map(s=>s.l+s.s).join('')).join('|')+(()=>{ try{ const o=shopInfo(); return o.nm+o.addr+o.ph+o.gst+o.upi+(window.koRD?koRD():7)+JSON.stringify(LSG2('ko_barmap')); }catch(e){ return ''; } })(); if(h===lastH) return; lastH=h;
     let S={}; try{ S=shopInfo(); }catch(e){} post({t:'cat',shop:S.nm||window.SHN||'',si:{nm:S.nm||'',addr:S.addr||'',ph:S.ph||'',gst:S.gst||'',st:String(S.gst||'').slice(0,2),terms:S.terms||'',upi:S.upi||'',rd:(window.koRD?koRD():7)},no:(()=>{ try{ return sdBillNo; }catch(e){ return 0; } })(),items}); }
   setTimeout(cat,6000); setInterval(cat,30000);
@@ -36767,6 +36866,20 @@ html.ko-mini .ko-update,html.ko-mini #koUpd,html.ko-mini .upd-pill{display:none!
 .kl .sm .tx{flex:1;min-width:0;font-size:12px;color:#5b4f3a}.kl .sm .tx b{display:block;font-size:13px;color:#1D1A14}
 .kl .bm{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid #F1E8D6;font-size:13px}
 .kl .bm button{margin-left:auto;border:0;background:#1D1A14;color:#F5D58A;border-radius:9px;padding:6px 10px;font:800 11.5px inherit}
+#posCats .kcAddB{border:1.5px dashed #C9B48A!important;background:#FFFCF5!important;color:#C2540A!important;font-weight:800}
+.k9side #posCats .kcAddB i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px dashed #C9B48A;font-style:normal;font-size:20px;margin:0 auto}
+#posCats .kcAddB i{font-style:normal;margin-right:3px}
+#posCats .kci{margin-right:4px}.k9side #posCats .kci{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#F7F2E8;font-size:22px;margin:0 auto!important}
+.a9-at .r{display:flex;gap:6px;margin-bottom:6px}.a9-at input{flex:1;min-width:0;border:1.5px solid #EADFC8;border-radius:11px;padding:9px 10px;font:inherit;font-size:13px;font-weight:700;background:#fff;outline:none}.a9-at input.k{flex:.7}
+.a9-at button{border:0;background:#F3EEE4;border-radius:10px;width:36px;cursor:pointer}
+.kc .kq-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.kc .kq-hd b{font-size:16px}.kc .kq-hd button{width:34px;height:34px;border-radius:11px;border:0;background:#F3EEE4;cursor:pointer;font-size:15px}
+.kc .kq-l{font-size:11px;font-weight:800;color:#8a7f68;margin:12px 2px 7px}.kc .kq-l i{font-style:normal;font-weight:600}
+.kc .kq-emo{display:flex;flex-wrap:wrap;gap:6px}.kc .kq-emo button{width:40px;height:40px;border-radius:12px;border:1.5px solid #EFE4D0;background:#fff;font-size:19px;cursor:pointer}.kc .kq-emo button.on{border-color:#1d1810;box-shadow:0 0 0 2px #F5D58A}
+.kc .kq-go{width:100%;margin-top:14px;border:0;border-radius:14px;padding:13px;background:#1d1810;color:#F5D58A;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.kc .kq-row{background:#fff;border:1px solid #EFE5D2;border-radius:14px;padding:9px;margin-bottom:7px}
+.kc .kq-top{display:flex;align-items:center;gap:6px}.kc .kq-top .ic{font-size:20px;width:34px;text-align:center}.kc .kq-top .tx{flex:1;min-width:0}.kc .kq-top .tx b{display:block;font-size:13.5px}.kc .kq-top .tx small{font-size:11px;color:#8a7f68;font-weight:700}
+.kc .kq-top button{border:0;background:#F3EEE4;border-radius:9px;width:30px;height:30px;cursor:pointer;font-size:12px}.kc .kq-top button:disabled{opacity:.3}
+.kc .kq-ty{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 0 40px}.kc .kq-ty span{background:#F7F2E8;border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:700;display:flex;gap:6px;align-items:center}.kc .kq-ty s{text-decoration:none;color:#B42318;cursor:pointer}.kc .kq-ty .ad{border:1px dashed #C9B48A;background:#fff;color:#C2540A;cursor:pointer}
 </style>
 <script id="v361">
 (function(){
