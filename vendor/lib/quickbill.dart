@@ -42,13 +42,26 @@ class _P {
   final List<Map<String, dynamic>> sz;
   final List<Map<String, dynamic>> bulk;
   final List<String> codes;
-  _P(this.n, this.cat, this.p, this.im, this.un, this.step, this.st, this.sz, this.codes, this.b, this.wp, this.bulk);
+  final String hsn;
+  final double g; // सामान का GST %
+  _P(this.n, this.cat, this.p, this.im, this.un, this.step, this.st, this.sz, this.codes, this.b, this.wp, this.bulk, {this.hsn = '', this.g = 0});
 }
 
 class _T {
-  double sub = 0, disc = 0, gst = 0, ex = 0, cp = 0, q = 0;
-  double get grand => (sub - disc + gst + ex - cp).clamp(0, double.infinity).roundToDouble();
+  double sub = 0, disc = 0, gst = 0, ex = 0, cp = 0, q = 0, cg = 0, sg = 0, ig = 0;
+  bool incl = false; // GST दाम में शामिल
+  double get grand => (sub - disc + (incl ? 0 : gst) + ex - cp).clamp(0, double.infinity).roundToDouble();
+  double get taxable => incl ? sub - disc - gst : sub - disc;
 }
+
+/// GST राज्य कोड → नाम
+const kStates = {
+  '01': 'जम्मू-कश्मीर', '02': 'हिमाचल प्रदेश', '03': 'पंजाब', '04': 'चंडीगढ़', '05': 'उत्तराखंड', '06': 'हरियाणा', '07': 'दिल्ली', '08': 'राजस्थान',
+  '09': 'उत्तर प्रदेश', '10': 'बिहार', '11': 'सिक्किम', '12': 'अरुणाचल प्रदेश', '13': 'नागालैंड', '14': 'मणिपुर', '15': 'मिज़ोरम', '16': 'त्रिपुरा',
+  '17': 'मेघालय', '18': 'असम', '19': 'पश्चिम बंगाल', '20': 'झारखंड', '21': 'ओडिशा', '22': 'छत्तीसगढ़', '23': 'मध्य प्रदेश', '24': 'गुजरात',
+  '26': 'दादरा नगर हवेली, दमन दीव', '27': 'महाराष्ट्र', '29': 'कर्नाटक', '30': 'गोवा', '31': 'लक्षद्वीप', '32': 'केरल', '33': 'तमिलनाडु', '34': 'पुडुचेरी',
+  '35': 'अंडमान निकोबार', '36': 'तेलंगाना', '37': 'आंध्र प्रदेश', '38': 'लद्दाख',
+};
 
 class _QBState extends State<QuickBill> {
   static const _ink = Color(0xFF1D1A14), _mut = Color(0xFF8A7A5A), _grn = Color(0xFF16A34A), _org = Color(0xFFEE6A0D), _bg = Color(0xFFF7F2E8), _line = Color(0xFFEFE5D2), _gold = Color(0xFFB7791F);
@@ -73,6 +86,10 @@ class _QBState extends State<QuickBill> {
         'cpc': '',
         'cpa': 0.0,
         'cpp': 0.0,
+        'gm': 'extra', // extra = ऊपर से, incl = दाम में शामिल
+        'gi': '', // ग्राहक GSTIN
+        'ca': '', // ग्राहक पता
+        'cs': '', // ग्राहक राज्य कोड
       };
   Map<String, dynamic> get B => bl[cur];
   Map<String, double> get cart => B['c'] as Map<String, double>;
@@ -94,10 +111,13 @@ class _QBState extends State<QuickBill> {
 
   final Map<String, Uint8List> _img = {};
   Map<String, dynamic> si = {};
+  Map<String, dynamic> siEd = {}; // बिल पर दुकान की जानकारी (बदली हुई)
+  String _sv(String k) => '${siEd[k] ?? ''}'.isNotEmpty ? '${siEd[k]}' : '${si[k] ?? ''}';
   String q = '', ccat = 'All';
   int billNo = 0;
   _P? pick;
-  bool ivMenu = false, upiAsk = false;
+  bool ivMenu = false, upiAsk = false, custInv = false, gOpen = false, stSheet = false, ewSheet = false, shopSheet = false;
+  String csEdit = '';
   int pend = 0;
   bool cpPct = false, cpSave = true;
   List<Map<String, dynamic>> coupons = [];
@@ -109,10 +129,10 @@ class _QBState extends State<QuickBill> {
   final GlobalKey invKey = GlobalKey();
   Map<String, dynamic>? done;
   final tc = TextEditingController(), nc = TextEditingController(), mc = TextEditingController(), wc = TextEditingController();
-  final wn = TextEditingController(), uc = TextEditingController();
+  final wn = TextEditingController(), uc = TextEditingController(), gc = TextEditingController(), ac = TextEditingController();
   final bc = TextEditingController(), pc = TextEditingController(), xc = TextEditingController(), cc = TextEditingController(), sxc = TextEditingController();
   final List<FocusNode> _fns = [];
-  late final FocusNode fs = _fnode(), fn = _fnode(), fm = _fnode(), fw = _fnode(), fb = _fnode(), fp = _fnode(), fx = _fnode(), fc = _fnode(), fsx = _fnode(), fwn = _fnode(), fu = _fnode();
+  late final FocusNode fs = _fnode(), fn = _fnode(), fm = _fnode(), fw = _fnode(), fb = _fnode(), fp = _fnode(), fx = _fnode(), fc = _fnode(), fsx = _fnode(), fwn = _fnode(), fu = _fnode(), fg = _fnode(), fa = _fnode();
   final barSc = ScrollController();
   Timer? t;
   bool focus = false;
@@ -142,7 +162,7 @@ class _QBState extends State<QuickBill> {
   void dispose() {
     t?.cancel();
     _focus(false);
-    for (final c in [tc, nc, mc, wc, bc, pc, xc, cc, sxc, wn, uc]) {
+    for (final c in [tc, nc, mc, wc, bc, pc, xc, cc, sxc, wn, uc, gc, ac]) {
       c.dispose();
     }
     for (final f in _fns) {
@@ -197,7 +217,9 @@ class _QBState extends State<QuickBill> {
             ((m['c'] as List?) ?? []).map((x) => '$x').toList(),
             (m['b'] as num?)?.toDouble() ?? 0,
             (m['wp'] as num?)?.toDouble() ?? 0,
-            ml(m['bulk']));
+            ml(m['bulk']),
+            hsn: '${m['hsn'] ?? ''}',
+            g: (m['g'] as num?)?.toDouble() ?? 0);
       }).toList();
     } catch (_) {}
     try {
@@ -206,6 +228,17 @@ class _QBState extends State<QuickBill> {
       final u = '${x['upi'] ?? ''}';
       if (u.isNotEmpty) upi = u;
       staff = ((x['st'] as List?) ?? []).map((e) => '$e').toList();
+      daySale = {};
+      dayN = {};
+      ((x['ds'] as Map?) ?? {}).forEach((k, v) {
+        if (v is List && v.length >= 2) {
+          daySale['$k'] = (v[0] as num).toDouble();
+          dayN['$k'] = (v[1] as num).toInt();
+        }
+      });
+    } catch (_) {}
+    try {
+      siEd = Map<String, dynamic>.from(jsonDecode(p.getString('ovSiEdit') ?? '{}') as Map);
     } catch (_) {}
     final u0 = p.getString('ovUpi') ?? '';
     if (u0.contains('@')) upi = u0;
@@ -318,7 +351,15 @@ class _QBState extends State<QuickBill> {
     final dv = ((b['dv'] as num?) ?? 0).toDouble();
     t.disc = b['dt'] == 'pct' ? t.sub * dv.clamp(0, 100) / 100 : dv.clamp(0, t.sub).toDouble();
     final gr = ((b['gr'] as num?) ?? 0).toDouble();
-    t.gst = (t.sub - t.disc) * gr / 100;
+    final base = t.sub - t.disc;
+    t.incl = b['gm'] == 'incl';
+    t.gst = t.incl ? base - base / (1 + gr / 100) : base * gr / 100;
+    if (_inter(b)) {
+      t.ig = t.gst;
+    } else {
+      t.cg = t.gst / 2;
+      t.sg = t.gst / 2;
+    }
     t.ex = ((b['del'] as num?) ?? 0).toDouble() + ((b['pk'] as num?) ?? 0).toDouble();
     final cpp = ((b['cpp'] as num?) ?? 0).toDouble();
     t.cp = cpp > 0 ? ((t.sub - t.disc) * cpp.clamp(0, 100) / 100).roundToDouble() : ((b['cpa'] as num?) ?? 0).toDouble();
@@ -326,6 +367,22 @@ class _QBState extends State<QuickBill> {
   }
 
   _T get tot => _calc(B);
+
+  String get _shopSt {
+    final s0 = '${si['st'] ?? ''}';
+    if (s0.length == 2) return s0;
+    final g = _sv('gst');
+    return g.length >= 2 ? g.substring(0, 2) : '';
+  }
+
+  /// दूसरे राज्य का ग्राहक → IGST
+  bool _inter(Map<String, dynamic> b) {
+    final cs = '${b['cs'] ?? ''}';
+    final ss = _shopSt;
+    return cs.length == 2 && ss.length == 2 && cs != ss;
+  }
+
+  String _pc(num r) => r % 1 == 0 ? '${r.toInt()}' : '$r';
 
   int _stock(String key) {
     final parts = key.split(' · ');
@@ -431,9 +488,7 @@ class _QBState extends State<QuickBill> {
       } catch (_) {}
     }
     if (pay == 'Udhaar' && _phone.length != 10) {
-      nc.text = cn;
-      mc.text = cm;
-      setState(() => custSheet = true);
+      _openCust();
       _flash('उधार के लिए ग्राहक का मोबाइल लिखें');
       return;
     }
@@ -463,9 +518,11 @@ class _QBState extends State<QuickBill> {
       'cpc': '${B['cpc']}',
       'cpa': tt.cp,
       'io': io,
+      'gm': B['gm'] ?? 'extra',
     };
+    final tsNow = DateTime.now().millisecondsSinceEpoch;
     pend++;
-    await widget.queue('qb|${jsonEncode({'it': items, 'pay': pay, 'cn': cn, 'cm': _phone, 'dd': dd, 'st': stf, 'sx': cashP, 'ws': ws, 'ad': ad, 'g': tt.grand, 'ts': DateTime.now().millisecondsSinceEpoch})}');
+    await widget.queue('qb|${jsonEncode({'it': items, 'pay': pay, 'cn': cn, 'cm': _phone, 'dd': dd, 'st': stf, 'sx': cashP, 'ws': ws, 'ad': ad, 'g': tt.grand, 'ts': tsNow, 'gi': '${B['gi'] ?? ''}', 'ca': '${B['ca'] ?? ''}', 'cs': '${B['cs'] ?? ''}'})}');
     final now = DateTime.now().subtract(Duration(days: dd));
     const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     final h = now.hour % 12 == 0 ? 12 : now.hour % 12;
@@ -489,6 +546,16 @@ class _QBState extends State<QuickBill> {
       'st': stf,
       'cashP': cashP,
       'upiP': upiP,
+      'ts': tsNow,
+      'gm': B['gm'] ?? 'extra',
+      'incl': tt.incl,
+      'cg': tt.cg,
+      'sg': tt.sg,
+      'ig': tt.ig,
+      'taxable': tt.taxable,
+      'gi': '${B['gi'] ?? ''}',
+      'ca': '${B['ca'] ?? ''}',
+      'cs': '${B['cs'] ?? ''}',
     };
     wc.text = _phone;
     wn.text = cn;
@@ -854,6 +921,7 @@ class _QBState extends State<QuickBill> {
         if (sheet) _billSheet(),
         if (chk) _checkSheet(),
         if (custSheet) _custSheet(),
+        if (stSheet) _stateSheet(),
         if (calSheet) _calSheet(),
         if (paySheet) _paySheet(),
         if (staffSheet) _staffSheet(),
@@ -1103,9 +1171,7 @@ class _QBState extends State<QuickBill> {
                       Expanded(child: Text(cn.isEmpty && _phone.isEmpty ? 'ग्राहक चुनें' : (cn.isNotEmpty ? '$cn${_phone.isNotEmpty ? ' · $_phone' : ''}' : _phone), maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(12, FontWeight.w700, cn.isEmpty && _phone.isEmpty ? _mut : _ink))),
                     ]),
                   ), () {
-                nc.text = cn;
-                mc.text = cm;
-                setState(() => custSheet = true);
+                _openCust();
               }),
               const SizedBox(height: 7),
               Row(children: [
@@ -1118,22 +1184,21 @@ class _QBState extends State<QuickBill> {
                 ),
                 const SizedBox(width: 6),
                 _tap(
-                    Container(
+                    SizedBox(
+                      width: 46,
                       height: 38,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      decoration: BoxDecoration(color: ws ? const Color(0xFFF0FDF4) : Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: ws ? const Color(0xFF86EFAC) : const Color(0xFFE8DCC5), width: 1.4)),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text('होलसेल', style: _ts(10.5, FontWeight.w800, ws ? const Color(0xFF15803D) : const Color(0xFF5A4A2E))),
-                        const SizedBox(width: 5),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 160),
-                          width: 30,
-                          height: 17,
+                          width: 34,
+                          height: 19,
                           padding: const EdgeInsets.all(2),
                           alignment: ws ? Alignment.centerRight : Alignment.centerLeft,
-                          decoration: BoxDecoration(color: ws ? _grn : const Color(0xFFD6CCB8), borderRadius: BorderRadius.circular(9)),
-                          child: Container(width: 13, height: 13, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
+                          decoration: BoxDecoration(color: ws ? _grn : const Color(0xFFD6CCB8), borderRadius: BorderRadius.circular(10)),
+                          child: Container(width: 15, height: 15, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
                         ),
+                        const SizedBox(height: 2),
+                        Text(ws ? 'होलसेल' : 'रिटेल', style: _ts(8.5, FontWeight.w800, ws ? const Color(0xFF15803D) : _mut)),
                       ]),
                     ), () {
                   setState(() => B['ws'] = !ws);
@@ -1165,6 +1230,13 @@ class _QBState extends State<QuickBill> {
   }
 
   /// एक कार्ड: फ़ोटो, नाम, दाम — नीचे साइज़ बगल-बगल (हर साइज़ का − 1 +)
+  /// सामान का छोटा नाम (2-3 शब्द)
+  String _sn(String n) {
+    final b = _base(n).split(' – ').first.trim();
+    final w = b.split(RegExp(r'\s+'));
+    return w.length <= 3 ? b : w.take(3).join(' ');
+  }
+
   Widget _grpRow(List<String> ks) {
     final base = _base(ks.first);
     final p = _byName(base);
@@ -1175,14 +1247,14 @@ class _QBState extends State<QuickBill> {
     Widget szChip(String k) {
       final sz = k.split(' · ')[1];
       return Container(
-        height: 28,
-        padding: const EdgeInsets.only(left: 7),
-        decoration: BoxDecoration(color: const Color(0xFFF0FDF4), borderRadius: BorderRadius.circular(9), border: Border.all(color: const Color(0xFFB7EBC8), width: 1.2)),
+        height: 26,
+        padding: const EdgeInsets.only(left: 6),
+        decoration: BoxDecoration(color: const Color(0xFFF0FDF4), borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFFB7EBC8), width: 1.2)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(sz, style: _ts(11, FontWeight.w900, _ink)),
-          _tap(const SizedBox(width: 22, height: 28, child: Icon(Icons.remove_rounded, size: 14, color: Color(0xFF15803D))), () => _add(k, -1)),
-          Text(_qs(cart[k] ?? 0), style: _ts(12, FontWeight.w800, const Color(0xFF15803D))),
-          _tap(const SizedBox(width: 22, height: 28, child: Icon(Icons.add_rounded, size: 14, color: Color(0xFF15803D))), () => _add(k, 1)),
+          Text(sz, style: _ts(10.5, FontWeight.w900, _ink)),
+          _tap(const SizedBox(width: 20, height: 26, child: Icon(Icons.remove_rounded, size: 13, color: Color(0xFF15803D))), () => _add(k, -1)),
+          Text(_qs(cart[k] ?? 0), style: _ts(11.5, FontWeight.w800, const Color(0xFF15803D))),
+          _tap(const SizedBox(width: 20, height: 26, child: Icon(Icons.add_rounded, size: 13, color: Color(0xFF15803D))), () => _add(k, 1)),
         ]),
       );
     }
@@ -1191,15 +1263,15 @@ class _QBState extends State<QuickBill> {
       margin: const EdgeInsets.only(bottom: 7),
       child: Stack(clipBehavior: Clip.none, children: [
         Container(
-          padding: const EdgeInsets.fromLTRB(6, 6, 9, 7),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: _line)),
+          padding: const EdgeInsets.fromLTRB(6, 5, 9, 6),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13), border: Border.all(color: _line)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _thumb(p, 38, 46, r: 8),
+            _thumb(p, 34, 42, r: 8),
             const SizedBox(width: 8),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Expanded(child: Text(base, maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(12, FontWeight.w800, _ink))),
+                  Expanded(child: Text(_sn(base), maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(12, FontWeight.w800, _ink))),
                   const SizedBox(width: 6),
                   Text(_r(tot), style: _ts(12.5, FontWeight.w800, _ink)),
                 ]),
@@ -1239,17 +1311,16 @@ class _QBState extends State<QuickBill> {
                   const SizedBox(width: 6),
                   Text('· ${_qs(qn)} पीस', style: _ts(10.5, FontWeight.w700, _mut)),
                 ]),
-                const SizedBox(height: 6),
+                const SizedBox(height: 5),
                 Wrap(spacing: 5, runSpacing: 5, children: [
                   ...ks.map(szChip),
                   if (p != null && p.sz.length > ks.length)
                     _tap(
                         Container(
-                          height: 28,
-                          padding: const EdgeInsets.symmetric(horizontal: 9),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(color: const Color(0xFFF2EBDD), borderRadius: BorderRadius.circular(9)),
-                          child: Text('+ साइज़', style: _ts(10.5, FontWeight.w800, const Color(0xFF5A4A2E))),
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(color: const Color(0xFFF2EBDD), borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFFE6DAC2))),
+                          child: const Icon(Icons.add_rounded, size: 16, color: Color(0xFF5A4A2E)),
                         ),
                         () => setState(() => pick = p)),
                 ]),
@@ -1307,7 +1378,7 @@ class _QBState extends State<QuickBill> {
             const SizedBox(width: 8),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(_base(k), maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(12, FontWeight.w800, _ink)),
+                Text(_sn(k), maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(12, FontWeight.w800, _ink)),
                 const SizedBox(height: 4),
                 FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min, children: [
                   editing
@@ -1450,7 +1521,7 @@ class _QBState extends State<QuickBill> {
         SizedBox(
           height: 26,
           child: ListView(scrollDirection: Axis.horizontal, children: [
-            chip('gst', gr > 0 ? 'GST $gr% ✓' : 'GST ▾', gr > 0),
+            chip('gst', gr > 0 ? 'GST $gr%${B['gm'] == 'incl' ? ' शामिल' : ''} ✓' : 'GST ▾', gr > 0),
             if (can('dc')) chip('disc', tt.disc > 0 ? 'डिस्काउंट −${_r(tt.disc)} ✓' : 'डिस्काउंट ▾', tt.disc > 0),
             if (can('dc')) chip('cp', tt.cp > 0 ? 'कूपन −${_r(tt.cp)} ✓' : 'कूपन', tt.cp > 0),
             chip('del', _n('del') > 0 ? 'डिलीवरी +${_r(_n('del'))} ✓' : 'डिलीवरी', _n('del') > 0),
@@ -1460,8 +1531,11 @@ class _QBState extends State<QuickBill> {
         if (tray.isNotEmpty) _trayBox(gr),
         const SizedBox(height: 8),
         line('जोड़', _r(tt.sub), big: true),
-        line('GST${gr > 0 ? ' $gr%' : ''}', tt.gst > 0 ? '+${_r(tt.gst)}' : '₹0', z: tt.gst <= 0),
-        line('Discount', tt.disc > 0 ? '−${_r(tt.disc)}' : '₹0', z: tt.disc <= 0, c: _grn),
+        if (tt.gst <= 0) line('GST', '₹0', z: true),
+        if (tt.gst > 0 && tt.ig > 0) line('IGST $gr%${tt.incl ? ' (शामिल)' : ''}', '${tt.incl ? '' : '+'}${_r(tt.ig)}'),
+        if (tt.gst > 0 && tt.ig <= 0) line('CGST ${_pc(gr / 2)}%${tt.incl ? ' (शामिल)' : ''}', '${tt.incl ? '' : '+'}${_r(tt.cg)}'),
+        if (tt.gst > 0 && tt.ig <= 0) line('SGST ${_pc(gr / 2)}%${tt.incl ? ' (शामिल)' : ''}', '${tt.incl ? '' : '+'}${_r(tt.sg)}'),
+        line('डिस्काउंट', tt.disc > 0 ? '−${_r(tt.disc)}' : '₹0', z: tt.disc <= 0, c: _grn),
         line('डिलीवरी / पैकिंग', tt.ex > 0 ? '+${_r(tt.ex)}' : '₹0', z: tt.ex <= 0),
         line('कूपन${'${B['cpc']}'.isNotEmpty ? ' (${B['cpc']})' : ''}', tt.cp > 0 ? '−${_r(tt.cp)}' : '₹0', z: tt.cp <= 0, c: _grn),
       ]),
@@ -1515,7 +1589,14 @@ class _QBState extends State<QuickBill> {
     Widget body;
     if (tray == 'gst') {
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('GST लगाएँ (बिल के ऊपर)', style: _ts(11, FontWeight.w700, _mut)),
+        Text('GST कैसे?', style: _ts(11, FontWeight.w700, _mut)),
+        const SizedBox(height: 6),
+        seg([['extra', '+ GST (ऊपर से)'], ['incl', 'GST शामिल']], B['gm'] ?? 'extra', (v) {
+          setState(() => B['gm'] = v);
+          _save();
+        }),
+        const SizedBox(height: 8),
+        Text('रेट', style: _ts(11, FontWeight.w700, _mut)),
         const SizedBox(height: 6),
         seg([[0, 'नहीं'], [5, '5%'], [12, '12%'], [18, '18%']], gr, (v) {
           setState(() {
@@ -1524,6 +1605,12 @@ class _QBState extends State<QuickBill> {
           });
           _save();
         }),
+        const SizedBox(height: 6),
+        Text(
+            gr == 0
+                ? (B['gm'] == 'incl' ? 'GST शामिल: दाम वही रहेगा, बिल में GST अलग दिखेगा' : '+ GST: दाम के ऊपर GST जुड़ेगा')
+                : (_inter(B) ? 'दूसरा राज्य → IGST $gr%' : 'अपना राज्य → CGST ${_pc(gr / 2)}% + SGST ${_pc(gr / 2)}%'),
+            style: _ts(10.5, FontWeight.w600, _mut)),
       ]);
     } else if (tray == 'disc') {
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1703,6 +1790,8 @@ class _QBState extends State<QuickBill> {
               ),
               () {
                 if (can('bd')) {
+                  final t0 = DateTime.now().subtract(Duration(days: dd));
+                  calM = DateTime(t0.year, t0.month, 1);
                   setState(() => calSheet = true);
                 } else {
                   _flash(_no);
@@ -1902,9 +1991,7 @@ class _QBState extends State<QuickBill> {
                       Text('›', style: _ts(15, FontWeight.w800, _org)),
                     ]),
                   ), () {
-                nc.text = cn;
-                mc.text = cm;
-                setState(() => custSheet = true);
+                _openCust();
               }),
               const SizedBox(height: 8),
               _tap(
@@ -1920,6 +2007,8 @@ class _QBState extends State<QuickBill> {
                   ),
                   () {
                 if (can('bd')) {
+                  final t0 = DateTime.now().subtract(Duration(days: dd));
+                  calM = DateTime(t0.year, t0.month, 1);
                   setState(() => calSheet = true);
                 } else {
                   _flash(_no);
@@ -2020,86 +2109,265 @@ class _QBState extends State<QuickBill> {
         child: Row(children: [Text(a, style: _ts(11.5, FontWeight.w600, _mut)), const Spacer(), Text(b, style: _ts(11.5, FontWeight.w800, c ?? _ink))]),
       );
 
+  /// तारीख़: महीने का कैलेंडर — हर दिन की बिक्री दिखती है
+  DateTime calM = DateTime(DateTime.now().year, DateTime.now().month, 1);
+  Map<String, double> daySale = {};
+  Map<String, int> dayN = {};
+  String _dk(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  String _rk(double v) => v >= 100000 ? '₹${(v / 100000).toStringAsFixed(1)}L' : (v >= 1000 ? '₹${(v / 1000).toStringAsFixed(v >= 10000 ? 0 : 1)}k' : '₹${v.round()}');
+
   Widget _calSheet() {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    final sel = today.subtract(Duration(days: dd));
+    final first = calM;
+    final days = DateTime(first.year, first.month + 1, 0).day;
+    final lead = first.weekday % 7; // रवि = 0
+    double ms = 0;
+    int mn = 0;
+    for (var i = 1; i <= days; i++) {
+      final k = _dk(DateTime(first.year, first.month, i));
+      ms += daySale[k] ?? 0;
+      mn += dayN[k] ?? 0;
+    }
+    const mo = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+    const wd = ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'];
+    final canNext = DateTime(first.year, first.month + 1, 1).isBefore(DateTime(today.year, today.month, 1)) || DateTime(first.year, first.month + 1, 1) == DateTime(today.year, today.month, 1);
+    final canPrev = first.isAfter(DateTime(today.year - 1, today.month, 1));
+    Widget nav(IconData ic, bool on, int dm) => _tap(
+        Container(width: 34, height: 34, decoration: BoxDecoration(color: on ? const Color(0xFFF0E8D8) : const Color(0xFFF7F3EA), borderRadius: BorderRadius.circular(10)), child: Icon(ic, size: 20, color: on ? _ink : const Color(0xFFCFC6B4))),
+        on ? () => setState(() => calM = DateTime(first.year, first.month + dm, 1)) : null);
+    final cells = <Widget>[];
+    for (var i = 0; i < lead; i++) {
+      cells.add(const SizedBox());
+    }
+    for (var i = 1; i <= days; i++) {
+      final d = DateTime(first.year, first.month, i);
+      final fut = d.isAfter(today);
+      final isT = d == today, isS = d == sel;
+      final v = daySale[_dk(d)] ?? 0;
+      cells.add(_tap(
+          Container(
+            decoration: BoxDecoration(
+                color: isT ? const Color(0xFF14532D) : (fut ? const Color(0xFFF7F3EA) : Colors.white),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: isS ? _org : (isT ? const Color(0xFF14532D) : _line), width: isS ? 2 : 1)),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text('$i', style: _ts(13, FontWeight.w900, isT ? Colors.white : (fut ? const Color(0xFFCFC6B4) : _ink))),
+              Text(fut ? '' : _rk(v), style: _ts(8.5, FontWeight.w800, isT ? const Color(0xFF86EFAC) : (v > 0 ? _grn : const Color(0xFFB5A98F)))),
+            ]),
+          ),
+          fut
+              ? null
+              : () {
+                  if (!can('bd') && d != today) return _flash(_no);
+                  setState(() {
+                    dd = today.difference(d).inDays;
+                    calSheet = false;
+                  });
+                  _save();
+                  if (dd > 0) _flash('बिल ${d.day} ${mo[d.month - 1]} की तारीख़ में बनेगा');
+                }));
+    }
     return _sheetWrap(
       onClose: () => setState(() => calSheet = false),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _hd('बिल की तारीख चुनें', () => setState(() => calSheet = false)),
-        SizedBox(
-          height: 290,
-          child: Theme(
-            data: ThemeData(colorScheme: const ColorScheme.light(primary: _org)),
-            child: CalendarDatePicker(
-              initialDate: today.subtract(Duration(days: dd)),
-              firstDate: today.subtract(const Duration(days: 365)),
-              lastDate: today,
-              onDateChanged: (d) {
-                setState(() {
-                  dd = today.difference(DateTime(d.year, d.month, d.day)).inDays;
-                  calSheet = false;
-                });
-                _save();
-              },
-            ),
-          ),
-        ),
+        Row(children: [
+          nav(Icons.chevron_left_rounded, canPrev, -1),
+          Expanded(child: Text('${mo[first.month - 1]} ${first.year}', textAlign: TextAlign.center, style: _ts(16, FontWeight.w900, _ink))),
+          nav(Icons.chevron_right_rounded, canNext, 1),
+          const SizedBox(width: 6),
+          _round(Icons.close_rounded, () => setState(() => calSheet = false), s: 34),
+        ]),
+        const SizedBox(height: 8),
         Row(children: [
           Expanded(
-              child: _btn('आज', const Color(0xFFF2EEE5), _ink, () {
-            setState(() {
-              dd = 0;
-              calSheet = false;
-            });
-            _save();
-          }, h: 38)),
+              child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 7),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11), border: Border.all(color: _line)),
+            child: Column(children: [Text('बिक्री', style: _ts(9.5, FontWeight.w800, _mut)), Text(_r(ms), style: _ts(14, FontWeight.w900, _grn))]),
+          )),
           const SizedBox(width: 6),
           Expanded(
-              child: _btn('कल', const Color(0xFFF2EEE5), _ink, () {
-            setState(() {
-              dd = 1;
-              calSheet = false;
-            });
-            _save();
-          }, h: 38)),
+              child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 7),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11), border: Border.all(color: _line)),
+            child: Column(children: [Text('बिल', style: _ts(9.5, FontWeight.w800, _mut)), Text('$mn', style: _ts(14, FontWeight.w900, _ink))]),
+          )),
         ]),
+        const SizedBox(height: 8),
+        Row(children: [for (final w in wd) Expanded(child: Text(w, textAlign: TextAlign.center, style: _ts(9.5, FontWeight.w800, _mut)))]),
+        const SizedBox(height: 4),
+        GridView.count(
+          crossAxisCount: 7,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 4,
+          crossAxisSpacing: 4,
+          childAspectRatio: .82,
+          children: cells,
+        ),
+        const SizedBox(height: 6),
+        Text('किसी भी दिन पर दबाएँ — बिल उसी तारीख़ में बनेगा', textAlign: TextAlign.center, style: _ts(10, FontWeight.w600, _mut)),
       ]),
     );
   }
 
-  Widget _custSheet() => _sheetWrap(
-        onClose: () => setState(() => custSheet = false),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _hd('Grahak', () {
-            _unfocus();
-            setState(() => custSheet = false);
-          }, sub: 'मोबाइल लिखने से बिल सीधा उसी के WhatsApp पर जाएगा'),
-          const SizedBox(height: 10),
-          _field(nc, fn, 'नाम (ज़रूरी नहीं)', ic: Icons.person_outline_rounded, onCh: (_) => setState(() {})),
+  /// ग्राहक: नाम, मोबाइल + (GST बिल के लिए) GSTIN, पता, राज्य
+  Widget _custSheet() {
+    final gstOn = gOpen || gc.text.trim().isNotEmpty || ac.text.trim().isNotEmpty;
+    final cs0 = csEdit;
+    final inter = cs0.length == 2 && _shopSt.length == 2 && cs0 != _shopSt;
+    return _sheetWrap(
+      onClose: () => setState(() {
+        custSheet = false;
+        custInv = false;
+      }),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _hd(custInv ? 'ग्राहक बदलें' : 'ग्राहक', () {
+          _unfocus();
+          setState(() {
+            custSheet = false;
+            custInv = false;
+          });
+        }, sub: 'मोबाइल लिखने से बिल सीधा उसी के WhatsApp पर जाएगा'),
+        const SizedBox(height: 10),
+        _field(nc, fn, 'नाम / दुकान का नाम', ic: Icons.person_outline_rounded, onCh: (_) => setState(() {})),
+        const SizedBox(height: 6),
+        _field(mc, fm, 'मोबाइल — 10 अंक', ic: Icons.phone_iphone_rounded, kb: TextInputType.phone, onCh: (v) {
+          final m = v.replaceAll(RegExp(r'\D'), '');
+          if (m.length == 10) {
+            final c = _custBy(m);
+            if (c != null && nc.text.trim().isEmpty) nc.text = '${c['n']}';
+          }
+          setState(() {});
+        }),
+        if (!gstOn) ..._custHints(),
+        const SizedBox(height: 8),
+        _tap(
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+              decoration: BoxDecoration(color: gstOn ? const Color(0xFFEFF6FF) : Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: gstOn ? const Color(0xFFBFDBFE) : _line)),
+              child: Row(children: [
+                Text('🧾', style: _ts(14, FontWeight.w700, _ink)),
+                const SizedBox(width: 8),
+                Expanded(child: Text('GST बिल (GSTIN, पता, राज्य)', style: _ts(12.5, FontWeight.w800, _ink))),
+                Icon(gstOn ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: _mut),
+              ]),
+            ),
+            () => setState(() => gOpen = !gOpen)),
+        if (gstOn) ...[
           const SizedBox(height: 6),
-          _field(mc, fm, 'मोबाइल — 10 अंक', ic: Icons.phone_iphone_rounded, kb: TextInputType.phone, onCh: (v) {
-            final m = v.replaceAll(RegExp(r'\D'), '');
-            if (m.length == 10) {
-              final c = _custBy(m);
-              if (c != null && nc.text.trim().isEmpty) nc.text = '${c['n']}';
-            }
+          _field(gc, fg, 'ग्राहक का GSTIN', ic: Icons.receipt_long_outlined, onCh: (v) {
+            final g = v.trim().toUpperCase();
+            if (g.length >= 2 && kStates.containsKey(g.substring(0, 2))) csEdit = g.substring(0, 2);
             setState(() {});
-          }),
-          ..._custHints(),
-          const SizedBox(height: 10),
-          _btn('✓ जोड़ें', _ink, const Color(0xFFF5D58A), () {
-            final m = mc.text.replaceAll(RegExp(r'\D'), '');
-            if (m.isNotEmpty && m.length != 10) {
-              _flash('मोबाइल 10 अंक का लिखें');
-              return;
-            }
-            cn = nc.text.trim();
-            cm = m;
-            _unfocus();
-            _save();
-            setState(() => custSheet = false);
-          }),
+          }, tail: gc.text.trim().length == 15 ? Text(_gstOk(gc.text) ? '✓ सही' : '✗ गलत', style: _ts(10.5, FontWeight.w800, _gstOk(gc.text) ? _grn : const Color(0xFFDC2626))) : null),
+          const SizedBox(height: 6),
+          _field(ac, fa, 'पता (PIN के साथ)', ic: Icons.place_outlined),
+          const SizedBox(height: 6),
+          _tap(
+              Container(
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE8DCC5), width: 1.4)),
+                child: Row(children: [
+                  const Icon(Icons.map_outlined, size: 17, color: _mut),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(cs0.isEmpty ? 'राज्य चुनें' : '${kStates[cs0] ?? ''} ($cs0)', style: _ts(13, FontWeight.w700, cs0.isEmpty ? _mut : _ink))),
+                  const Icon(Icons.expand_more_rounded, color: _mut),
+                ]),
+              ),
+              () => setState(() => stSheet = true)),
+          if (cs0.isNotEmpty)
+            Container(
+              margin: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(color: inter ? const Color(0xFFEFF6FF) : const Color(0xFFF0FDF4), borderRadius: BorderRadius.circular(11)),
+              child: Text(inter ? '🚚 दूसरा राज्य — बिल पर IGST लगेगा' : '✓ अपना राज्य — CGST + SGST आधा-आधा', style: _ts(11.5, FontWeight.w800, inter ? const Color(0xFF1E3A8A) : const Color(0xFF14532D))),
+            ),
+        ],
+        const SizedBox(height: 10),
+        _btn('✓ जोड़ें', _ink, const Color(0xFFF5D58A), () {
+          final m = mc.text.replaceAll(RegExp(r'\D'), '');
+          if (m.isNotEmpty && m.length != 10) {
+            _flash('मोबाइल 10 अंक का लिखें');
+            return;
+          }
+          final g = gc.text.trim().toUpperCase();
+          if (g.isNotEmpty && !_gstOk(g)) {
+            _flash('GSTIN 15 अक्षर का सही लिखें');
+            return;
+          }
+          _unfocus();
+          if (custInv && done != null) {
+            done!['cn'] = nc.text.trim();
+            done!['cm'] = m;
+            done!['gi'] = g;
+            done!['ca'] = ac.text.trim();
+            done!['cs'] = csEdit;
+            wn.text = nc.text.trim();
+            wc.text = m;
+            widget.queue('bcu|${jsonEncode({'ts': done!['ts'], 'no': done!['no'], 'cn': done!['cn'], 'cm': m, 'gi': g, 'ca': done!['ca'], 'cs': csEdit})}');
+            setState(() {
+              custSheet = false;
+              custInv = false;
+            });
+            _flash('✓ ग्राहक बदल गया');
+            return;
+          }
+          cn = nc.text.trim();
+          cm = m;
+          B['gi'] = g;
+          B['ca'] = ac.text.trim();
+          B['cs'] = csEdit;
+          _save();
+          setState(() => custSheet = false);
+        }),
+      ]),
+    );
+  }
+
+  bool _gstOk(String g) => RegExp(r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$').hasMatch(g.trim().toUpperCase());
+
+  void _openCust({bool inv = false}) {
+    custInv = inv;
+    final src = inv && done != null ? done! : B;
+    nc.text = '${src['cn'] ?? ''}';
+    mc.text = '${src['cm'] ?? ''}';
+    gc.text = '${src['gi'] ?? ''}';
+    ac.text = '${src['ca'] ?? ''}';
+    csEdit = '${src['cs'] ?? ''}';
+    gOpen = gc.text.isNotEmpty || ac.text.isNotEmpty;
+    setState(() => custSheet = true);
+  }
+
+  Widget _stateSheet() => _sheetWrap(
+        onClose: () => setState(() => stSheet = false),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _hd('राज्य चुनें', () => setState(() => stSheet = false)),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 330,
+            child: ListView(children: [
+              for (final e in kStates.entries)
+                _tap(
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(color: csEdit == e.key ? const Color(0xFFFFF7E8) : Colors.transparent, border: const Border(bottom: BorderSide(color: Color(0xFFF5EEDF)))),
+                      child: Row(children: [
+                        Expanded(child: Text(e.value, style: _ts(13, FontWeight.w700, _ink))),
+                        Text(e.key, style: _ts(11, FontWeight.w800, _mut)),
+                        if (e.key == _shopSt) Padding(padding: const EdgeInsets.only(left: 6), child: Text('अपना', style: _ts(10, FontWeight.w800, _grn))),
+                      ]),
+                    ), () {
+                  setState(() {
+                    csEdit = e.key;
+                    stSheet = false;
+                  });
+                }),
+            ]),
+          ),
         ]),
       );
 
@@ -2230,6 +2498,7 @@ class _QBState extends State<QuickBill> {
               it(Icons.print_rounded, 'प्रिंट (3 इंच / 4 इंच)', 'ऐप में प्रिंटर से', () => isStaff ? _flash('प्रिंट दुकानदार के फ़ोन से') : widget.onApp('bills:')),
               it(Icons.picture_as_pdf_outlined, 'PDF बनाएँ', 'भेजें या सेव करें', _pdf),
               it(Icons.photo_outlined, 'फ़ोटो सेव', 'गैलरी › Karo Business', _savePhoto),
+              it(Icons.local_shipping_outlined, 'e-way बिल', ((done?['t'] as num?) ?? 0) >= 50000 ? '₹50,000 से ज़्यादा — ज़रूरी' : 'माल भेजने के लिए', _openEw),
               it(Icons.add_rounded, 'नया बिल', 'अगला ग्राहक', () {
                 setState(() {
                   done = null;
@@ -2240,6 +2509,10 @@ class _QBState extends State<QuickBill> {
           ),
         ),
       if (upiAsk) _upiSheet(),
+      if (custSheet) _custSheet(),
+      if (stSheet) _stateSheet(),
+      if (shopSheet) _shopSheet(),
+      if (ewSheet) _ewSheet(),
       if (flash != null)
         Positioned(
           left: 20,
@@ -2266,6 +2539,202 @@ class _QBState extends State<QuickBill> {
         child: LayoutBuilder(
             builder: (_, c) => Row(children: List.generate((c.maxWidth / 6).floor(), (i) => Container(width: 3, height: 1, margin: const EdgeInsets.only(right: 3), color: const Color(0xFFBBBBBB))))),
       );
+
+  List<List<Map<String, dynamic>>> _invGroups(List<Map<String, dynamic>> it) {
+    final m = <String, List<Map<String, dynamic>>>{};
+    for (final e in it) {
+      m.putIfAbsent(_base('${e['k']}'), () => []).add(e);
+    }
+    return m.values.toList();
+  }
+
+  // ---------- दुकान की जानकारी (बिल पर) ----------
+  final sn = TextEditingController(), sa = TextEditingController(), sp = TextEditingController(), sg = TextEditingController();
+  late final FocusNode fsn = _fnode(), fsa = _fnode(), fsp = _fnode(), fsg = _fnode();
+  void _openShop() {
+    if (isStaff) return _flash('दुकान की जानकारी दुकानदार बदलेंगे');
+    sn.text = _sv('nm');
+    sa.text = _sv('addr');
+    sp.text = _sv('ph');
+    sg.text = _sv('gst');
+    setState(() => shopSheet = true);
+  }
+
+  Widget _shopSheet() => _sheetWrap(
+        onClose: () => setState(() => shopSheet = false),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _hd('बिल पर दुकान की जानकारी', () {
+            _unfocus();
+            setState(() => shopSheet = false);
+          }, sub: 'यहाँ बदलने से हर बिल पर यही छपेगा'),
+          const SizedBox(height: 10),
+          _field(sn, fsn, 'दुकान का नाम', ic: Icons.storefront_outlined),
+          const SizedBox(height: 6),
+          _field(sa, fsa, 'पता (PIN के साथ)', ic: Icons.place_outlined),
+          const SizedBox(height: 6),
+          _field(sp, fsp, 'फ़ोन', ic: Icons.phone_outlined, kb: TextInputType.phone),
+          const SizedBox(height: 6),
+          _field(sg, fsg, 'दुकान का GSTIN (हो तो)', ic: Icons.receipt_long_outlined),
+          const SizedBox(height: 10),
+          _btn('✓ सेव करें', _ink, const Color(0xFFF5D58A), () async {
+            final g = sg.text.trim().toUpperCase();
+            if (g.isNotEmpty && !_gstOk(g)) return _flash('GSTIN 15 अक्षर का सही लिखें');
+            siEd = {'nm': sn.text.trim(), 'addr': sa.text.trim(), 'ph': sp.text.trim(), 'gst': g};
+            final p = await SharedPreferences.getInstance();
+            await p.setString('ovSiEdit', jsonEncode(siEd));
+            await widget.queue('si|${jsonEncode(siEd)}');
+            _unfocus();
+            setState(() => shopSheet = false);
+            _flash('✓ दुकान की जानकारी सेव — ऐप में भी लगेगी');
+          }),
+        ]),
+      );
+
+  // ---------- e-way बिल ----------
+  final ev = TextEditingController(), etn = TextEditingController(), eti = TextEditingController(), ed = TextEditingController();
+  late final FocusNode fev = _fnode(), fetn = _fnode(), feti = _fnode(), fed = _fnode();
+  int ewMode = 1; // 1 सड़क 2 रेल 3 हवाई 4 जहाज़
+  void _openEw() {
+    if (_sv('gst').isEmpty) return _flash('पहले दुकान का GSTIN डालें — ऊपर दुकान के नाम पर दबाएँ');
+    setState(() => ewSheet = true);
+  }
+
+  String _pin(String a) => RegExp(r'\b\d{6}\b').firstMatch(a)?.group(0) ?? '';
+
+  Future<void> _ewFile() async {
+    final d = done!;
+    final veh = ev.text.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
+    final km = int.tryParse(ed.text.replaceAll(RegExp(r'\D'), '')) ?? 0;
+    if (ewMode == 1 && veh.length < 6) return _flash('गाड़ी नंबर लिखें');
+    if (km <= 0) return _flash('दूरी (km) लिखें');
+    final now = DateTime.now();
+    final dt = '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}';
+    final from = _sv('gst'), fs = from.length >= 2 ? int.tryParse(from.substring(0, 2)) ?? 0 : 0;
+    final to = '${d['gi'] ?? ''}';
+    final cs = '${d['cs'] ?? ''}';
+    final ts = cs.length == 2 ? int.tryParse(cs) ?? fs : (to.length >= 2 ? int.tryParse(to.substring(0, 2)) ?? fs : fs);
+    final gr = ((d['gr'] as num?) ?? 0).toDouble();
+    final inter = ((d['ig'] as num?) ?? 0) > 0;
+    final it = (d['it'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    final sub = ((d['sub'] as num?) ?? 0).toDouble();
+    final taxable = ((d['taxable'] as num?) ?? sub).toDouble();
+    final f = sub > 0 ? taxable / sub : 1.0;
+    final items = _invGroups(it).map((g) {
+      final base = _base('${g.first['k']}');
+      final p = _byName(base);
+      final q = g.fold<double>(0, (t, e) => t + (e['q'] as num).toDouble());
+      final a = g.fold<double>(0, (t, e) => t + (e['q'] as num).toDouble() * (e['u'] as num).toDouble());
+      return {
+        'productName': base,
+        'productDesc': base,
+        'hsnCode': int.tryParse(p?.hsn ?? '') ?? 0,
+        'quantity': q,
+        'qtyUnit': 'PCS',
+        'taxableAmount': double.parse((a * f).toStringAsFixed(2)),
+        'sgstRate': inter ? 0 : gr / 2,
+        'cgstRate': inter ? 0 : gr / 2,
+        'igstRate': inter ? gr : 0,
+        'cessRate': 0,
+      };
+    }).toList();
+    final bill = {
+      'userGstin': from,
+      'supplyType': 'O',
+      'subSupplyType': 1,
+      'docType': 'INV',
+      'docNo': '${d['no']}'.replaceAll('#', ''),
+      'docDate': dt,
+      'fromGstin': from,
+      'fromTrdName': _sv('nm'),
+      'fromAddr1': _sv('addr'),
+      'fromPlace': '',
+      'fromPincode': int.tryParse(_pin(_sv('addr'))) ?? 0,
+      'fromStateCode': fs,
+      'actualFromStateCode': fs,
+      'toGstin': to.isEmpty ? 'URP' : to,
+      'toTrdName': '${d['cn'] ?? ''}',
+      'toAddr1': '${d['ca'] ?? ''}',
+      'toPlace': '',
+      'toPincode': int.tryParse(_pin('${d['ca'] ?? ''}')) ?? 0,
+      'toStateCode': ts,
+      'actualToStateCode': ts,
+      'transactionType': 1,
+      'totalValue': double.parse(taxable.toStringAsFixed(2)),
+      'cgstValue': double.parse(((d['cg'] as num?) ?? 0).toStringAsFixed(2)),
+      'sgstValue': double.parse(((d['sg'] as num?) ?? 0).toStringAsFixed(2)),
+      'igstValue': double.parse(((d['ig'] as num?) ?? 0).toStringAsFixed(2)),
+      'cessValue': 0,
+      'totInvValue': ((d['t'] as num?) ?? 0).toDouble(),
+      'transporterId': eti.text.trim().toUpperCase(),
+      'transporterName': etn.text.trim(),
+      'transDocNo': '',
+      'transMode': ewMode,
+      'transDistance': km,
+      'transDocDate': '',
+      'vehicleNo': ewMode == 1 ? veh : '',
+      'vehicleType': ewMode == 1 ? 'R' : '',
+      'itemList': items,
+    };
+    try {
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/eway-${'${d['no']}'.replaceAll(RegExp(r'[^\w-]'), '')}.json');
+      await file.writeAsString(jsonEncode({'version': '1.0.0621', 'billLists': [bill]}), flush: true);
+      await widget.onMin?.call();
+      await Future.delayed(const Duration(milliseconds: 250));
+      final ok = await KoShare.share(file.path, 'application/json', text: 'e-way बिल फ़ाइल · ${d['no']}');
+      if (!ok) await Share.shareXFiles([XFile(file.path, mimeType: 'application/json')]);
+    } catch (_) {
+      _flash('फ़ाइल नहीं बनी');
+    }
+  }
+
+  Widget _ewSheet() {
+    final d = done!;
+    Widget seg2() => Wrap(spacing: 5, runSpacing: 5, children: [
+          for (final m in [[1, '🚛 सड़क'], [2, '🚆 रेल'], [3, '✈️ हवाई'], [4, '🚢 जहाज़']])
+            _tap(
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                  decoration: BoxDecoration(color: ewMode == m[0] ? _ink : Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: ewMode == m[0] ? _ink : const Color(0xFFE6DAC2))),
+                  child: Text('${m[1]}', style: _ts(11.5, FontWeight.w800, ewMode == m[0] ? const Color(0xFFF5D58A) : _ink)),
+                ),
+                () => setState(() => ewMode = m[0] as int)),
+        ]);
+    return _sheetWrap(
+      onClose: () => setState(() => ewSheet = false),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _hd('e-way बिल', () {
+          _unfocus();
+          setState(() => ewSheet = false);
+        }, sub: '${d['no']} · ${_r(d['t'] as num)}'),
+        const SizedBox(height: 8),
+        seg2(),
+        const SizedBox(height: 8),
+        if (ewMode == 1) ...[_field(ev, fev, 'गाड़ी नंबर (DL1LAB1234)', ic: Icons.local_shipping_outlined), const SizedBox(height: 6)],
+        _field(etn, fetn, 'ट्रांसपोर्टर का नाम (हो तो)', ic: Icons.business_outlined),
+        const SizedBox(height: 6),
+        _field(eti, feti, 'ट्रांसपोर्टर ID (हो तो)', ic: Icons.badge_outlined),
+        const SizedBox(height: 6),
+        _field(ed, fed, 'दूरी (km)', ic: Icons.straighten_rounded, kb: TextInputType.number),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(12)),
+          child: Text('बिल, GSTIN, सामान, HSN और रकम अपने आप भर जाएँगे।\nफ़ाइल को सरकारी पोर्टल (ewaybillgst.gov.in) पर "Bulk Generation" में अपलोड करें।${'${d['gi'] ?? ''}'.isEmpty ? '\nग्राहक का GSTIN नहीं है — "URP" लिखा जाएगा।' : ''}',
+              style: _ts(11, FontWeight.w600, const Color(0xFF1E3A8A))),
+        ),
+        const SizedBox(height: 10),
+        _btn('📄 e-way फ़ाइल बनाएँ (JSON)', _grn, Colors.white, _ewFile, h: 44),
+        const SizedBox(height: 6),
+        _btn('🌐 पोर्टल खोलें', const Color(0xFFF2EEE5), _ink, () async {
+          await widget.onMin?.call();
+          try {
+            await AndroidIntent(action: 'action_view', data: 'https://ewaybillgst.gov.in', flags: [Flag.FLAG_ACTIVITY_NEW_TASK]).launch();
+          } catch (_) {}
+        }, h: 40),
+      ]),
+    );
+  }
 
   Widget _invoiceBody() {
     final d = done!;
@@ -2298,55 +2767,75 @@ class _QBState extends State<QuickBill> {
                   padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4), boxShadow: const [BoxShadow(color: Color(0x1A000000), blurRadius: 10, offset: Offset(0, 3))]),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Center(child: Container(width: 34, height: 34, decoration: const BoxDecoration(color: Color(0xFFF3EBDD), shape: BoxShape.circle), child: const Icon(Icons.storefront_rounded, size: 19, color: Color(0xFFB45309)))),
-                    const SizedBox(height: 5),
-                    Text('${si['nm'] ?? ''}', textAlign: TextAlign.center, style: _ts(15, FontWeight.w800, Colors.black)),
-                    if ('${si['addr'] ?? ''}'.isNotEmpty) Text('${si['addr']}', textAlign: TextAlign.center, style: _ts(9.5, FontWeight.w500, const Color(0xFF444444))),
-                    if ('${si['ph'] ?? ''}'.isNotEmpty) Text('📞 ${si['ph']}', textAlign: TextAlign.center, style: _ts(9.5, FontWeight.w500, const Color(0xFF444444))),
-                    if ('${si['gst'] ?? ''}'.isNotEmpty) Text('GSTIN: ${si['gst']}', textAlign: TextAlign.center, style: _ts(9.5, FontWeight.w500, const Color(0xFF444444))),
+                    _tap(
+                        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          Center(child: Container(width: 34, height: 34, decoration: const BoxDecoration(color: Color(0xFFF3EBDD), shape: BoxShape.circle), child: const Icon(Icons.storefront_rounded, size: 19, color: Color(0xFFB45309)))),
+                          const SizedBox(height: 5),
+                          Text(_sv('nm'), textAlign: TextAlign.center, style: _ts(15, FontWeight.w800, Colors.black)),
+                          if (_sv('addr').isNotEmpty) Text(_sv('addr'), textAlign: TextAlign.center, style: _ts(9.5, FontWeight.w500, const Color(0xFF444444))),
+                          if (_sv('ph').isNotEmpty) Text('📞 ${_sv('ph')}', textAlign: TextAlign.center, style: _ts(9.5, FontWeight.w500, const Color(0xFF444444))),
+                          if (_sv('gst').isNotEmpty) Text('GSTIN: ${_sv('gst')}', textAlign: TextAlign.center, style: _ts(9.5, FontWeight.w500, const Color(0xFF444444))),
+                        ]),
+                        _openShop),
                     const SizedBox(height: 8),
                     Container(
                         color: Colors.black,
                         padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: Text('${'${si['gst'] ?? ''}'.isNotEmpty ? 'TAX ' : ''}INVOICE', textAlign: TextAlign.center, style: _ts(10.5, FontWeight.w800, Colors.white).copyWith(letterSpacing: 2))),
+                        child: Text(_sv('gst').isNotEmpty ? 'TAX INVOICE' : 'बिल', textAlign: TextAlign.center, style: _ts(10.5, FontWeight.w800, Colors.white).copyWith(letterSpacing: 2))),
                     const SizedBox(height: 6),
                     _kv('बिल नंबर', '${d['no']}', b: true),
-                    _kv('तारीख', '${d['dt']}'),
-                    _kv('Payment', d['pay'] == 'Split' ? 'आधा कैश · आधा ऑनलाइन' : _payLab('${d['pay']}')),
+                    _kv('तारीख़', '${d['dt']}'),
+                    _kv('पैसे', d['pay'] == 'Split' ? 'आधा कैश · आधा ऑनलाइन' : _payLab('${d['pay']}')),
+                    if ('${d['cs'] ?? ''}'.length == 2) _kv('सप्लाई का राज्य', '${kStates['${d['cs']}'] ?? ''} (${d['cs']})'),
                     _dash(),
-                    Text('ग्राहक', style: _ts(9, FontWeight.w800, const Color(0xFF888888)).copyWith(letterSpacing: 1)),
-                    Text((d['cn'] as String).isNotEmpty ? '${d['cn']}' : ((d['cm'] as String).isNotEmpty ? 'Grahak' : 'ग्राहक'), style: _ts(12.5, FontWeight.w800, Colors.black)),
-                    if ((d['cm'] as String).isNotEmpty) Text('📱 +91 ${d['cm']}', style: _ts(10, FontWeight.w500, const Color(0xFF444444))),
+                    _tap(
+                        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Row(children: [
+                            Text('ग्राहक', style: _ts(9, FontWeight.w800, const Color(0xFF888888)).copyWith(letterSpacing: 1)),
+                            const Spacer(),
+                            Text('✏️ बदलें', style: _ts(9, FontWeight.w800, const Color(0xFFB45309))),
+                          ]),
+                          Text('${d['cn'] ?? ''}'.isNotEmpty ? '${d['cn']}' : 'ग्राहक', style: _ts(12.5, FontWeight.w800, Colors.black)),
+                          if ('${d['cm'] ?? ''}'.isNotEmpty) Text('📱 +91 ${d['cm']}', style: _ts(10, FontWeight.w500, const Color(0xFF444444))),
+                          if ('${d['gi'] ?? ''}'.isNotEmpty) Text('GSTIN: ${d['gi']}', style: _ts(10, FontWeight.w700, const Color(0xFF222222))),
+                          if ('${d['ca'] ?? ''}'.isNotEmpty) Text('📍 ${d['ca']}', style: _ts(9.5, FontWeight.w500, const Color(0xFF444444))),
+                        ]),
+                        () => _openCust(inv: true)),
                     _dash(),
                     Row(children: [Text('सामान · मात्रा × दाम', style: _ts(9, FontWeight.w800, const Color(0xFF888888))), const Spacer(), Text('रकम', style: _ts(9, FontWeight.w800, const Color(0xFF888888)))]),
                     const SizedBox(height: 4),
-                    ...it.map((e) {
-                      final k = '${e['k']}';
-                      final p = _byName(_base(k));
-                      final sz = k.contains(' · ') ? k.split(' · ')[1] : '';
-                      final qq = (e['q'] as num).toDouble(), u = (e['u'] as num).toDouble();
+                    ..._invGroups(it).map((g) {
+                      final base = _base('${g.first['k']}');
+                      final p = _byName(base);
+                      final qq = g.fold<double>(0, (t, e) => t + (e['q'] as num).toDouble());
+                      final amt = g.fold<double>(0, (t, e) => t + (e['q'] as num).toDouble() * (e['u'] as num).toDouble());
+                      final us = g.map((e) => (e['u'] as num).toDouble()).toSet();
+                      final sizes = g.where((e) => '${e['k']}'.contains(' · ')).map((e) => '${'${e['k']}'.split(' · ')[1]}×${_qs((e['q'] as num).toDouble())}').join(' · ');
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          _thumb(p, 34, 40, r: 6),
+                          _thumb(p, 32, 38, r: 6),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(_base(k), style: _ts(11, FontWeight.w800, Colors.black)),
-                              if (sz.isNotEmpty) Text('साइज़: $sz', style: _ts(9.5, FontWeight.w500, const Color(0xFF666666))),
-                              Text('${_qs(qq)} × ${_r(u)}', style: _ts(10, FontWeight.w800, Colors.black)),
+                              Text(base, style: _ts(11, FontWeight.w800, Colors.black)),
+                              if (sizes.isNotEmpty) Text('साइज़: $sizes', style: _ts(9.5, FontWeight.w600, const Color(0xFF555555))),
+                              Text('${_qs(qq)} × ${us.length == 1 ? _r(us.first) : 'अलग दाम'}${(p?.hsn ?? '').isNotEmpty ? '  ·  HSN ${p!.hsn}' : ''}', style: _ts(10, FontWeight.w800, Colors.black)),
                             ]),
                           ),
-                          Text(_r(qq * u), style: _ts(11, FontWeight.w800, Colors.black)),
+                          Text(_r(amt), style: _ts(11, FontWeight.w800, Colors.black)),
                         ]),
                       );
                     }),
                     _dash(),
-                    _kv('जोड़ (${_qs(z('q').toDouble())} pcs)', _r(z('sub'))),
-                    if (z('disc') > 0) _kv('Discount', '−${_r(z('disc'))}'),
-                    if (z('gst') > 0) _kv('GST ${d['gr']}%', '+${_r(z('gst'))}'),
-                    if (z('del') > 0) _kv('Delivery', '+${_r(z('del'))}'),
-                    if (z('pk') > 0) _kv('Packing', '+${_r(z('pk'))}'),
+                    _kv('जोड़ (${_qs(z('q').toDouble())} पीस)', _r(z('sub'))),
+                    if (z('disc') > 0) _kv('डिस्काउंट', '−${_r(z('disc'))}'),
+                    if (z('gst') > 0) _kv('टैक्स से पहले (taxable)', _r(z('taxable'))),
+                    if (z('gst') > 0 && z('ig') > 0) _kv('IGST ${d['gr']}%${d['incl'] == true ? ' (शामिल)' : ''}', '${d['incl'] == true ? '' : '+'}${_r(z('ig'))}'),
+                    if (z('gst') > 0 && z('ig') <= 0) _kv('CGST ${_pc(z('gr') / 2)}%${d['incl'] == true ? ' (शामिल)' : ''}', '${d['incl'] == true ? '' : '+'}${_r(z('cg'))}'),
+                    if (z('gst') > 0 && z('ig') <= 0) _kv('SGST ${_pc(z('gr') / 2)}%${d['incl'] == true ? ' (शामिल)' : ''}', '${d['incl'] == true ? '' : '+'}${_r(z('sg'))}'),
+                    if (z('del') > 0) _kv('डिलीवरी', '+${_r(z('del'))}'),
+                    if (z('pk') > 0) _kv('पैकिंग', '+${_r(z('pk'))}'),
                     if (z('cp') > 0) _kv('कूपन ${d['cpc']}', '−${_r(z('cp'))}'),
                     const SizedBox(height: 6),
                     Container(
@@ -2356,7 +2845,7 @@ class _QBState extends State<QuickBill> {
                     ),
                     const SizedBox(height: 8),
                     if (d['pay'] == 'Split') _kv('कैश · ऑनलाइन', '${_r(z('cashP'))} · ${_r(z('upiP'))}'),
-                    if ('${d['st'] ?? ''}'.isNotEmpty) _kv('Becha', '${d['st']}'),
+                    if ('${d['st'] ?? ''}'.isNotEmpty) _kv('बेचा', '${d['st']}'),
                     ...[
                       _dash(),
                       _qrBox((z('upiP') > 0 ? z('upiP') : z('t')).toDouble(), 'Bill ${d['no']}'),
