@@ -6039,6 +6039,7 @@ span.vd-k.k-wholesaler{background:#2F6FD6!important}span.vd-k.k-manufacturer{bac
 
 <div class="toast" id="toast"></div>
 
+<script>try{ window.KO_LEDGER_ON=!!((JSON.parse(localStorage.getItem('ko_myshop')||'null')||{}).phone); }catch(e){}</script>
 <script id="ko-perf">
 /* smoothness: saare MutationObserver callbacks ek frame me ek baar (lag kam) */
 (function(){ const MO=window.MutationObserver; if(!MO||MO._ko) return;
@@ -12239,7 +12240,7 @@ const CUSTS=[
  {n:'Sunita Devi',m:'9990765432',due:0,h:[{id:'#B-0960',d:'1 hafta pehle',it:'Kids T-shirt – Red · 4-5Y ×3',a:747},{id:'#B-0911',d:'1 mahina pehle',it:"Men's Kurta – Maroon · L ×1",a:999}]},
  {n:'Deepak Jain',m:'9810456789',due:0,h:[{id:'#B-0944',d:'10 din pehle',it:'Formal Shirt – Sky Blue · 40 ×2',a:1598},{id:'#B-0899',d:'1 mahina pehle',it:'Cotton Trouser – Beige · 32 ×1',a:899},{id:'#B-0850',d:'2 mahine pehle',it:'Hooded Jacket – Black · L ×1',a:1599}]},
  {n:'Ayesha Khan',m:'9873321098',due:0,h:[{id:'#B-0970',d:'3 din pehle',it:'Party Dress – Wine · S ×1',a:1799}]},
- {n:'Manoj Gupta',m:'9958667788',due:450,h:[{id:'#B-0921',d:'3 hafte pehle',it:"Men's Kurta – Maroon · L ×1",a:999},{id:'#B-0880',d:'6 hafte pehle',it:'Round Neck Tee – White · M ×2',a:698}]}];
+ {n:'Manoj Gupta',m:'9958667788',due:450,h:[{id:'#B-0921',d:'3 hafte pehle',it:"Men's Kurta – Maroon · L ×1",a:999},{id:'#B-0880',d:'6 hafte pehle',it:'Round Neck Tee – White · M ×2',a:698}]}]; try{ window.KO_SEEDM=CUSTS.map(c=>String(c.m)); }catch(e){}
 const cSpent=c=>c.h.reduce((a,x)=>a+x.a,0);
 /* ---------- calculation ---------- */
 function posCalc(){ const A=bAdj(); let sub=0,cost=0,units=0,pd=0; const lines=[];
@@ -12599,7 +12600,7 @@ const HIST=[]; (function(){ const P=PROD.Clothing, r=mk(20261015); let a=1;
       HIST.push({id:back===0?'#B-'+num:'#A-'+String(num).padStart(4,'0'),ts,cust:cust?cust.n:'Walk-in',mob:cust?cust.m:'',mode,items,disc,gr,gst,ex:exv?[['Delivery',50]]:[],total,profit,ret}); } } })();
 const IMP=[];
 const EXPX=[], ECAT={Rent:'🏠',Salary:'👨‍💼',Chai:'☕',Bijli:'💡',Transport:'🚚',Packing:'📦',Other:'🧾'};
-function expDay(day){ const d=sod(day), key=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(), r=mk(key), out=[], t=h=>{ const x=new Date(d); x.setHours(h,Math.floor(r()*60),0,0); return x; };
+function expDay(day){ if(window.KO_LEDGER_ON) return []; const d=sod(day), key=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(), r=mk(key), out=[], t=h=>{ const x=new Date(d); x.setHours(h,Math.floor(r()*60),0,0); return x; };
   out.push({ts:t(10),cat:'Chai',note:'Chai / nashta',amt:60+Math.round(r()*8)*10});
   if(d.getDate()===1) out.push({ts:t(9),cat:'Rent',note:'Dukaan ka rent',amt:12000});
   if(d.getDate()===5) out.push({ts:t(11),cat:'Salary',note:'Staff salary (2 ladke)',amt:18000});
@@ -12608,13 +12609,13 @@ function expDay(day){ const d=sod(day), key=d.getFullYear()*10000+(d.getMonth()+
   if(r()<.12) out.push({ts:t(14),cat:'Packing',note:'Packing / polybag',amt:200+Math.round(r()*8)*50});
   return out; }
 function expList(a,b){ const L=[]; let d=sod(a), n=0; const e=sod(b); while(d<=e&&n<800){ L.push(...expDay(d)); d.setDate(d.getDate()+1); n++; } EXPX.forEach(x=>{ if(x.ts>=a&&x.ts<=b) L.push(x); }); return L.sort((x,y)=>y.ts-x.ts); }
-function inPcs(a,b){ let d=sod(a), n=0, t=0; const e=sod(b); while(d<=e&&n<800){ if(d.getTime()===sod(today0).getTime()) t+=32; else { const r=mk(d.getFullYear()*10000+d.getMonth()*100+d.getDate()+7); if(r()<.35) t+=10+Math.round(r()*30); } d.setDate(d.getDate()+1); n++; } return t; }
+function inPcs(a,b){ if(window.KO_LEDGER_ON) return 0; let d=sod(a), n=0, t=0; const e=sod(b); while(d<=e&&n<800){ if(d.getTime()===sod(today0).getTime()) t+=32; else { const r=mk(d.getFullYear()*10000+d.getMonth()*100+d.getDate()+7); if(r()<.35) t+=10+Math.round(r()*30); } d.setDate(d.getDate()+1); n++; } return t; }
 
 function liveBills(){ return sdBills.map(row=>{ const ts=new Date(today0); if(row[9]&&+row[9].dd) ts.setDate(ts.getDate()-(+row[9].dd)); const m=/(\d+):(\d+)/.exec(row[3]||''); if(m){ let h=+m[1]; if(/pm/i.test(row[3])&&h<12) h+=12; ts.setHours(h,+m[2],0,0); }
   const items=(row[4]||[]).map(d=>{ const p=prodOf(d[0]); return {n:d[0],q:d[1],pr:d[2],buy:p?posBuy(p):Math.round(d[2]*.7)}; }); const sub=items.reduce((s,x)=>s+x.pr*x.q,0), brk=row[9];
   const o={id:row[0],ts,cust:row[7]||'Walk-in',mob:row[8]||'',mode:row[5]||'Cash',items,total:row[2],profit:row[6]||0,ret:null,row,live:true};
   if(brk){ o.disc=R2((brk.pd||0)+(brk.bd||0)); o.gr=brk.r||0; o.gst=R2(brk.gst||0); o.ex=brk.ex||[]; } else { o.disc=Math.max(0,sub-row[2]); o.gr=0; o.gst=0; o.ex=[]; } return o; }); }
-const all=()=>HIST.concat(IMP,liveBills());
+const all=()=>{ try{ if(window.KO_LEDGER_ON&&window.koLedgerRP) return IMP.concat(koLedgerRP()); }catch(e){} return HIST.concat(IMP,liveBills()); };
 const sub=b=>b.items.reduce((s,x)=>s+x.pr*x.q,0), qty=b=>b.items.reduce((s,x)=>s+x.q,0);
 /* sync today's numbers so dashboard matches */
 function syncToday(){ const t=all().filter(b=>b.ts>=today0); sdSales=t.reduce((s,b)=>s+b.total,0); sdProfit=t.reduce((s,b)=>s+b.profit,0); sdOrders=t.length; try{ SKM.sold=t.reduce((s,b)=>s+qty(b),0); }catch(e){} try{ sdPosT(); }catch(e){} try{ ldRender(); }catch(e){} }
@@ -26641,7 +26642,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=358;
+window.KO_V=359;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -36402,5 +36403,326 @@ html.ko-mini .ko-update,html.ko-mini #koUpd,html.ko-mini .upd-pill{display:none!
   setTimeout(tick,2500); setInterval(tick,8000);
   // naya sw.js turant lage (offline ke liye page ki taaza copy)
   try{ if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.getRegistration().then(r=>{ try{ r&&r.update(); }catch(e){} }).catch(()=>{}); }catch(e){}
+})();
+</script>
+<style id="v359-css">
+/* ===== v359: असली बही (हर बिल ऐप + सर्वर), ग्राहक लिस्ट, बिल बदलें / रद्द / वापसी, हिसाब-किताब, CA को GST ===== */
+.kl-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 10px}
+.kl-qa button{border:1.4px solid #EADFC8;background:#fff;border-radius:14px;padding:9px 2px 7px;font:800 11px/1.2 inherit;color:#1D1A14;display:flex;flex-direction:column;align-items:center;gap:3px}
+.kl-qa button i{font-style:normal;font-size:18px}
+.kl{font-family:inherit;color:#1D1A14}
+.kl .srch{display:flex;align-items:center;gap:6px;height:42px;border:1.4px solid #E8DCC5;border-radius:12px;background:#fff;padding:0 10px;margin-bottom:8px}
+.kl .srch input{flex:1;border:0;outline:0;font:700 14px inherit;background:transparent;min-width:0}
+.kl .chips{display:flex;gap:5px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}.kl .chips::-webkit-scrollbar{display:none}
+.kl .chips button{flex:none;border:1.3px solid #E6DAC2;background:#fff;border-radius:99px;padding:7px 12px;font:800 12px inherit;color:#5A4A2E}
+.kl .chips button.on{background:#1D1A14;color:#F5D58A;border-color:#1D1A14}
+.kl .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.kl .sum div{background:#fff;border:1px solid #EFE5D2;border-radius:12px;padding:9px 4px;text-align:center}
+.kl .sum b{display:block;font-size:15px;font-weight:900}.kl .sum small{font-size:10.5px;color:#8A7A5A;font-weight:700}
+.kl .red{color:#DC2626}.kl .grn{color:#15803D}.kl .mut{color:#8A7A5A}
+.kl .row{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #EFE5D2;border-radius:14px;padding:9px 10px;margin-bottom:6px;cursor:pointer}
+.kl .av{width:38px;height:38px;border-radius:50%;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
+.kl .nm{flex:1;min-width:0}.kl .nm b{display:block;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kl .nm small{display:block;font-size:11px;color:#8A7A5A;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kl .rt{text-align:right;flex:none}.kl .rt b{display:block;font-size:13px;font-weight:900}.kl .rt small{font-size:10.5px;font-weight:800}
+.kl .tag{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:7px;margin-left:4px;vertical-align:middle}
+.kl .tag.c{background:#FEE2E2;color:#DC2626}.kl .tag.r{background:#FEF3C7;color:#92400E}.kl .tag.e{background:#E0E7FF;color:#3730A3}
+.kl .dh{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:#8A7A5A;margin:10px 2px 5px}
+.kl .card{background:#fff;border:1px solid #EFE5D2;border-radius:14px;padding:10px;margin-bottom:8px}
+.kl .kv{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:#5A4A2E;font-weight:600}.kl .kv b{color:#1D1A14;font-weight:800}
+.kl .it{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #F5EEDF;font-size:13px}.kl .it:first-child{border-top:0}
+.kl .it img,.kl .it .ph{width:32px;height:38px;border-radius:7px;object-fit:cover;background:#F3EBDD;flex:none;display:flex;align-items:center;justify-content:center}
+.kl .it div{flex:1;min-width:0}.kl .it div b{font-weight:800;display:block}.kl .it div small{color:#8A7A5A;font-weight:600}
+.kl .act{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}
+.kl .act button{border:0;height:62px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:800 12.5px inherit}
+.kl .act button i{font-style:normal;font-size:19px}
+.kl .a1{background:#F2EEE5;color:#1D1A14}.kl .a2{background:#FFF7ED;color:#C2410C}.kl .a3{background:#FEF2F2;color:#DC2626}
+.kl .note{font-size:11.5px;color:#78350F;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:9px 10px;line-height:1.5;margin-bottom:8px}
+.kl .lab{font-size:11.5px;font-weight:800;color:#8A7A5A;margin:10px 2px 6px}
+.kl .ri{display:flex;align-items:center;gap:8px;background:#fff;border:1.4px solid #EFE5D2;border-radius:13px;padding:8px;margin-bottom:6px}
+.kl .ri.on{border-color:#F59E0B;background:#FFFBEB}
+.kl .ck{width:22px;height:22px;border-radius:6px;border:1.8px solid #D6CCB8;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;flex:none;background:#fff}
+.kl .ri.on .ck{background:#F59E0B;border-color:#F59E0B}
+.kl .st{display:flex;align-items:center;height:30px;border:1.3px solid #FCD34D;background:#FFFBEB;border-radius:9px;color:#B45309;font-weight:800;font-size:13px;flex:none}
+.kl .st button{width:28px;height:30px;border:0;background:transparent;font:900 16px inherit;color:#B45309}
+.kl .opts{display:flex;flex-wrap:wrap;gap:6px}
+.kl .opts button{border:1.4px solid #E6DAC2;background:#fff;border-radius:11px;padding:9px 11px;font:800 12.5px inherit;color:#3D3426}
+.kl .opts button.on{background:#1D1A14;color:#F5D58A;border-color:#1D1A14}
+.kl .opts.y button.on{background:#FEF3C7;color:#92400E;border-color:#F59E0B}
+.kl .go{width:100%;height:50px;border:0;border-radius:15px;font:800 15px inherit;color:#fff;background:#16A34A;margin-top:10px}
+.kl .go.o{background:#F59E0B}.kl .go.r{background:#DC2626}.kl .go.d{background:#1D1A14;color:#F5D58A}.kl .go.l{background:#F2EEE5;color:#1D1A14}
+.kl .go:disabled{opacity:.45}
+.kl .bars{display:flex;align-items:flex-end;gap:4px;height:90px;padding-top:6px}
+.kl .bars i{flex:1;background:#E9C46A;border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.kl .bars i.c{background:#16A34A}
+.kl .ml{display:flex;gap:4px;font-size:9px;color:#8A7A5A;font-weight:700;margin-top:4px}.kl .ml span{flex:1;text-align:center;overflow:hidden}
+.kl .exp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.kl .exp button{border:1.4px solid #E6DAC2;background:#fff;border-radius:12px;padding:12px 6px;font:800 12.5px inherit;color:#1D1A14}
+.kl .ca{background:#1D1A14;border-radius:16px;padding:12px;color:#fff;margin-top:10px}
+.kl .ca b{font-size:14px;color:#F5D58A}.kl .ca p{font-size:11.5px;color:#E8DCC5;margin:4px 0 8px;line-height:1.45}
+.kl .ca .tg{display:flex;gap:5px;flex-wrap:wrap}.kl .ca .tg span{font-size:10.5px;font-weight:800;padding:5px 8px;border-radius:8px;background:#2A2620;color:#F5D58A}
+.kl .ca .mo{display:flex;gap:5px;margin:9px 0 0}.kl .ca .mo button{flex:1;border:1.3px solid #4A4234;background:transparent;color:#E8DCC5;border-radius:10px;padding:8px 0;font:800 12px inherit}
+.kl .ca .mo button.on{background:#F5D58A;color:#1D1A14;border-color:#F5D58A}
+.kl .ca .gb{display:flex;gap:6px;margin-top:9px}.kl .ca .gb button{flex:1;height:42px;border:0;border-radius:12px;font:800 13px inherit}
+.kl .empty{text-align:center;color:#8A7A5A;font-weight:700;padding:28px 10px;font-size:13px}
+.kl .sync{font-size:11px;font-weight:700;color:#8A7A5A;text-align:center;margin-top:8px}
+</style>
+<script id="v359">
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const R=n=>{ n=Math.round(+n||0); return (n<0?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN'); };
+  const RL=n=>{ n=+n||0; const a=Math.abs(n); if(a>=1e7) return '₹'+(n/1e7).toFixed(2)+' करोड़'; if(a>=1e5) return '₹'+(n/1e5).toFixed(1)+' लाख'; return R(n); };
+  const T=m=>{ try{ toast(m); }catch(e){} };
+  window.klOpen=u=>{ try{ if(window.KaroApp){ KaroApp.postMessage(u); return; } }catch(e){} try{ window.open(u,'_blank'); }catch(e){} };
+  const MO=['जन','फ़र','मार्च','अप्रै','मई','जून','जुला','अग','सित','अक्टू','नवं','दिसं'];
+  const fD=t=>{ const d=new Date(t); return d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear(); };
+  const fT=t=>{ const d=new Date(t); let h=d.getHours(), m=String(d.getMinutes()).padStart(2,'0'); const ap=h<12?'am':'pm'; h=h%12||12; return h+':'+m+' '+ap; };
+  const sod=t=>{ const d=new Date(t); d.setHours(0,0,0,0); return d.getTime(); };
+  const LSG=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(e){ return d; } };
+  const LSS=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const sess=()=>{ const s=LSG('ko_myshop',null); return s&&s.phone?{phone:String(s.phone),pin:String(s.pin||'')}:null; };
+  const ON=()=>!!sess();
+  window.KO_LEDGER_ON=ON();
+
+  /* ================= 1) बही (ledger) ================= */
+  const LK='ko_ledger', QK='ko_ledger_q';
+  let L=LSG(LK,[]); if(!Array.isArray(L)) L=[];
+  const byId=id=>L.find(b=>b.id===id);
+  function save(){ LSS(LK,L); }
+  function q(id){ const s=new Set(LSG(QK,[])); s.add(id); LSS(QK,[...s]); setTimeout(flush,800); }
+  const baseOf=n=>String(n).split(' · ')[0];
+  function buyOf(n){ try{ const p=posByName(n)||posByName(baseOf(n)); return p?(+posBuy(p)||0):0; }catch(e){ return 0; } }
+  function prodImg(n){ try{ const p=posByName(n)||posByName(baseOf(n)); return p&&p[3]&&String(p[3]).startsWith('data:')||(p&&/^https?:/.test(p[3]))?p[3]:''; }catch(e){ return ''; } }
+  function fromRow(r){
+    const brk=r[9]||{}; const dd=+brk.dd||0; let ts=Date.now()-dd*864e5;
+    const items=(r[4]||[]).map(d=>({n:d[0],q:+d[1]||0,pr:+d[2]||0,buy:buyOf(d[0])}));
+    const sub=items.reduce((s,x)=>s+x.pr*x.q,0);
+    return {id:r[0],ts,cust:r[7]&&r[7]!=='Walk-in'?r[7]:'',mob:String(r[8]||''),mode:r[5]||'Cash',items,sub,disc:(+brk.pd||0)+(+brk.bd||0),gr:+brk.r||0,gst:+brk.gst||0,gm:brk.gm||'',ex:(brk.ex||[]).map(e=>[e[0],+e[1]||0]),total:+r[2]||0,profit:+r[6]||0,st:brk.st||r.staff||'',status:'ok',ret:[],v:1,at:Date.now()};
+  }
+  function add(e){ if(!e||!e.id) return; const i=L.findIndex(b=>b.id===e.id); if(i>=0) L[i]=Object.assign(L[i],e); else L.push(e); save(); q(e.id); }
+  window.KL={get list(){ return L; }, byId, add, save:b=>{ save(); q(b.id); }};
+  // बिल बनते ही बही में
+  try{ const _pf=posFinalize; posFinalize=function(){ const n0=sdBills.length, top=sdBills[0]; const r=_pf.apply(this,arguments);
+      try{ if(sdBills.length>n0&&sdBills[0]&&sdBills[0]!==top){ const e=fromRow(sdBills[0]); if(window.KL_REPL){ e.repl=window.KL_REPL; window.KL_REPL=null; } add(e); } }catch(err){} return r; }; window.posFinalize=posFinalize; }catch(e){}
+  // पहली बार: आज तक के असली बिल बही में डालो
+  if(ON()&&!localStorage.getItem('ko_ledger_init')){ try{ sdBills.forEach(r=>{ const n=+String(r[0]).replace(/\D/g,''); if(String(r[0]).startsWith('#B-')&&n>1041&&!byId(r[0])) L.push(fromRow(r)); }); /* #B-1041 तक नमूने वाले बिल हैं */ save(); LSS(QK,L.map(b=>b.id)); }catch(e){} localStorage.setItem('ko_ledger_init','1'); }
+  let syncSt='';
+  async function flush(){ const s=sess(); if(!s||!window.koRpc||!navigator.onLine) return; const ids=LSG(QK,[]); if(!ids.length) return;
+    const bills=ids.map(byId).filter(Boolean).slice(0,200);
+    try{ await koRpc('ko_bill_put',{p_phone:s.phone,p_pin:s.pin,p_bills:bills}); const left=LSG(QK,[]).filter(x=>!bills.some(b=>b.id===x)); LSS(QK,left); syncSt='✓ सर्वर पर सेव'; if(left.length) setTimeout(flush,1500); }catch(e){ syncSt='⏳ इंटरनेट आने पर सर्वर पर जाएगा'; } }
+  async function pull(){ const s=sess(); if(!s||!window.koRpc) return; try{ const since=localStorage.getItem('ko_ledger_pull')||null; const r=await koRpc('ko_bills_since',{p_phone:s.phone,p_pin:s.pin,p_since:since}); let ch=0;
+      (r||[]).forEach(b=>{ const o=byId(b.id); if(!o){ L.push(b); ch++; } else if((+b.at||0)>(+o.at||0)){ Object.assign(o,b); ch++; } }); if(ch){ save(); try{ syncToday(); }catch(e){} }
+      localStorage.setItem('ko_ledger_pull',new Date().toISOString()); }catch(e){} }
+  setTimeout(()=>{ pull().then(flush); },4000); setInterval(flush,45000); window.addEventListener('online',()=>setTimeout(flush,1500));
+
+  /* ================= 2) रिपोर्ट सिर्फ़ असली बिलों से ================= */
+  window.koLedgerRP=function(){ return L.filter(b=>b.status!=='cancel').map(b=>{ const rq=(b.ret||[]).reduce((t,r)=>t+r.items.reduce((a,x)=>a+x.q,0),0), ra=(b.ret||[]).reduce((t,r)=>t+(+r.amt||0),0);
+      return {id:b.id,ts:new Date(b.ts),cust:b.cust||'Walk-in',mob:b.mob||'',mode:b.mode||'Cash',items:b.items.map(x=>({n:x.n,q:x.q,pr:x.pr,buy:x.buy||0})),disc:b.disc||0,gr:b.gr||0,gst:b.gst||0,ex:b.ex||[],total:b.total,profit:b.profit,ret:ra?{q:rq,amt:ra}:null,live:true}; }); };
+
+  /* ---------- हिसाब निकालना ---------- */
+  const live=()=>L.filter(b=>b.status!=='cancel');
+  const retAmt=b=>(b.ret||[]).reduce((t,r)=>t+(+r.amt||0),0);
+  function stat(a,z){ const S={n:0,sale:0,profit:0,ret:0,pcs:0,Cash:0,UPI:0,Udhaar:0,Split:0,gst:0};
+    live().forEach(b=>{ if(b.ts<a||b.ts>=z) return; S.n++; S.sale+=b.total; S.profit+=b.profit; S.gst+=b.gst||0; S.pcs+=b.items.reduce((t,x)=>t+x.q,0); S[b.mode]=(S[b.mode]||0)+b.total; });
+    L.forEach(b=>(b.ret||[]).forEach(r=>{ if(r.ts>=a&&r.ts<z){ S.ret+=+r.amt||0; S.profit-=Math.round((+r.amt||0)*(b.total?b.profit/b.total:0)); } }));
+    return S; }
+
+  /* ================= 3) ग्राहक ================= */
+  const SEED=new Set(window.KO_SEEDM||[]);
+  const AVC=['#7C5CFF','#0EA5E9','#F59E0B','#EC4899','#10B981','#EF4444','#8B5CF6','#14B8A6'];
+  const avc=s=>{ let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))%997; return AVC[h%AVC.length]; };
+  function custs(){ const M=new Map();
+    const key=(n,m)=>m&&String(m).replace(/\D/g,'').slice(-10)||('n:'+String(n||'').toLowerCase());
+    try{ (CUSTS||[]).forEach(c=>{ const m=String(c.m||'').replace(/\D/g,'').slice(-10); if(ON()&&SEED.has(m)&&!L.some(b=>b.mob===m)) return; const k=key(c.n,m); M.set(k,{n:c.n,m,due:+c.due||0,bills:[],sale:0,last:0,c}); }); }catch(e){}
+    L.forEach(b=>{ if(!b.cust&&!b.mob) return; const k=key(b.cust,b.mob); let o=M.get(k); if(!o){ o={n:b.cust||('ग्राहक '+String(b.mob).slice(-4)),m:b.mob,due:0,bills:[],sale:0,last:0}; M.set(k,o); } o.bills.push(b); if(b.status!=='cancel'){ o.sale+=b.total-retAmt(b); o.last=Math.max(o.last,b.ts); } });
+    return [...M.values()]; }
+  const ago=t=>{ if(!t) return '—'; const d=Math.floor((sod(Date.now())-sod(t))/864e5); return d<=0?'आज':d===1?'कल':d+' दिन पहले'; };
+  let CF={q:'',f:'all'};
+  window.klCust=function(f){ if(f) CF.f=f; const all=custs(); const m0=new Date(); m0.setDate(1); m0.setHours(0,0,0,0);
+    const qq=CF.q.toLowerCase().replace(/\s/g,'');
+    let l=all.filter(c=>!qq||(String(c.n).toLowerCase().replace(/\s/g,'')+c.m).includes(qq));
+    if(CF.f==='due') l=l.filter(c=>c.due>0); if(CF.f==='mon') l=l.filter(c=>c.last>=m0.getTime()); if(CF.f==='big') l=l.slice().sort((a,b)=>b.sale-a.sale).slice(0,20);
+    else l.sort((a,b)=>(b.last||0)-(a.last||0)||b.due-a.due);
+    const due=all.reduce((t,c)=>t+Math.max(0,c.due),0), dn=all.filter(c=>c.due>0).length, yr=all.reduce((t,c)=>t+c.sale,0);
+    const chips=[['all','सब '+all.length],['due','उधार वाले '+dn],['mon','इस महीने आए'],['big','बड़े ग्राहक']].map(x=>`<button class="${CF.f===x[0]?'on':''}" onclick="klCust('${x[0]}')">${x[1]}</button>`).join('');
+    const rows=l.slice(0,150).map(c=>`<div class="row" onclick="klCustOne('${E(c.m||'n:'+c.n)}')"><div class="av" style="background:${avc(c.n)}">${E((c.n||'?')[0].toUpperCase())}</div><div class="nm"><b>${E(c.n)}</b><small>${c.m?c.m.slice(0,5)+' •••'+c.m.slice(8):'मोबाइल नहीं'} · ${c.bills.length} बिल · आख़िरी: ${ago(c.last)}</small></div><div class="rt">${c.due>0?`<b class="red">${R(c.due)}</b><small class="red">उधार</small>`:`<b>${R(c.sale)}</b><small class="grn">सब चुकता</small>`}</div></div>`).join('')||'<div class="empty">कोई ग्राहक नहीं मिला।<br>बिल बनाते समय ग्राहक जोड़ें, वो यहाँ दिखेगा।</div>';
+    sdShell('👥 ग्राहक',`<div class="kl"><div class="srch">🔍<input id="klCq" placeholder="नाम या मोबाइल से खोजें…" value="${E(CF.q)}" oninput="KLcq(this.value)"></div><div class="chips">${chips}</div><div class="sum"><div><b class="red">${R(due)}</b><small>कुल उधार बाकी</small></div><div><b>${RL(yr)}</b><small>कुल ख़रीद</small></div></div><div id="klCl">${rows}</div></div>`);
+  };
+  let cqT; window.KLcq=v=>{ CF.q=v; clearTimeout(cqT); cqT=setTimeout(()=>{ klCust(); const i=$('klCq'); if(i){ i.focus(); i.setSelectionRange(v.length,v.length); } },250); };
+  window.klCustOne=function(k){ const c=custs().find(x=>(x.m||'n:'+x.n)===k); if(!c){ klCust(); return; }
+    const bl=c.bills.slice().sort((a,b)=>b.ts-a.ts);
+    const rows=bl.map(b=>billRow(b)).join('')||'<div class="empty">इस ग्राहक का कोई बिल बही में नहीं।</div>';
+    const txt=encodeURIComponent(`🙏 नमस्ते ${c.n} जी,\n${shop().nm} से आपका हिसाब:\nकुल ख़रीद: ${R(c.sale)}\n${c.due>0?'बाकी उधार: '+R(c.due):'कोई उधार बाकी नहीं ✓'}\n\nधन्यवाद 🙏`);
+    sdShell(E(c.n),`<div class="kl"><div class="card"><div class="kv"><span>मोबाइल</span><b>${E(c.m||'—')}</b></div><div class="kv"><span>कुल बिल</span><b>${bl.length}</b></div><div class="kv"><span>कुल ख़रीद</span><b>${R(c.sale)}</b></div><div class="kv"><span>उधार बाकी</span><b class="${c.due>0?'red':'grn'}">${R(c.due)}</b></div><div class="kv"><span>आख़िरी बार</span><b>${ago(c.last)}</b></div></div>
+      ${c.m?`<button class="go" onclick="klOpen('https://wa.me/91${E(c.m)}?text=${txt}')">WhatsApp पर हिसाब भेजें</button>`:''}
+      <div class="lab">सारे बिल</div>${rows}</div>`,'klCust()');
+  };
+
+  /* ================= 4) सारे बिल + एक बिल ================= */
+  const shop=()=>{ try{ return shopInfo(); }catch(e){ return {nm:'दुकान'}; } };
+  function billRow(b){ const r=retAmt(b); const tg=b.status==='cancel'?'<span class="tag c">रद्द</span>':(r?'<span class="tag r">वापसी '+R(r)+'</span>':'')+(b.repl?'<span class="tag e">बदला हुआ</span>':'');
+    const it=b.items.map(x=>baseOf(x.n)+' ×'+x.q).join(', ');
+    return `<div class="row" onclick="klBill('${E(b.id)}')"><div class="av" style="background:${b.status==='cancel'?'#D6CCB8':avc(b.cust||b.id)};font-size:12px">🧾</div><div class="nm"><b>${E(b.id)} · ${E(b.cust||'ग्राहक')}${tg}</b><small>${E(it)}</small></div><div class="rt"><b style="${b.status==='cancel'?'text-decoration:line-through;color:#B5A98F':''}">${R(b.total)}</b><small class="mut">${fT(b.ts)}</small></div></div>`; }
+  let BF={q:'',f:'all',lim:60};
+  window.klBills=function(f,mode){ if(f) BF.f=f; if(mode) BF.mode=mode; const qq=BF.q.toLowerCase().replace(/\s/g,'');
+    let l=L.slice().sort((a,b)=>b.ts-a.ts);
+    if(qq) l=l.filter(b=>(b.id+(b.cust||'')+(b.mob||'')+b.items.map(x=>x.n).join('')).toLowerCase().replace(/\s/g,'').includes(qq));
+    const t0=sod(Date.now()); if(BF.f==='today') l=l.filter(b=>b.ts>=t0); if(BF.f==='week') l=l.filter(b=>b.ts>=t0-6*864e5); if(BF.f==='cancel') l=l.filter(b=>b.status==='cancel'); if(BF.f==='ret') l=l.filter(b=>retAmt(b)>0);
+    let h='', last=''; l.slice(0,BF.lim).forEach(b=>{ const dk=fD(b.ts); if(dk!==last){ last=dk; const ds=l.filter(x=>fD(x.ts)===dk&&x.status!=='cancel'); h+=`<div class="dh"><span>${dk}</span><span>${ds.length} बिल · ${R(ds.reduce((t,x)=>t+x.total,0))}</span></div>`; } h+=billRow(b); });
+    if(l.length>BF.lim) h+=`<button class="go l" onclick="BFmore()">और दिखाएँ (${l.length-BF.lim} बाकी)</button>`;
+    if(!l.length) h='<div class="empty">'+(L.length?'कोई बिल नहीं मिला':'अभी बही में कोई बिल नहीं।<br>अब से बनने वाला हर बिल यहाँ आएगा।')+'</div>';
+    const chips=[['all','सब'],['today','आज'],['week','7 दिन'],['ret','वापसी वाले'],['cancel','रद्द']].map(x=>`<button class="${BF.f===x[0]?'on':''}" onclick="klBills('${x[0]}')">${x[1]}</button>`).join('');
+    const ttl=BF.mode==='ret'?'↩️ वापसी — बिल चुनें':'🧾 सारे बिल';
+    sdShell(ttl,`<div class="kl">${BF.mode==='ret'?'<div class="note">ग्राहक का बिल नंबर, मोबाइल या सामान का नाम लिखें — फिर बिल दबाकर "वापसी" चुनें।</div>':''}<div class="srch">🔍<input id="klBq" placeholder="बिल नंबर / ग्राहक / मोबाइल / सामान…" value="${E(BF.q)}" oninput="KLbq(this.value)"></div><div class="chips">${chips}</div>${h}<div class="sync">${E(syncSt||'')}</div></div>`);
+  };
+  window.BFmore=()=>{ BF.lim+=60; klBills(); };
+  let bqT; window.KLbq=v=>{ BF.q=v; BF.lim=60; clearTimeout(bqT); bqT=setTimeout(()=>{ klBills(); const i=$('klBq'); if(i){ i.focus(); i.setSelectionRange(v.length,v.length); } },250); };
+  window.klBill=function(id){ const b=byId(id); if(!b){ T('बिल नहीं मिला'); return; }
+    const it=b.items.map(x=>{ const im=prodImg(x.n); const rq=(b.ret||[]).reduce((t,r)=>t+r.items.filter(y=>y.n===x.n).reduce((a,y)=>a+y.q,0),0); const p=x.n.split(' · ');
+      return `<div class="it">${im?`<img src="${E(im)}">`:'<span class="ph">👕</span>'}<div><b>${E(p[0])}</b><small>${p[1]?'साइज़ '+E(p[1])+' · ':''}${x.q} × ${R(x.pr)}${rq?' · <span class="red">'+rq+' वापस</span>':''}</small></div><b>${R(x.q*x.pr)}</b></div>`; }).join('');
+    const rets=(b.ret||[]).map(r=>`<div class="kv"><span>↩️ ${fD(r.ts)} · ${E(r.why||'')} · ${E(HOW[r.how]||r.how)}</span><b class="red">−${R(r.amt)}</b></div>`).join('');
+    const can=b.status!=='cancel';
+    const why=b.status==='cancel'?`<div class="note" style="background:#FEF2F2;border-color:#FECACA;color:#991B1B">❌ ये बिल ${fD(b.cancelAt||b.ts)} को रद्द हुआ${b.cancelWhy?' — '+E(b.cancelWhy):''}${b.cancelBy?' · '+E(b.cancelBy):''}</div>`:'';
+    sdShell('बिल '+E(b.id),`<div class="kl">${why}<div class="mut" style="font-size:12px;font-weight:700;margin:0 2px 8px">${fD(b.ts)}, ${fT(b.ts)} · ${E(b.cust||'ग्राहक')}${b.mob?' · '+E(b.mob):''}</div>
+      <div class="card">${it}</div>
+      <div class="card">${b.disc?`<div class="kv"><span>डिस्काउंट</span><b>−${R(b.disc)}</b></div>`:''}${b.gst?`<div class="kv"><span>GST ${b.gr||''}%</span><b>${R(b.gst)}</b></div>`:''}${(b.ex||[]).map(e=>`<div class="kv"><span>${E(e[0])}</span><b>${e[1]<0?'':'+'}${R(e[1])}</b></div>`).join('')}<div class="kv" style="font-size:15px"><span>कुल</span><b>${R(b.total)}</b></div><div class="kv"><span>पैसे</span><b>${E(PAY[b.mode]||b.mode)}</b></div>${b.st?`<div class="kv"><span>बेचा</span><b>${E(b.st)}</b></div>`:''}${rets}${b.repl?`<div class="kv"><span>किसकी जगह</span><b>${E(b.repl)}</b></div>`:''}</div>
+      ${can?`<div class="act"><button class="a1" onclick="klEdit('${E(b.id)}')"><i>✏️</i>बिल बदलें</button><button class="a2" onclick="klRet('${E(b.id)}')"><i>↩️</i>वापसी</button><button class="a3" onclick="klCancel('${E(b.id)}')"><i>🗑</i>रद्द करें</button></div>
+      <div class="note"><b>बदलने / रद्द करने पर:</b><br>• स्टॉक अपने आप वापस जुड़ेगा<br>• उधार और हिसाब अपने आप ठीक होगा<br>• पुराना बिल मिटेगा नहीं — "रद्द" लिखा रहेगा (CA के लिए ज़रूरी)</div>`:''}</div>`,'klBills()');
+  };
+  const PAY={Cash:'कैश',UPI:'ऑनलाइन',Udhaar:'उधार',Split:'आधा-आधा'};
+  const HOW={cash:'कैश वापस',upi:'UPI वापस',khata:'खाते में जमा',exch:'बदले में सामान'};
+  function custOf(b){ try{ return (CUSTS||[]).find(c=>b.mob&&String(c.m).replace(/\D/g,'').slice(-10)===b.mob)||(CUSTS||[]).find(c=>b.cust&&c.n===b.cust)||null; }catch(e){ return null; } }
+  function stockBack(n,qty){ try{ posDeductK(n,-qty); }catch(e){} }
+  function who(){ try{ const s=LSG('ko_staff_me',null); return s&&s.n||''; }catch(e){ return ''; } }
+  function refresh(){ try{ syncToday(); }catch(e){} try{ sdPosGrid(); }catch(e){} try{ sdPosT(); }catch(e){} }
+  /* ---------- रद्द ---------- */
+  let CX={why:'ग्राहक ने मना किया'};
+  window.klCancel=function(id,go){ const b=byId(id); if(!b||b.status==='cancel') return;
+    if(!go){ const ws=['ग्राहक ने मना किया','गलत बिल बना','दाम गलत','दो बार बना'];
+      sdShell('🗑 बिल रद्द करें · '+E(id),`<div class="kl"><div class="note">पूरा बिल रद्द होगा: <b>${R(b.total)}</b><br>सारा सामान स्टॉक में वापस जुड़ेगा${b.mode==='Udhaar'?', उधार भी हट जाएगा':''}।</div><div class="lab">वजह</div><div class="opts y" id="klCw">${ws.map(w=>`<button class="${CX.why===w?'on':''}" onclick="CX_w(this,'${w}')">${w}</button>`).join('')}</div><button class="go r" onclick="klCancel('${E(id)}',1)">✓ हाँ, बिल रद्द करें</button><button class="go l" onclick="klBill('${E(id)}')">नहीं, वापस जाएँ</button></div>`,`klBill('${E(id)}')`); return; }
+    const done={}; (b.ret||[]).forEach(r=>r.items.forEach(x=>{ done[x.n]=(done[x.n]||0)+x.q; }));
+    b.items.forEach(x=>{ const left=x.q-(done[x.n]||0); if(left>0) stockBack(x.n,left); });
+    if(b.mode==='Udhaar'){ const c=custOf(b); if(c) c.due=Math.max(0,(+c.due||0)-(b.total-retAmt(b))); }
+    b.status='cancel'; b.cancelAt=Date.now(); b.cancelWhy=CX.why; b.cancelBy=who(); b.at=Date.now(); save(); q(b.id); refresh();
+    T('✓ बिल '+id+' रद्द — स्टॉक वापस जुड़ गया'); klBill(id); };
+  window.CX_w=(el,w)=>{ CX.why=w; el.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===el)); };
+  /* ---------- बदलें: पुराना रद्द, वही सामान नए बिल में ---------- */
+  window.klEdit=function(id,go){ const b=byId(id); if(!b||b.status==='cancel') return;
+    if(!go){ sdShell('✏️ बिल बदलें · '+E(id),`<div class="kl"><div class="note">पुराना बिल <b>रद्द</b> होगा और उसका सारा सामान एक <b>नए बिल</b> में आ जाएगा।<br>वहाँ सामान, मात्रा, दाम, डिस्काउंट बदलें — फिर "बिल बनाएँ" दबाएँ।<br>नए बिल पर लिखा रहेगा कि ये ${E(id)} की जगह है।</div><button class="go d" onclick="klEdit('${E(id)}',1)">✓ ठीक है, बिल बदलें</button><button class="go l" onclick="klBill('${E(id)}')">वापस</button></div>`,`klBill('${E(id)}')`); return; }
+    const done={}; (b.ret||[]).forEach(r=>r.items.forEach(x=>{ done[x.n]=(done[x.n]||0)+x.q; }));
+    const items={}; b.items.forEach(x=>{ const left=x.q-(done[x.n]||0); if(left>0){ items[x.n]=left; stockBack(x.n,left); } });
+    if(b.mode==='Udhaar'){ const c=custOf(b); if(c) c.due=Math.max(0,(+c.due||0)-(b.total-retAmt(b))); }
+    b.status='cancel'; b.cancelAt=Date.now(); b.cancelWhy='बदला गया'; b.cancelBy=who(); b.at=Date.now(); save(); q(b.id);
+    try{ bSave(); BILLS.push({c:(BCNT=(+BCNT||BILLS.length)+1),items,k9:{cn:b.cust||'',cm:b.mob||''}}); bLoad(BILLS.length-1); window.KL_REPL=b.id; }catch(e){}
+    refresh(); sdShClose(); setTimeout(()=>{ try{ posCart(); }catch(e){} T('✏️ '+id+' का सामान नए बिल में — बदलकर "बिल बनाएँ" दबाएँ'); },300); };
+  /* ---------- वापसी ---------- */
+  let RT=null;
+  window.klRet=function(id){ const b=byId(id); if(!b||b.status==='cancel') return;
+    const done={}; (b.ret||[]).forEach(r=>r.items.forEach(x=>{ done[x.n]=(done[x.n]||0)+x.q; }));
+    RT={id,why:'साइज़ छोटा',how:'cash',sel:{}}; b.items.forEach((x,i)=>{ RT.sel[i]={on:false,q:Math.max(0,x.q-(done[x.n]||0)),max:Math.max(0,x.q-(done[x.n]||0))}; });
+    retRender(); };
+  function retAmtNow(){ const b=byId(RT.id); const f=b.sub?Math.min(1,(b.total-(b.ex||[]).reduce((t,e)=>t+(+e[1]||0),0))/b.sub):1; let a=0; b.items.forEach((x,i)=>{ const s=RT.sel[i]; if(s.on) a+=x.pr*s.q; }); return Math.round(a*f); }
+  function retRender(){ const b=byId(RT.id); const days=Math.floor((Date.now()-b.ts)/864e5);
+    const rows=b.items.map((x,i)=>{ const s=RT.sel[i]; const im=prodImg(x.n); const p=x.n.split(' · '); if(!s.max) return `<div class="ri" style="opacity:.5">${im?`<img src="${E(im)}" style="width:32px;height:38px;border-radius:7px;object-fit:cover">`:'👕'}<div style="flex:1;font-size:12.5px"><b>${E(p[0])}</b>पूरा वापस हो चुका</div></div>`;
+      return `<div class="ri ${s.on?'on':''}" onclick="RTt(${i},event)"><span class="ck">${s.on?'✓':''}</span>${im?`<img src="${E(im)}" style="width:32px;height:38px;border-radius:7px;object-fit:cover">`:'👕'}<div style="flex:1;font-size:12.5px;min-width:0"><b style="display:block">${E(p[0])}</b>${p[1]?'साइज़ '+E(p[1])+' · ':''}${R(x.pr)} · ${s.max} पीस</div>${s.on?`<div class="st" onclick="event.stopPropagation()"><button onclick="RTq(${i},-1)">−</button>${s.q}<button onclick="RTq(${i},1)">+</button></div>`:''}</div>`; }).join('');
+    const ws=['साइज़ छोटा','साइज़ बड़ा','पसंद नहीं','ख़राब निकला','दूसरा'];
+    const hs=[['cash','💵 कैश वापस'],['upi','📲 UPI वापस'],['khata','📒 खाते में जमा'],['exch','🔁 बदले में दूसरा सामान']];
+    const a=retAmtNow(); const any=Object.values(RT.sel).some(s=>s.on&&s.q>0);
+    sdShell('↩️ वापसी · '+E(b.id),`<div class="kl"><div class="mut" style="font-size:12px;font-weight:700;margin:0 2px 6px">${fD(b.ts)} · ${E(b.cust||'ग्राहक')} · बिल ${days} दिन पुराना</div>
+      <div class="lab">कौन-सा सामान वापस आया?</div>${rows}
+      <div class="lab">वजह</div><div class="opts y">${ws.map(w=>`<button class="${RT.why===w?'on':''}" onclick="RTw('${w}')">${w}</button>`).join('')}</div>
+      <div class="lab">पैसे कैसे लौटाएँ?</div><div class="opts">${hs.map(h=>`<button class="${RT.how===h[0]?'on':''}" onclick="RTh('${h[0]}')">${h[1]}</button>`).join('')}</div>
+      ${RT.how==='khata'&&!custOf(b)?'<div class="note" style="margin-top:8px">इस बिल पर ग्राहक नहीं जुड़ा — "खाते में जमा" के लिए ग्राहक ज़रूरी है।</div>':''}
+      <div class="card" style="margin-top:10px"><div class="kv" style="font-size:15px"><span>लौटाना है</span><b>${R(a)}</b></div>${b.disc?'<div class="mut" style="font-size:11px">बिल के डिस्काउंट के हिसाब से</div>':''}</div>
+      <button class="go o" ${any&&!(RT.how==='khata'&&!custOf(b))?'':'disabled'} onclick="klRetGo()">✓ वापसी करें · स्टॉक में जोड़ें</button></div>`,`klBill('${E(b.id)}')`); }
+  window.RTt=(i,ev)=>{ const s=RT.sel[i]; if(!s.max) return; s.on=!s.on; if(s.on&&!s.q) s.q=1; retRender(); };
+  window.RTq=(i,d)=>{ const s=RT.sel[i]; s.q=Math.max(1,Math.min(s.max,s.q+d)); retRender(); };
+  window.RTw=w=>{ RT.why=w; retRender(); };
+  window.RTh=h=>{ RT.how=h; retRender(); };
+  window.klRetGo=function(){ const b=byId(RT.id); const items=[]; b.items.forEach((x,i)=>{ const s=RT.sel[i]; if(s.on&&s.q>0) items.push({n:x.n,q:s.q,pr:x.pr}); }); if(!items.length) return;
+    const amt=retAmtNow(); const cn='CN-'+String(Date.now()).slice(-6);
+    items.forEach(x=>stockBack(x.n,x.q));
+    const c=custOf(b);
+    if(RT.how==='khata'&&c) c.due=(+c.due||0)-amt;
+    else if(b.mode==='Udhaar'&&c&&RT.how!=='exch') c.due=Math.max(0,(+c.due||0)-amt);
+    b.ret=b.ret||[]; b.ret.push({ts:Date.now(),items,amt,how:RT.how,why:RT.why,cn,by:who()}); b.at=Date.now(); save(); q(b.id); refresh();
+    const how=RT.how;
+    if(how==='exch'){ try{ bSave(); const adj=Object.assign(adjDef(),{ex:[{l:'वापसी क्रेडिट '+cn,a:-amt}]}); BILLS.push({c:(BCNT=(+BCNT||BILLS.length)+1),items:{},adj,k9:{cn:b.cust||'',cm:b.mob||''}}); bLoad(BILLS.length-1); }catch(e){}
+      sdShClose(); T('🔁 '+R(amt)+' का क्रेडिट नए बिल में — अब नया सामान जोड़ें'); setTimeout(()=>{ try{ sdTab(1); }catch(e){} },300); return; }
+    const msg=`🧾 *क्रेडिट नोट ${cn}*\n${shop().nm}\nबिल ${b.id} (${fD(b.ts)}) की वापसी\n${items.map(x=>'• '+x.n+' × '+x.q).join('\n')}\nलौटाया: *${R(amt)}* (${HOW[how]})\nधन्यवाद 🙏`;
+    sdShell('✓ वापसी हो गई',`<div class="kl"><div class="card" style="text-align:center"><div style="font-size:34px">↩️</div><b style="font-size:17px">${R(amt)} ${HOW[how]}</b><div class="mut" style="font-size:12px;margin-top:4px">क्रेडिट नोट ${cn} · सामान स्टॉक में जुड़ गया</div></div>
+      ${b.mob?`<button class="go" onclick="klOpen('https://wa.me/91${E(b.mob)}?text='+encodeURIComponent(KL_MSG))">WhatsApp पर क्रेडिट नोट भेजें</button>`:''}<button class="go l" onclick="klBill('${E(b.id)}')">बिल देखें</button></div>`);
+    window.KL_MSG=msg; };
+
+  /* ================= 5) हिसाब-किताब + CA ================= */
+  let HS={seg:'year',cam:0};
+  function fyStart(d){ const y=d.getMonth()>=3?d.getFullYear():d.getFullYear()-1; return new Date(y,3,1).getTime(); }
+  window.klHisab=function(seg){ if(seg) HS.seg=seg; const now=new Date(); let a,z,lab,bars=[],bl=[];
+    if(HS.seg==='today'){ a=sod(now); z=a+864e5; lab='आज · '+fD(a); }
+    else if(HS.seg==='month'){ const m=new Date(now.getFullYear(),now.getMonth(),1); a=m.getTime(); z=new Date(now.getFullYear(),now.getMonth()+1,1).getTime(); lab=MO[now.getMonth()]+' '+now.getFullYear();
+      for(let d=a; d<z; d+=864e5){ bars.push(stat(d,d+864e5).sale); bl.push(new Date(d).getDate()%5===1?String(new Date(d).getDate()):''); } }
+    else { a=fyStart(now); const y=new Date(a).getFullYear(); z=new Date(y+1,3,1).getTime(); lab='अप्रैल '+y+' – मार्च '+(y+1);
+      for(let i=0;i<12;i++){ const s=new Date(y,3+i,1).getTime(), e=new Date(y,4+i,1).getTime(); bars.push(stat(s,e).sale); bl.push(MO[(3+i)%12]); } }
+    const S=stat(a,z); const mx=Math.max(1,...bars); const cur=HS.seg==='year'?((now.getMonth()+9)%12):now.getDate()-1;
+    const bh=bars.length?`<div class="card"><div style="font-size:12px;font-weight:800">${HS.seg==='year'?'हर महीने की बिक्री':'हर दिन की बिक्री'}</div><div class="bars">${bars.map((v,i)=>`<i class="${i===cur?'c':''}" style="height:${Math.round(v/mx*100)}%" title="${R(v)}"></i>`).join('')}</div><div class="ml">${bl.map(x=>`<span>${x}</span>`).join('')}</div></div>`:'';
+    const segs=[['today','आज'],['month','महीना'],['year','साल']].map(x=>`<button class="${HS.seg===x[0]?'on':''}" onclick="klHisab('${x[0]}')">${x[1]}</button>`).join('');
+    const mos=[0,1,2].map(i=>{ const d=new Date(now.getFullYear(),now.getMonth()-i,1); return `<button class="${HS.cam===i?'on':''}" onclick="HS_cam(${i})">${MO[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</button>`; }).join('');
+    const pre=HS.seg==='today'?'today':HS.seg==='month'?'month':'year';
+    sdShell('📊 हिसाब-किताब',`<div class="kl"><div class="mut" style="font-size:12px;font-weight:700;margin:0 2px 8px">${lab}</div><div class="chips">${segs}</div>
+      <div class="sum"><div><b>${RL(S.sale)}</b><small>बिक्री · ${S.n} बिल</small></div><div><b class="grn">${RL(S.profit)}</b><small>मुनाफ़ा</small></div><div><b class="red">${RL(S.ret)}</b><small>वापसी</small></div></div>
+      <div class="sum"><div><b>${RL(S.Cash||0)}</b><small>💵 कैश</small></div><div><b>${RL(S.UPI||0)}</b><small>📲 ऑनलाइन</small></div><div><b>${RL(S.Udhaar||0)}</b><small>📒 उधार</small></div></div>
+      ${bh}
+      <div class="exp"><button onclick="try{rpOpen('${pre}')}catch(e){}">📄 PDF रिपोर्ट</button><button onclick="klXls(${a},${z})">📊 Excel</button><button onclick="klBills('all')">🧾 सारे बिल</button><button onclick="klDueXls()">📒 उधार लिस्ट</button></div>
+      <div class="ca"><b>🧑‍💼 CA को GST भेजें</b><p>महीना चुनें → GST की पूरी फ़ाइल एक बार में (Excel में खुलेगी)</p>
+        <div class="tg"><span>GSTR-1</span><span>GSTR-3B सारांश</span><span>HSN लिस्ट</span><span>वापसी / क्रेडिट नोट</span><span>रद्द बिल</span></div>
+        <div class="mo">${mos}</div>
+        <div class="gb"><button style="background:#16A34A;color:#fff" onclick="klCa('share')">WhatsApp / भेजें</button><button style="background:#F5D58A;color:#1D1A14" onclick="klCa('save')">फ़ोन में सेव</button></div></div>
+      ${L.length?'':'<div class="note" style="margin-top:10px">अभी बही में बिल नहीं हैं — अब से बनने वाले हर बिल का हिसाब यहाँ आएगा।</div>'}
+      <div class="sync">${E(syncSt||'')}</div></div>`);
+  };
+  window.HS_cam=i=>{ HS.cam=i; klHisab(); };
+  const csvq=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+  const csv=rows=>'\ufeff'+rows.map(r=>r.map(csvq).join(',')).join('\n');
+  async function out(name,text,act){ const blob=new Blob([text],{type:'text/csv'}); try{ await karoSaveBlob(blob,name,shop().nm+' · '+name,act||'share'); }catch(e){ T('फ़ाइल नहीं बनी'); } }
+  window.klXls=function(a,z){ const rows=[['बिल','तारीख़','समय','ग्राहक','मोबाइल','सामान','पीस','डिस्काउंट','GST','कुल','मुनाफ़ा','पैसे','वापसी','स्थिति','स्टाफ']];
+    L.filter(b=>b.ts>=a&&b.ts<z).sort((x,y)=>x.ts-y.ts).forEach(b=>rows.push([b.id,fD(b.ts),fT(b.ts),b.cust||'',b.mob||'',b.items.map(x=>x.n+' x'+x.q).join('; '),b.items.reduce((t,x)=>t+x.q,0),b.disc||0,b.gst||0,b.total,b.profit,PAY[b.mode]||b.mode,retAmt(b),b.status==='cancel'?'रद्द':'ठीक',b.st||'']));
+    if(rows.length<2){ T('इस समय में कोई बिल नहीं'); return; } out('hisab-'+fD(a).replace(/\s/g,'-')+'.csv',csv(rows)); };
+  window.klDueXls=function(){ const l=custs().filter(c=>c.due>0).sort((a,b)=>b.due-a.due); if(!l.length){ T('किसी पर उधार नहीं ✓'); return; }
+    out('udhaar-list.csv',csv([['ग्राहक','मोबाइल','उधार बाकी','कुल ख़रीद','आख़िरी बार'],...l.map(c=>[c.n,c.m,c.due,c.sale,c.last?fD(c.last):''])])); };
+  function hsnOf(n){ try{ const p=posByName(n)||posByName(baseOf(n)); const X=(p&&p[6])||{}; return X.hsn||X.HSN||''; }catch(e){ return ''; } }
+  window.klCa=function(act){ const now=new Date(); const m=new Date(now.getFullYear(),now.getMonth()-HS.cam,1); const a=m.getTime(), z=new Date(m.getFullYear(),m.getMonth()+1,1).getTime();
+    const S=shop(); const mn=MO[m.getMonth()]+'-'+m.getFullYear();
+    const inM=L.filter(b=>b.ts>=a&&b.ts<z).sort((x,y)=>x.ts-y.ts), ok=inM.filter(b=>b.status!=='cancel');
+    const rows=[['GST रिपोर्ट — '+S.nm],['GSTIN: '+(S.gst||'-'),'महीना: '+mn],[]];
+    // GSTR-1: B2C (रेट के हिसाब से) — बिल में ग्राहक GSTIN नहीं तो B2C
+    rows.push(['== GSTR-1 · B2C (बिना GSTIN ग्राहक) — रेट के हिसाब से ==']); rows.push(['GST रेट %','बिल','टैक्स से पहले (taxable)','GST','कुल']);
+    const byR={}; ok.forEach(b=>{ const r=b.gr||0; const o=byR[r]||(byR[r]={n:0,tx:0,g:0,t:0}); const taxable=b.gm==='incl'?b.total-(b.gst||0):b.total-(b.gst||0); o.n++; o.tx+=taxable; o.g+=b.gst||0; o.t+=b.total; });
+    Object.keys(byR).sort().forEach(r=>{ const o=byR[r]; rows.push([r,o.n,Math.round(o.tx),Math.round(o.g),Math.round(o.t)]); });
+    const b2b=ok.filter(b=>b.gstin); rows.push([]); rows.push(['== GSTR-1 · B2B (GSTIN वाले ग्राहक) ==']); rows.push(['बिल','तारीख़','ग्राहक','GSTIN','टैक्स से पहले','GST','कुल']);
+    if(b2b.length) b2b.forEach(b=>rows.push([b.id,fD(b.ts),b.cust,b.gstin,Math.round(b.total-(b.gst||0)),Math.round(b.gst||0),Math.round(b.total)])); else rows.push(['— इस महीने कोई B2B बिल नहीं —']);
+    // HSN
+    rows.push([]); rows.push(['== HSN सारांश ==']); rows.push(['HSN','सामान','पीस','रकम']); const H={};
+    ok.forEach(b=>b.items.forEach(x=>{ const h=hsnOf(x.n)||'(HSN डालें)'; const k=h+'|'+baseOf(x.n); const o=H[k]||(H[k]={h,n:baseOf(x.n),q:0,a:0}); o.q+=x.q; o.a+=x.q*x.pr; }));
+    Object.values(H).sort((x,y)=>y.a-x.a).forEach(o=>rows.push([o.h,o.n,o.q,Math.round(o.a)]));
+    // credit notes
+    rows.push([]); rows.push(['== वापसी / क्रेडिट नोट ==']); rows.push(['क्रेडिट नोट','तारीख़','असली बिल','सामान','रकम','कैसे']); let cnN=0;
+    L.forEach(b=>(b.ret||[]).forEach(r=>{ if(r.ts>=a&&r.ts<z){ cnN++; rows.push([r.cn,fD(r.ts),b.id,r.items.map(x=>x.n+' x'+x.q).join('; '),r.amt,HOW[r.how]||r.how]); } })); if(!cnN) rows.push(['— कोई वापसी नहीं —']);
+    // cancelled
+    rows.push([]); rows.push(['== रद्द बिल ==']); rows.push(['बिल','तारीख़','रकम','वजह']); const cx=inM.filter(b=>b.status==='cancel'); if(cx.length) cx.forEach(b=>rows.push([b.id,fD(b.ts),b.total,b.cancelWhy||''])); else rows.push(['— कोई रद्द बिल नहीं —']);
+    // 3B
+    const St=stat(a,z); const tx=ok.reduce((t,b)=>t+b.total-(b.gst||0),0), g=ok.reduce((t,b)=>t+(b.gst||0),0);
+    rows.push([]); rows.push(['== GSTR-3B सारांश (3.1 a) ==']); rows.push(['कुल बिक्री (taxable)','कुल GST','CGST (आधा)','SGST (आधा)','वापसी']); rows.push([Math.round(tx),Math.round(g),Math.round(g/2),Math.round(g/2),Math.round(St.ret)]);
+    rows.push([]); rows.push(['नोट: दूसरे राज्य के बिल पर IGST लगता है। HSN और रेट अपने CA से पक्का करें।']);
+    out('GST-'+mn+'.csv',csv(rows),act==='save'?'save':'share'); };
+
+  /* ================= 6) बटन: मेरी दुकान + POS ⋮ मेन्यू + पुराना बिल ================= */
+  function qa(){ const host=$('sdBills'); if(!host||$('klQa')) return; host.insertAdjacentHTML('beforebegin',`<div class="kl-qa" id="klQa"><button onclick="klCust()"><i>👥</i>ग्राहक</button><button onclick="klBills('all','list')"><i>🧾</i>सारे बिल</button><button onclick="BF.mode='ret';klBills('all','ret')"><i>↩️</i>वापसी</button><button onclick="klHisab()"><i>📊</i>हिसाब</button></div>`); }
+  window.BF=BF;
+  setTimeout(qa,1500); setInterval(qa,5000);
+  try{ const _m=window.k9Menu; window.k9Menu=function(){ const r=_m.apply(this,arguments); try{ const mn=document.querySelector('.k9mn'); if(mn&&!mn.querySelector('.klmi')) mn.insertAdjacentHTML('afterbegin',[['👥','ग्राहक','सबकी लिस्ट, उधार, हिसाब','klCust()'],['🧾','सारे बिल','बदलें · वापसी · रद्द','klBills(\'all\',\'list\')'],['📊','हिसाब-किताब','महीना / साल · PDF · CA को GST','klHisab()']].map(x=>`<div class="it klmi" onclick="o2X();setTimeout(()=>${x[3]},150)"><em>${x[0]}</em><div><b>${x[1]}</b><small>${x[2]}</small></div><i>›</i></div>`).join('')); }catch(e){} return r; }; }catch(e){}
+  // पुराने "Recent bills" वाले बिल पर: बदलें / वापसी / रद्द
+  try{ const _pb=posBill; posBill=function(i){ const b=sdBills[i]; if(b&&byId(b[0])){ klBill(b[0]); return; } return _pb.apply(this,arguments); }; window.posBill=posBill; }catch(e){}
+  window.klSync=()=>({q:LSG(QK,[]).length,n:L.length,st:syncSt});
 })();
 </script>

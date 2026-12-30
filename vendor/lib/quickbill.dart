@@ -1142,7 +1142,7 @@ class _QBState extends State<QuickBill> {
                 }),
               ]),
               const SizedBox(height: 8),
-              ...keys.map(_row),
+              ..._groups(keys).map((g) => g.length == 1 && !g.first.contains(' · ') ? _row(g.first) : _grpRow(g)),
               const SizedBox(height: 4),
               _charges(tt),
               const SizedBox(height: 10),
@@ -1153,6 +1153,142 @@ class _QBState extends State<QuickBill> {
         ]),
       ),
     );
+  }
+
+  /// एक सामान के सारे साइज़ एक साथ (जोड़ने के क्रम में)
+  List<List<String>> _groups(List<String> keys) {
+    final m = <String, List<String>>{};
+    for (final k in keys) {
+      m.putIfAbsent(_base(k), () => []).add(k);
+    }
+    return m.values.toList();
+  }
+
+  /// एक कार्ड: फ़ोटो, नाम, दाम — नीचे साइज़ बगल-बगल (हर साइज़ का − 1 +)
+  Widget _grpRow(List<String> ks) {
+    final base = _base(ks.first);
+    final p = _byName(base);
+    final u = _unit(ks.first), a = _auto(ks.first);
+    final tot = ks.fold<double>(0, (t, k) => t + _unit(k) * (cart[k] ?? 0));
+    final qn = ks.fold<double>(0, (t, k) => t + (cart[k] ?? 0));
+    final editing = editK == ks.first;
+    Widget szChip(String k) {
+      final sz = k.split(' · ')[1];
+      return Container(
+        height: 28,
+        padding: const EdgeInsets.only(left: 7),
+        decoration: BoxDecoration(color: const Color(0xFFF0FDF4), borderRadius: BorderRadius.circular(9), border: Border.all(color: const Color(0xFFB7EBC8), width: 1.2)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(sz, style: _ts(11, FontWeight.w900, _ink)),
+          _tap(const SizedBox(width: 22, height: 28, child: Icon(Icons.remove_rounded, size: 14, color: Color(0xFF15803D))), () => _add(k, -1)),
+          Text(_qs(cart[k] ?? 0), style: _ts(12, FontWeight.w800, const Color(0xFF15803D))),
+          _tap(const SizedBox(width: 22, height: 28, child: Icon(Icons.add_rounded, size: 14, color: Color(0xFF15803D))), () => _add(k, 1)),
+        ]),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 7),
+      child: Stack(clipBehavior: Clip.none, children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(6, 6, 9, 7),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: _line)),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _thumb(p, 38, 46, r: 8),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text(base, maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(12, FontWeight.w800, _ink))),
+                  const SizedBox(width: 6),
+                  Text(_r(tot), style: _ts(12.5, FontWeight.w800, _ink)),
+                ]),
+                const SizedBox(height: 3),
+                Row(children: [
+                  editing
+                      ? Container(
+                          width: 70,
+                          height: 26,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8), border: Border.all(color: _org, width: 1.5)),
+                          child: TextField(
+                            controller: pc,
+                            focusNode: fp,
+                            autofocus: true,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            style: _ts(12.5, FontWeight.w800, const Color(0xFFC2410C)),
+                            decoration: const InputDecoration(isDense: true, border: InputBorder.none, contentPadding: EdgeInsets.symmetric(vertical: 5)),
+                            onSubmitted: (v) => _setPriceAll(ks, v),
+                            onTapOutside: (_) => _setPriceAll(ks, pc.text),
+                          ),
+                        )
+                      : _tap(
+                          Container(
+                            padding: const EdgeInsets.only(bottom: 1),
+                            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFF4A261), width: 1))),
+                            child: Text(_r(u), style: _ts(12.5, FontWeight.w800, const Color(0xFFC2410C))),
+                          ), () {
+                          if (!can('pr')) {
+                            _flash(_no);
+                            return;
+                          }
+                          pc.text = u % 1 == 0 ? '${u.toInt()}' : u.toStringAsFixed(2);
+                          setState(() => editK = ks.first);
+                        }),
+                  if (u < a - .001) ...[const SizedBox(width: 4), Text(_r(a), style: _ts(10, FontWeight.w600, _mut).copyWith(decoration: TextDecoration.lineThrough))],
+                  const SizedBox(width: 6),
+                  Text('· ${_qs(qn)} पीस', style: _ts(10.5, FontWeight.w700, _mut)),
+                ]),
+                const SizedBox(height: 6),
+                Wrap(spacing: 5, runSpacing: 5, children: [
+                  ...ks.map(szChip),
+                  if (p != null && p.sz.length > ks.length)
+                    _tap(
+                        Container(
+                          height: 28,
+                          padding: const EdgeInsets.symmetric(horizontal: 9),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: const Color(0xFFF2EBDD), borderRadius: BorderRadius.circular(9)),
+                          child: Text('+ साइज़', style: _ts(10.5, FontWeight.w800, const Color(0xFF5A4A2E))),
+                        ),
+                        () => setState(() => pick = p)),
+                ]),
+              ]),
+            ),
+          ]),
+        ),
+        Positioned(
+          right: -4,
+          top: -6,
+          child: _tap(
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFCA5A5), width: 1.3)),
+                child: const Icon(Icons.close_rounded, size: 13, color: Color(0xFFEF4444)),
+              ), () {
+            for (final k in ks) {
+              cart.remove(k);
+              io.remove(k);
+            }
+            _save();
+            setState(() {
+              if (cart.isEmpty) sheet = false;
+            });
+          }),
+        ),
+      ]),
+    );
+  }
+
+  void _setPriceAll(List<String> ks, String v) {
+    if (editK != ks.first) return;
+    final x = double.tryParse(v.trim()) ?? 0;
+    for (final k in ks) {
+      editK = k;
+      _setPrice(k, '$x');
+    }
+    setState(() => editK = '');
   }
 
   Widget _row(String k) {
