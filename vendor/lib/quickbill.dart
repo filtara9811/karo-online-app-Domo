@@ -50,6 +50,8 @@ class _P {
 class _T {
   double sub = 0, disc = 0, gst = 0, ex = 0, cp = 0, q = 0, cg = 0, sg = 0, ig = 0;
   bool incl = false; // GST दाम में शामिल
+  bool inter = false;
+  Map<double, double> byR = {}; // रेट → GST (सामान के हिसाब से)
   double get grand => (sub - disc + (incl ? 0 : gst) + ex - cp).clamp(0, double.infinity).roundToDouble();
   double get taxable => incl ? sub - disc - gst : sub - disc;
 }
@@ -113,6 +115,40 @@ class _QBState extends State<QuickBill> {
   final Map<String, Uint8List> _img = {};
   Map<String, dynamic> si = {};
   Map<String, dynamic> siEd = {}; // बिल पर दुकान की जानकारी (बदली हुई)
+  int get _rd {
+    final v = siEd['rd'] ?? si['rd'];
+    return v == null ? 7 : (int.tryParse('$v') ?? 7);
+  }
+
+  int rdEdit = -1;
+  String _dHi(DateTime d) {
+    const mo = ['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नवं', 'दिसं'];
+    return '${d.day} ${mo[d.month - 1]} ${d.year}';
+  }
+
+  /// बिल पर वापसी का QR — दुकान पर स्कैन करते ही पूरा बिल खुलेगा
+  Widget _retBox(Map d) {
+    final bd = DateTime.fromMillisecondsSinceEpoch(((d['bd'] ?? d['ts']) as num).toInt());
+    final last = bd.add(Duration(days: _rd));
+    return Container(
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: _line)),
+      child: Row(children: [
+        QrImageView(data: 'KOB|T${d['ts']}', size: 64, backgroundColor: Colors.white, padding: EdgeInsets.zero),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('↩️ वापसी / बदलने के लिए', style: _ts(11.5, FontWeight.w800, Colors.black)),
+            Text('दुकान पर ये QR दिखाएँ — पूरा बिल खुल जाएगा', style: _ts(9.5, FontWeight.w600, const Color(0xFF555555))),
+            const SizedBox(height: 2),
+            Text('आख़िरी तारीख़: ${_dHi(last)} ($_rd दिन)', style: _ts(10, FontWeight.w800, const Color(0xFFB45309))),
+          ]),
+        ),
+      ]),
+    );
+  }
+
   String _sv(String k) => '${siEd[k] ?? ''}'.isNotEmpty ? '${siEd[k]}' : '${si[k] ?? ''}';
   String q = '', ccat = 'All';
   int billNo = 0;
@@ -358,8 +394,23 @@ class _QBState extends State<QuickBill> {
     final gr = ((b['gr'] as num?) ?? 0).toDouble();
     final base = t.sub - t.disc;
     t.incl = b['gm'] == 'incl';
-    t.gst = t.incl ? base - base / (1 + gr / 100) : base * gr / 100;
-    if (_inter(b)) {
+    t.inter = _inter(b);
+    if (gr < 0) {
+      // हर सामान का अपना GST रेट
+      final f = t.sub > 0 ? base / t.sub : 0.0;
+      c.forEach((k, v) {
+        final r = _rateOf(k);
+        if (r <= 0) return;
+        final lb = _unit(k, b) * v * f;
+        final g = t.incl ? lb - lb / (1 + r / 100) : lb * r / 100;
+        t.byR[r] = (t.byR[r] ?? 0) + g;
+      });
+      t.gst = t.byR.values.fold(0.0, (a, x) => a + x);
+    } else {
+      t.gst = t.incl ? base - base / (1 + gr / 100) : base * gr / 100;
+      if (gr > 0) t.byR[gr] = t.gst;
+    }
+    if (t.inter) {
       t.ig = t.gst;
     } else {
       t.cg = t.gst / 2;
@@ -372,6 +423,39 @@ class _QBState extends State<QuickBill> {
   }
 
   _T get tot => _calc(B);
+
+  /// GST की लाइनें: हर रेट के लिए CGST+SGST (आधा-आधा) या IGST
+  List<List<String>> _gl(Map<double, double> byR, bool inter, bool incl, String sfx) {
+    final out = <List<String>>[];
+    final ks = byR.keys.toList()..sort();
+    for (final r in ks) {
+      final g = byR[r]!;
+      if (g <= 0) continue;
+      final s = incl ? sfx : '', pre = incl ? '' : '+';
+      if (inter) {
+        out.add(['IGST ${_pc(r)}%$s', '$pre${_r(g)}']);
+      } else {
+        out.add(['CGST ${_pc(r / 2)}%$s', '$pre${_r(g / 2)}']);
+        out.add(['SGST ${_pc(r / 2)}%$s', '$pre${_r(g / 2)}']);
+      }
+    }
+    return out;
+  }
+
+  Map<double, double> _byRof(Map d) {
+    final m = <double, double>{};
+    final b = d['byR'];
+    if (b is Map) {
+      b.forEach((k, v) => m[double.tryParse('$k') ?? 0] = ((v as num?) ?? 0).toDouble());
+    } else {
+      final g = ((d['gst'] as num?) ?? 0).toDouble(), r = ((d['gr'] as num?) ?? 0).toDouble();
+      if (g > 0 && r > 0) m[r] = g;
+    }
+    return m;
+  }
+
+  double _rateOf(String k) => (_byName(_base(k))?.g ?? 0).toDouble();
+  bool get _anyRate => cat.any((p) => p.g > 0);
 
   String get _shopSt {
     final s0 = '${si['st'] ?? ''}';
@@ -436,13 +520,13 @@ class _QBState extends State<QuickBill> {
       for (final s in p.sz) {
         if ('${s['c']}' == c) {
           _add('${p.n} · ${s['l']}', 1);
-          _flash('✓ ${_short(p.n)} (${s['l']}) juda');
+          _flash('✓ ${_short(p.n)} (${s['l']}) जुड़ा');
           return true;
         }
       }
       if (p.codes.contains(c)) {
         _add(p.n, 1);
-        _flash('✓ ${_short(p.n)} juda');
+        _flash('✓ ${_short(p.n)} जुड़ा');
         return true;
       }
     }
@@ -552,12 +636,14 @@ class _QBState extends State<QuickBill> {
       'cashP': cashP,
       'upiP': upiP,
       'ts': tsNow,
+      'bd': now.millisecondsSinceEpoch,
       'gm': B['gm'] ?? 'extra',
       'incl': tt.incl,
       'cg': tt.cg,
       'sg': tt.sg,
       'ig': tt.ig,
       'taxable': tt.taxable,
+      'byR': tt.byR.map((k, v) => MapEntry('$k', v)),
       'gi': '${B['gi'] ?? ''}',
       'ca': '${B['ca'] ?? ''}',
       'cs': '${B['cs'] ?? ''}',
@@ -615,7 +701,7 @@ class _QBState extends State<QuickBill> {
       'i': (d['it'] as List).map((e) => [e['k'], e['q'], (e['u'] as num).round()]).toList(),
       'x': [
         if ((d['disc'] as num) > 0) ['Discount', -(d['disc'] as num).round()],
-        if ((d['gst'] as num) > 0) ['GST ${d['gr']}%', (d['gst'] as num).round()],
+        if ((d['gst'] as num) > 0) ['GST${((d['gr'] as num?) ?? 0) > 0 ? ' ${d['gr']}%' : ''}', (d['gst'] as num).round()],
         if ((d['del'] as num) > 0) ['Delivery', (d['del'] as num).round()],
         if ((d['pk'] as num) > 0) ['Packing', (d['pk'] as num).round()],
         if ((d['cp'] as num) > 0) ['कूपन ${d['cpc']}', -(d['cp'] as num).round()],
@@ -861,7 +947,7 @@ class _QBState extends State<QuickBill> {
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
             child: _field(tc, fs, 'सामान का नाम या बारकोड…', ic: Icons.search_rounded, h: 38,
-                tail: _tap(Container(width: 28, height: 28, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.qr_code_scanner_rounded, size: 16, color: Colors.white)), () => isStaff ? _flash('बारकोड नंबर लिखें — कैमरा जल्द') : widget.onApp('scan:')),
+                tail: _tap(Container(width: 28, height: 28, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.qr_code_scanner_rounded, size: 16, color: Colors.white)), () => isStaff ? _flash('बारकोड नंबर लिखें — कैमरा जल्द') : widget.onApp('nscan:sale')),
                 onCh: (v) => setState(() => q = v), onSub: (v) {
               if (_code(v)) {
                 tc.clear();
@@ -1013,7 +1099,7 @@ class _QBState extends State<QuickBill> {
               decoration: BoxDecoration(color: const Color(0xFF2A2620), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF22C55E), width: 1.5)),
               child: const Icon(Icons.qr_code_scanner_rounded, size: 21, color: Color(0xFF4ADE80)),
             ),
-            () => isStaff ? _flash('बारकोड नंबर लिखें — कैमरा जल्द') : widget.onApp('scan:')),
+            () => isStaff ? _flash('बारकोड नंबर लिखें — कैमरा जल्द') : widget.onApp('nscan:sale')),
         const SizedBox(width: 8),
         Expanded(
           child: ListView(
@@ -1182,7 +1268,7 @@ class _QBState extends State<QuickBill> {
               Row(children: [
                 Expanded(
                   child: _field(bc, fb, 'बारकोड नंबर लिखें', kb: TextInputType.number, h: 38,
-                      tail: _tap(Container(width: 28, height: 28, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.qr_code_scanner_rounded, size: 16, color: Colors.white)), () => isStaff ? _flash('बारकोड नंबर लिखें — कैमरा जल्द') : widget.onApp('scan:')),
+                      tail: _tap(Container(width: 28, height: 28, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.qr_code_scanner_rounded, size: 16, color: Colors.white)), () => isStaff ? _flash('बारकोड नंबर लिखें — कैमरा जल्द') : widget.onApp('nscan:sale')),
                       onSub: (v) {
                     if (_code(v)) bc.clear();
                   }),
@@ -1526,7 +1612,7 @@ class _QBState extends State<QuickBill> {
         SizedBox(
           height: 26,
           child: ListView(scrollDirection: Axis.horizontal, children: [
-            chip('gst', gr > 0 ? 'GST $gr%${B['gm'] == 'incl' ? ' शामिल' : ''} ✓' : 'GST ▾', gr > 0),
+            chip('gst', gr != 0 ? 'GST ${gr < 0 ? 'सामान अनुसार' : '$gr%'}${B['gm'] == 'incl' ? ' शामिल' : ''} ✓' : 'GST ▾', gr != 0),
             if (can('dc')) chip('disc', tt.disc > 0 ? 'डिस्काउंट −${_r(tt.disc)} ✓' : 'डिस्काउंट ▾', tt.disc > 0),
             if (can('dc')) chip('cp', tt.cp > 0 ? 'कूपन −${_r(tt.cp)} ✓' : 'कूपन', tt.cp > 0),
             chip('del', _n('del') > 0 ? 'डिलीवरी +${_r(_n('del'))} ✓' : 'डिलीवरी', _n('del') > 0),
@@ -1537,9 +1623,7 @@ class _QBState extends State<QuickBill> {
         const SizedBox(height: 8),
         line('जोड़', _r(tt.sub), big: true),
         if (tt.gst <= 0) line('GST', '₹0', z: true),
-        if (tt.gst > 0 && tt.ig > 0) line('IGST $gr%${tt.incl ? ' (अंदर शामिल)' : ''}', '${tt.incl ? '' : '+'}${_r(tt.ig)}'),
-        if (tt.gst > 0 && tt.ig <= 0) line('CGST ${_pc(gr / 2)}%${tt.incl ? ' (अंदर शामिल)' : ''}', '${tt.incl ? '' : '+'}${_r(tt.cg)}'),
-        if (tt.gst > 0 && tt.ig <= 0) line('SGST ${_pc(gr / 2)}%${tt.incl ? ' (अंदर शामिल)' : ''}', '${tt.incl ? '' : '+'}${_r(tt.sg)}'),
+        for (final g in _gl(tt.byR, tt.inter, tt.incl, ' (अंदर शामिल)')) line(g[0], g[1]),
         line('डिस्काउंट', tt.disc > 0 ? '−${_r(tt.disc)}' : '₹0', z: tt.disc <= 0, c: _grn),
         line('डिलीवरी / पैकिंग', tt.ex > 0 ? '+${_r(tt.ex)}' : '₹0', z: tt.ex <= 0),
         line('कूपन${'${B['cpc']}'.isNotEmpty ? ' (${B['cpc']})' : ''}', tt.cp > 0 ? '−${_r(tt.cp)}' : '₹0', z: tt.cp <= 0, c: _grn),
@@ -1593,7 +1677,7 @@ class _QBState extends State<QuickBill> {
         () => apply(k));
     Widget body;
     if (tray == 'gst') {
-      final r0 = gr == 0 ? 5 : gr;
+      final r0 = gr == 0 ? (_anyRate ? -1 : 5) : gr;
       double prev(String gm) {
         final c = Map<String, dynamic>.from(B);
         c['gm'] = gm;
@@ -1644,18 +1728,25 @@ class _QBState extends State<QuickBill> {
         const SizedBox(height: 8),
         Text('रेट', style: _ts(11, FontWeight.w700, _mut)),
         const SizedBox(height: 6),
-        seg([[0, 'नहीं'], [5, '5%'], [12, '12%'], [18, '18%']], gr, (v) {
-          setState(() => B['gr'] = v);
-          _save();
-        }),
-        if (gr > 0) ...[
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: seg([[0, 'नहीं'], if (_anyRate) [-1, 'सामान अनुसार'], [5, '5%'], [12, '12%'], [18, '18%']], gr, (v) {
+            setState(() => B['gr'] = v);
+            _save();
+          }),
+        ),
+        if (gr < 0) ...[
+          const SizedBox(height: 6),
+          Text('हर सामान पर उसका अपना GST लगेगा (सामान में जो रेट भरा है)। जिस सामान में रेट नहीं, उस पर GST नहीं।', style: _ts(10, FontWeight.w600, _mut)),
+        ],
+        if (gr != 0) ...[
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(color: const Color(0xFFF0FDF4), borderRadius: BorderRadius.circular(11)),
             child: Text(
                 '${t2.incl ? 'बिल ${_r(t2.sub - t2.disc)} ही रहेगा — इसके अंदर' : 'बिल ${_r(t2.sub - t2.disc)} + GST'}: '
-                '${t2.ig > 0 ? 'IGST $gr% ${_r(t2.ig)}' : 'CGST ${_pc(gr / 2)}% ${_r(t2.cg)} + SGST ${_pc(gr / 2)}% ${_r(t2.sg)}'}'
+                '${_gl(t2.byR, t2.inter, false, '').map((g) => '${g[0]} ${g[1].replaceAll('+', '')}').join(' + ')}'
                 '${t2.incl ? '\nटैक्स से पहले: ${_r(t2.taxable)}' : ''}',
                 style: _ts(11, FontWeight.w700, const Color(0xFF14532D))),
           ),
@@ -2025,7 +2116,7 @@ class _QBState extends State<QuickBill> {
                       )),
                   const Divider(height: 14),
                   if (tt.disc > 0) _kv2('Discount', '−${_r(tt.disc)}', c: _grn),
-                  if (tt.gst > 0) _kv2('GST ${B['gr']}%', '+${_r(tt.gst)}'),
+                  if (tt.gst > 0) _kv2('GST${((B['gr'] as num?) ?? 0) > 0 ? ' ${B['gr']}%' : ''}', '${tt.incl ? '' : '+'}${_r(tt.gst)}'),
                   if (_n('del') > 0) _kv2('Delivery', '+${_r(_n('del'))}'),
                   if (_n('pk') > 0) _kv2('Packing', '+${_r(_n('pk'))}'),
                   if (tt.cp > 0) _kv2('कूपन ${B['cpc']}', '−${_r(tt.cp)}', c: _grn),
@@ -2610,6 +2701,7 @@ class _QBState extends State<QuickBill> {
     sa.text = _sv('addr');
     sp.text = _sv('ph');
     sg.text = _sv('gst');
+    rdEdit = -1;
     setState(() => shopSheet = true);
   }
 
@@ -2629,10 +2721,23 @@ class _QBState extends State<QuickBill> {
           const SizedBox(height: 6),
           _field(sg, fsg, 'दुकान का GSTIN (हो तो)', ic: Icons.receipt_long_outlined),
           const SizedBox(height: 10),
+          Text('सामान कितने दिन में वापस ले सकते हैं?', style: _ts(11, FontWeight.w700, _mut)),
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final dd in [0, 3, 7, 15, 30])
+              _tap(
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    decoration: BoxDecoration(color: (rdEdit < 0 ? _rd : rdEdit) == dd ? _ink : const Color(0xFFEFE7D6), borderRadius: BorderRadius.circular(9)),
+                    child: Text(dd == 0 ? 'वापसी नहीं' : '$dd दिन', style: _ts(11.5, FontWeight.w800, (rdEdit < 0 ? _rd : rdEdit) == dd ? Colors.white : _mut)),
+                  ),
+                  () => setState(() => rdEdit = dd)),
+          ]),
+          const SizedBox(height: 10),
           _btn('✓ सेव करें', _ink, const Color(0xFFF5D58A), () async {
             final g = sg.text.trim().toUpperCase();
             if (g.isNotEmpty && !_gstOk(g)) return _flash('GSTIN 15 अक्षर का सही लिखें');
-            siEd = {'nm': sn.text.trim(), 'addr': sa.text.trim(), 'ph': sp.text.trim(), 'gst': g};
+            siEd = {'nm': sn.text.trim(), 'addr': sa.text.trim(), 'ph': sp.text.trim(), 'gst': g, 'rd': rdEdit < 0 ? _rd : rdEdit};
             final p = await SharedPreferences.getInstance();
             await p.setString('ovSiEdit', jsonEncode(siEd));
             await widget.queue('si|${jsonEncode(siEd)}');
@@ -2677,16 +2782,19 @@ class _QBState extends State<QuickBill> {
       final p = _byName(base);
       final q = g.fold<double>(0, (t, e) => t + (e['q'] as num).toDouble());
       final a = g.fold<double>(0, (t, e) => t + (e['q'] as num).toDouble() * (e['u'] as num).toDouble());
+      final r = gr < 0 ? (p?.g ?? 0).toDouble() : gr;
+      final fd = sub > 0 ? (sub - ((d['disc'] as num?) ?? 0).toDouble()) / sub : 1.0;
+      final tx = d['incl'] == true ? a * fd / (1 + r / 100) : a * fd;
       return {
         'productName': base,
         'productDesc': base,
         'hsnCode': int.tryParse(p?.hsn ?? '') ?? 0,
         'quantity': q,
         'qtyUnit': 'PCS',
-        'taxableAmount': double.parse((a * f).toStringAsFixed(2)),
-        'sgstRate': inter ? 0 : gr / 2,
-        'cgstRate': inter ? 0 : gr / 2,
-        'igstRate': inter ? gr : 0,
+        'taxableAmount': double.parse((gr < 0 ? tx : a * f).toStringAsFixed(2)),
+        'sgstRate': inter ? 0 : r / 2,
+        'cgstRate': inter ? 0 : r / 2,
+        'igstRate': inter ? r : 0,
         'cessRate': 0,
       };
     }).toList();
@@ -2884,9 +2992,7 @@ class _QBState extends State<QuickBill> {
                     _kv('जोड़ (${_qs(z('q').toDouble())} पीस)', _r(z('sub'))),
                     if (z('disc') > 0) _kv('डिस्काउंट', '−${_r(z('disc'))}'),
                     if (z('gst') > 0) _kv('टैक्स से पहले (taxable)', _r(z('taxable'))),
-                    if (z('gst') > 0 && z('ig') > 0) _kv('IGST ${d['gr']}%${d['incl'] == true ? ' (शामिल)' : ''}', '${d['incl'] == true ? '' : '+'}${_r(z('ig'))}'),
-                    if (z('gst') > 0 && z('ig') <= 0) _kv('CGST ${_pc(z('gr') / 2)}%${d['incl'] == true ? ' (शामिल)' : ''}', '${d['incl'] == true ? '' : '+'}${_r(z('cg'))}'),
-                    if (z('gst') > 0 && z('ig') <= 0) _kv('SGST ${_pc(z('gr') / 2)}%${d['incl'] == true ? ' (शामिल)' : ''}', '${d['incl'] == true ? '' : '+'}${_r(z('sg'))}'),
+                    for (final g in _gl(_byRof(d), z('ig') > 0, d['incl'] == true, ' (शामिल)')) _kv(g[0], g[1]),
                     if (z('del') > 0) _kv('डिलीवरी', '+${_r(z('del'))}'),
                     if (z('pk') > 0) _kv('पैकिंग', '+${_r(z('pk'))}'),
                     if (z('cp') > 0) _kv('कूपन ${d['cpc']}', '−${_r(z('cp'))}'),
@@ -2904,6 +3010,7 @@ class _QBState extends State<QuickBill> {
                       _qrBox((z('upiP') > 0 ? z('upiP') : z('t')).toDouble(), 'Bill ${d['no']}'),
                       if (paid) Padding(padding: const EdgeInsets.only(top: 4), child: Text('✅ पैसा मिल गया', textAlign: TextAlign.center, style: _ts(11, FontWeight.w800, _grn))),
                     ],
+                    if (_rd > 0) _retBox(d),
                     const SizedBox(height: 8),
                     Text('धन्यवाद 🙏 फिर आइए', textAlign: TextAlign.center, style: _ts(10, FontWeight.w700, const Color(0xFF666666))),
                   ]),

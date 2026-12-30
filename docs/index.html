@@ -22057,12 +22057,14 @@ function ivData(i,cust){ const b=sdBills[i], S=shopInfo(), k=b[9]||{}, items=(b[
   const c=cust||(b[8]?CUSTS.find(x=>x.m===b[8]):null)||(b[7]&&b[7]!=='Walk-in'?{n:b[7],m:b[8]||'',addr:'',gst:''}:null);
   const upi=`upi://pay?pa=${S.upi}&pn=${encodeURIComponent(S.nm)}&am=${(+b[2]).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Bill '+b[0])}`;
   return {id:b[0],tm:b[3],mode:b[5]||'Cash',grand:+b[2],items,k,c,S,upi,date:k.dt||new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),qty:items.reduce((a,x)=>a+x.q,0)}; }
-function totRows(D){ const k=D.k, r=[['Subtotal ('+D.qty+' pcs)',R(k.sub!=null?k.sub:D.items.reduce((a,x)=>a+x.t,0))]]; if(k.pd>0) r.push(['Piece discount','−'+R(k.pd)]); if(k.bd>0) r.push(['Bill discount','−'+R(k.bd)]);
+function totRows(D){ if(window.KO_TR&&+((D.k||{}).r)===-1) return KO_TR(D,totRows0); return totRows0(D); }
+function totRows0(D){ const k=D.k, r=[['Subtotal ('+D.qty+' pcs)',R(k.sub!=null?k.sub:D.items.reduce((a,x)=>a+x.t,0))]]; if(k.pd>0) r.push(['Piece discount','−'+R(k.pd)]); if(k.bd>0) r.push(['Bill discount','−'+R(k.bd)]);
   if(k.r){ const h=k.gst/2, s=k.gm==='incl'?' (शामिल)':''; if(k.inter) r.push([`IGST ${k.r}%${s}`,R(k.gst)]); else r.push([`CGST ${k.r/2}%${s}`,R(h)],[`SGST ${k.r/2}%${s}`,R(h)]); } (k.ex||[]).forEach(e=>r.push([e[0],'+'+R(e[1])])); if(k.ro&&Math.abs(k.ro)>=.005) r.push(['Round off',(k.ro>0?'+':'−')+R(Math.abs(k.ro))]); return r; }
 const qrS=D=>{ try{ return QRG.svg(D.upi,{quiet:1}); }catch(e){ return ''; } };
 const cuB=(c,cl)=>c?`<div class="${cl}"><small>BILL TO</small><b>${E(c.n)}</b>${c.m?`<div>📱 +91 ${fmtM(c.m)}</div>`:''}${c.addr?`<div>📍 ${E(c.addr)}</div>`:''}${c.gst?`<div>GSTIN: <b>${E(c.gst)}</b></div>`:''}</div>`:`<div class="${cl}"><small>BILL TO</small><b>Walk-in customer</b><div>Cash sale</div></div>`;
 const qrB=(D,cl)=>IV.qr?`<div class="${cl}">${qrS(D)}<div><b>Scan karke ${R(D.grand)} pay karein</b><small>UPI: ${E(D.S.upi)}</small><small>PhonePe · GPay · Paytm · BHIM</small></div></div>`:'';
-function paper(D,f){ const S=D.S;
+function paper(D,f){ const h=paper0(D,f); try{ return window.KO_PAPER?KO_PAPER(h,D,f):h; }catch(e){ return h; } }
+function paper0(D,f){ const S=D.S;
   if(f==='a4') return `<div class="ivp a4"><div class="hd"><div class="fr"><span class="lg">${S.e}</span><div><b class="sn">${E(S.nm)}</b><div>${E(S.addr)}</div><div>📞 ${E(S.ph)}</div><div>GSTIN: <b>${E(S.gst)}</b></div></div></div>${cuB(D.c,'to')}</div>
    <div class="mt"><span class="tt">${S.gst?'TAX INVOICE':'INVOICE'}</span><span><small>Invoice no.</small><b>${E(D.id)}</b></span><span><small>Date</small><b>${D.date}, ${E(D.tm)}</b></span><span><small>Payment</small><b>${E(D.mode)}</b></span></div>
    <table><thead><tr><th>#</th><th colspan="2">Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${D.items.map((x,i)=>`<tr><td>${i+1}</td><td class="im">${x.img?`<img src="${x.img}" alt="">`:x.e}</td><td><b>${E(x.n)}</b>${x.v?`<small>Size: ${E(x.v)}</small>`:''}</td><td>${x.q}</td><td>${R(x.pr)}</td><td><b>${R(x.t)}</b></td></tr>`).join('')}</tbody></table>
@@ -26642,7 +26644,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=360;
+window.KO_V=361;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -36231,7 +36233,7 @@ body.k9q #ivShO{display:none!important}
   const post=o=>{ try{ if(window.KoBiz) KoBiz.postMessage(JSON.stringify(o)); }catch(e){} };
   const VEND=()=>!!window.KoBiz;
   /* ---------- 1) product list → patti (chhoti photo ke saath) ---------- */
-  const TH={};
+  const TH={}; const LSG2=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'{}'); }catch(e){ return {}; } };
   function thumb(src){ return new Promise(res=>{ if(!src) return res(''); if(TH[src]!==undefined) return res(TH[src]); const im=new Image(); im.crossOrigin='anonymous';
       im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=96; c.height=120; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,96,120); const r=Math.max(96/im.width,120/im.height), w=im.width*r, h=im.height*r; x.drawImage(im,(96-w)/2,0,w,h); TH[src]=c.toDataURL('image/jpeg',.78); }catch(e){ TH[src]=''; } res(TH[src]); };
       im.onerror=()=>{ TH[src]=''; res(''); }; im.src=src; setTimeout(()=>{ if(TH[src]===undefined){ TH[src]=''; res(''); } },4000); }); }
@@ -36240,8 +36242,8 @@ body.k9q #ivShO{display:none!important}
     const items=[]; for(const p of P){ const X=p[6]||{}, S=posSizes(p); let c=[]; try{ c=[posVcode(p,'')]; const pc=posCode&&posCode(p); if(pc) c.push(String(pc)); }catch(e){}
       items.push({n:p[1],cat:(()=>{ try{ return posCat(p); }catch(e){ return 'Other'; } })(),p:posPrice(p),st:(()=>{ try{ return posOut(p)?0:posTot(p); }catch(e){ return posStk(p); } })(),un:X.un||'pc',step:+X.step||((X.un&&!['pc','dozen','box','set','jodi'].includes(X.un))?0.5:1),
         sz:S.map(o=>({l:o.l,s:+o.s||0,p:+(String(o.p||'').replace(/[^\d.]/g,''))||0,c:posVcode(p,o.l)})),c,b:(()=>{ try{ return +posBuy(p)||0; }catch(e){ return 0; } })(),wp:+X.wp||0,bulk:(X.bulk||[]).filter(s=>+s.f>0&&+s.p>0).map(s=>({f:+s.f,p:+s.p})),hsn:String(X.hsn||''),g:+X.gr||0,im:await thumb(p[3])}); }
-    const h=JSON.stringify(items).length+':'+items.map(i=>i.n+i.p+i.st+(i.hsn||'')+(i.g||0)+i.sz.map(s=>s.l+s.s).join('')).join('|')+(()=>{ try{ const o=shopInfo(); return o.nm+o.addr+o.ph+o.gst+o.upi; }catch(e){ return ''; } })(); if(h===lastH) return; lastH=h;
-    let S={}; try{ S=shopInfo(); }catch(e){} post({t:'cat',shop:S.nm||window.SHN||'',si:{nm:S.nm||'',addr:S.addr||'',ph:S.ph||'',gst:S.gst||'',st:String(S.gst||'').slice(0,2),terms:S.terms||'',upi:S.upi||''},no:(()=>{ try{ return sdBillNo; }catch(e){ return 0; } })(),items}); }
+    const h=JSON.stringify(items).length+':'+items.map(i=>i.n+i.p+i.st+(i.hsn||'')+(i.g||0)+i.sz.map(s=>s.l+s.s).join('')).join('|')+(()=>{ try{ const o=shopInfo(); return o.nm+o.addr+o.ph+o.gst+o.upi+(window.koRD?koRD():7)+JSON.stringify(LSG2('ko_barmap')); }catch(e){ return ''; } })(); if(h===lastH) return; lastH=h;
+    let S={}; try{ S=shopInfo(); }catch(e){} post({t:'cat',shop:S.nm||window.SHN||'',si:{nm:S.nm||'',addr:S.addr||'',ph:S.ph||'',gst:S.gst||'',st:String(S.gst||'').slice(0,2),terms:S.terms||'',upi:S.upi||'',rd:(window.koRD?koRD():7)},no:(()=>{ try{ return sdBillNo; }catch(e){ return 0; } })(),items}); }
   setTimeout(cat,6000); setInterval(cat,30000);
   /* ---------- 2) patti se camera scan: scan → patti ke bill me ---------- */
   let HOP=0;
@@ -36514,7 +36516,7 @@ html.ko-mini .ko-update,html.ko-mini #koUpd,html.ko-mini .upd-pill{display:none!
   async function pull(){ const s=sess(); if(!s||!window.koRpc) return; try{ const since=localStorage.getItem('ko_ledger_pull')||null; const r=await koRpc('ko_bills_since',{p_phone:s.phone,p_pin:s.pin,p_since:since}); let ch=0;
       (r||[]).forEach(b=>{ const o=byId(b.id); if(!o){ L.push(b); ch++; } else if((+b.at||0)>(+o.at||0)){ Object.assign(o,b); ch++; } }); if(ch){ save(); try{ syncToday(); }catch(e){} }
       localStorage.setItem('ko_ledger_pull',new Date().toISOString()); }catch(e){} }
-  setTimeout(()=>{ pull().then(flush); },4000); setInterval(flush,45000); window.addEventListener('online',()=>setTimeout(flush,1500));
+  window.klPull=()=>pull(); setTimeout(()=>{ pull().then(flush); },4000); setInterval(flush,45000); window.addEventListener('online',()=>setTimeout(flush,1500));
 
   /* ================= 2) रिपोर्ट सिर्फ़ असली बिलों से ================= */
   window.koLedgerRP=function(){ return L.filter(b=>b.status!=='cancel').map(b=>{ const rq=(b.ret||[]).reduce((t,r)=>t+r.items.reduce((a,x)=>a+x.q,0),0), ra=(b.ret||[]).reduce((t,r)=>t+(+r.amt||0),0);
@@ -36629,7 +36631,7 @@ html.ko-mini .ko-update,html.ko-mini #koUpd,html.ko-mini .upd-pill{display:none!
     const ws=['साइज़ छोटा','साइज़ बड़ा','पसंद नहीं','ख़राब निकला','दूसरा'];
     const hs=[['cash','💵 कैश वापस'],['upi','📲 UPI वापस'],['khata','📒 खाते में जमा'],['exch','🔁 बदले में दूसरा सामान']];
     const a=retAmtNow(); const any=Object.values(RT.sel).some(s=>s.on&&s.q>0);
-    sdShell('↩️ वापसी · '+E(b.id),`<div class="kl"><div class="mut" style="font-size:12px;font-weight:700;margin:0 2px 6px">${fD(b.ts)} · ${E(b.cust||'ग्राहक')} · बिल ${days} दिन पुराना</div>
+    sdShell('↩️ वापसी · '+E(b.id),`<div class="kl"><div class="mut" style="font-size:12px;font-weight:700;margin:0 2px 6px">${fD(b.ts)} · ${E(b.cust||'ग्राहक')} · बिल ${days} दिन पुराना${(()=>{ const rd=window.koRD?koRD():7; if(!rd) return ' · <span class="red">इस दुकान पर वापसी नहीं</span>'; const left=rd-days; return left>=0?' · <span style="color:#15803D">वापसी के '+left+' दिन और बाकी</span>':' · <span class="red">वापसी की तारीख़ '+(-left)+' दिन पहले निकल गई</span>'; })()}</div>
       <div class="lab">कौन-सा सामान वापस आया?</div>${rows}
       <div class="lab">वजह</div><div class="opts y">${ws.map(w=>`<button class="${RT.why===w?'on':''}" onclick="RTw('${w}')">${w}</button>`).join('')}</div>
       <div class="lab">पैसे कैसे लौटाएँ?</div><div class="opts">${hs.map(h=>`<button class="${RT.how===h[0]?'on':''}" onclick="RTh('${h[0]}')">${h[1]}</button>`).join('')}</div>
@@ -36697,7 +36699,7 @@ html.ko-mini .ko-update,html.ko-mini #koUpd,html.ko-mini .upd-pill{display:none!
     const rows=[['GST रिपोर्ट — '+S.nm],['GSTIN: '+(S.gst||'-'),'महीना: '+mn],[]];
     // GSTR-1: B2C (रेट के हिसाब से) — बिल में ग्राहक GSTIN नहीं तो B2C
     rows.push(['== GSTR-1 · B2C (बिना GSTIN ग्राहक) — रेट के हिसाब से ==']); rows.push(['GST रेट %','बिल','टैक्स से पहले (taxable)','GST','कुल']);
-    const byR={}; ok.forEach(b=>{ const r=b.gr||0; const o=byR[r]||(byR[r]={n:0,tx:0,g:0,t:0}); const taxable=b.gm==='incl'?b.total-(b.gst||0):b.total-(b.gst||0); o.n++; o.tx+=taxable; o.g+=b.gst||0; o.t+=b.total; });
+    const byR={}; ok.forEach(b=>{ if(+b.gr===-1&&b.byR){ Object.keys(b.byR).forEach(r=>{ const g=+b.byR[r]||0, tx=+r?g*100/(+r):0; const o=byR[r]||(byR[r]={n:0,tx:0,g:0,t:0}); o.n++; o.tx+=tx; o.g+=g; o.t+=tx+g; }); return; } const r=b.gr||0; const o=byR[r]||(byR[r]={n:0,tx:0,g:0,t:0}); const taxable=b.gm==='incl'?b.total-(b.gst||0):b.total-(b.gst||0); o.n++; o.tx+=taxable; o.g+=b.gst||0; o.t+=b.total; });
     Object.keys(byR).sort().forEach(r=>{ const o=byR[r]; rows.push([r,o.n,Math.round(o.tx),Math.round(o.g),Math.round(o.t)]); });
     const b2b=ok.filter(b=>b.gstin); rows.push([]); rows.push(['== GSTR-1 · B2B (GSTIN वाले ग्राहक) ==']); rows.push(['बिल','तारीख़','ग्राहक','GSTIN','टैक्स से पहले','GST','कुल']);
     if(b2b.length) b2b.forEach(b=>rows.push([b.id,fD(b.ts),b.cust,b.gstin,Math.round(b.total-(b.gst||0)),Math.round(b.gst||0),Math.round(b.total)])); else rows.push(['— इस महीने कोई B2B बिल नहीं —']);
@@ -36751,5 +36753,120 @@ html.ko-mini .ko-update,html.ko-mini #koUpd,html.ko-mini .upd-pill{display:none!
           return; }
         rest.push(s0); });
       return rest.length?_q.call(this,rest):undefined; }; }catch(e){}
+})();
+</script>
+<style id="v361-css">
+/* ===== v361: फ़ोन का स्कैनर, स्टॉक इन/आउट, बिल का वापसी-QR, सामान के हिसाब से GST ===== */
+.ivp .kor{display:flex;gap:8px;align-items:center;border:1px dashed #9a9a9a;border-radius:8px;padding:6px;margin:6px 0;text-align:left}
+.ivp .kor .q{width:62px;height:62px;flex:0 0 62px}.ivp .kor .q svg{width:100%;height:100%;display:block}
+.ivp .kor b{display:block;font-size:11.5px}.ivp .kor small{display:block;font-size:9.5px;color:#555}.ivp .kor em{display:block;font-style:normal;font-size:10px;font-weight:800;color:#B45309;margin-top:2px}
+.kl-qa.kl-qa2{margin-top:-4px}
+.kl .sm{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid #F1E8D6}
+.kl .sm .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;flex:0 0 34px}
+.kl .sm .ic.in{background:#DCFCE7}.kl .sm .ic.out{background:#FFEDD5}
+.kl .sm .tx{flex:1;min-width:0;font-size:12px;color:#5b4f3a}.kl .sm .tx b{display:block;font-size:13px;color:#1D1A14}
+.kl .bm{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid #F1E8D6;font-size:13px}
+.kl .bm button{margin-left:auto;border:0;background:#1D1A14;color:#F5D58A;border-radius:9px;padding:6px 10px;font:800 11.5px inherit}
+</style>
+<script id="v361">
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const R=n=>{ n=Math.round(+n||0); return (n<0?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN'); };
+  const T=m=>{ try{ toast(m); }catch(e){} };
+  const LSG=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(e){ return d; } };
+  const LSS=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const post=o=>{ try{ if(window.KoBiz){ KoBiz.postMessage(JSON.stringify(o)); return true; } }catch(e){} return false; };
+  const VEND=()=>!!window.KoBiz;
+  const MO=['जन','फ़र','मार्च','अप्रै','मई','जून','जुला','अग','सित','अक्टू','नवं','दिसं'];
+  const fD=t=>{ const d=new Date(t); return d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear(); };
+  const fT=t=>{ const d=new Date(t); let h=d.getHours(); const m=String(d.getMinutes()).padStart(2,'0'); const ap=h<12?'am':'pm'; h=h%12||12; return h+':'+m+' '+ap; };
+  const who=()=>{ try{ const s=LSG('ko_staff_me',null); return s&&s.n||''; }catch(e){ return ''; } };
+  const refresh=()=>{ try{ syncToday(); }catch(e){} try{ sdPosGrid(); }catch(e){} try{ sdPosT(); }catch(e){} };
+  const openD=async()=>{ try{ const ov=$('sdOv'); if(!ov||!ov.classList.contains('on')) openSellerDash(1); }catch(e){} await new Promise(r=>setTimeout(r,450)); };
+  const shopNm=()=>{ try{ return shopInfo().nm||''; }catch(e){ return ''; } };
+
+  /* वापसी कितने दिन में (popup की दुकान-जानकारी से) */
+  window.koRD=()=>{ const o=LSG('ko_si_over',{}); return o.rd==null||o.rd===''?7:(+o.rd||0); };
+
+  /* ---------- 1) फ़ोन का अपना स्कैनर ---------- */
+  window.koNScan=m=>post({t:'nscan',m:m||'sale'});
+  try{ const _ps=window.posScan; window.posScan=function(){ if(VEND()){ koNScan('sale'); return; } return _ps.apply(this,arguments); }; }catch(e){}
+  try{ const _bo=window.koBizOpen; window.koBizOpen=function(k,id){ if(k==='scan'&&VEND()){ koNScan('sale'); return; } return _bo.apply(this,arguments); }; }catch(e){}
+  window.koScanSale=function(codes){ (codes||[]).forEach(c=>{ try{ posScanAdd(c); }catch(e){} }); };
+
+  /* ---------- 2) स्टॉक इन / आउट ---------- */
+  window.koStockMove=async function(o){ if(!o||!o.items||!o.items.length) return; const m=o.mode==='out'?'out':'in';
+    const id=(m==='out'?'DN-':'SI-')+String(Date.now()).slice(-6);
+    o.items.forEach(x=>{ try{ posDeductK(x.n, m==='in'?-(+x.q||0):(+x.q||0)); }catch(e){} });
+    const L=LSG('ko_stklog',[]); L.unshift({id,ts:Date.now(),m,items:o.items.map(x=>({n:x.n,q:+x.q||0,pr:+x.pr||0})),why:o.why||'',sup:o.sup||'',by:who()}); LSS('ko_stklog',L.slice(0,500));
+    refresh(); await openD(); smDone(L[0]); };
+  function smRows(e){ return e.items.map(x=>{ const p=String(x.n).split(' · '); return `<div class="kv"><span>${E(p[0].split(' – ')[0])}${p[1]?' · '+E(p[1]):''} × ${x.q}</span><b>${R(x.q*x.pr)}</b></div>`; }).join(''); }
+  function smMsg(e){ const pcs=e.items.reduce((t,x)=>t+x.q,0), amt=e.items.reduce((t,x)=>t+x.q*x.pr,0);
+    return `📤 *माल वापसी पर्ची ${e.id}*\n${shopNm()}\n${e.sup?'सप्लायर: '+e.sup+'\n':''}तारीख़: ${fD(e.ts)}\n${e.items.map(x=>'• '+x.n+' × '+x.q).join('\n')}\nकुल ${pcs} पीस · ${R(amt)}\nवजह: ${e.why}\nधन्यवाद 🙏`; }
+  function smDone(e){ const pcs=e.items.reduce((t,x)=>t+x.q,0); const inn=e.m==='in';
+    window.KO_SMMSG=smMsg(e);
+    sdShell(inn?'📥 स्टॉक में जुड़ा':'📤 स्टॉक से निकला',`<div class="kl"><div class="card" style="text-align:center"><div style="font-size:34px">${inn?'📥':'📤'}</div><b style="font-size:17px">${pcs} पीस ${inn?'स्टॉक में जुड़े':'स्टॉक से निकले'}</b><div class="mut" style="font-size:12px;margin-top:4px">${E(e.id)} · ${E(e.why)}${e.sup?' · '+E(e.sup):''}</div></div>
+      <div class="card">${smRows(e)}</div>
+      ${!inn?`<button class="go" onclick="klOpen('https://wa.me/?text='+encodeURIComponent(KO_SMMSG))">WhatsApp पर वापसी पर्ची भेजें</button>`:''}
+      ${VEND()?`<button class="go d" onclick="koNScan('${e.m}')">📷 और स्कैन करें</button>`:''}<button class="go l" onclick="koStkLog()">📋 स्टॉक रिकॉर्ड देखें</button></div>`); }
+  let SLF='all';
+  window.koStkLog=async function(f){ if(f) SLF=f; await openD(); const L=LSG('ko_stklog',[]).filter(e=>SLF==='all'||e.m===SLF);
+    const chips=[['all','सब'],['in','📥 आया'],['out','📤 गया']].map(x=>`<button class="${SLF===x[0]?'on':''}" onclick="koStkLog('${x[0]}')">${x[1]}</button>`).join('');
+    const rows=L.length?L.slice(0,150).map(e=>{ const pcs=e.items.reduce((t,x)=>t+x.q,0); return `<div class="sm"><span class="ic ${e.m}">${e.m==='in'?'📥':'📤'}</span><div class="tx"><b>${pcs} पीस · ${E(e.why)}${e.sup?' · '+E(e.sup):''}</b>${e.items.slice(0,3).map(x=>E(String(x.n).split(' – ')[0])+' × '+x.q).join(', ')}${e.items.length>3?' …':''}<div style="margin-top:2px">${fD(e.ts)}, ${fT(e.ts)} · ${E(e.id)}${e.by?' · '+E(e.by):''}</div></div></div>`; }).join(''):'<div class="note">अभी कोई स्टॉक इन / आउट नहीं हुआ। "📷 स्कैन करें" दबाकर शुरू करें।</div>';
+    sdShell('📋 स्टॉक रिकॉर्ड',`<div class="kl"><div class="chips">${chips}</div>${VEND()?`<div style="display:flex;gap:6px;margin:6px 0 4px"><button class="go" style="flex:1;margin:0" onclick="koNScan('in')">📥 स्कैन से अंदर</button><button class="go d" style="flex:1;margin:0" onclick="koNScan('out')">📤 स्कैन से बाहर</button></div>`:''}${rows}</div>`); };
+
+  /* ---------- 3) बिल का वापसी-QR → पूरा बिल ---------- */
+  function billFind(s){ if(!window.KL) return null;
+    if(s[0]==='T'){ const ts=s.slice(1); const id=LSG('ko_qbts',{})[ts]; if(id&&KL.byId(id)) return id; const b=KL.list.find(b=>String(b.qts||'')===ts); return b?b.id:null; }
+    return KL.byId(s)?s:null; }
+  window.koBillRet=async function(code){ const s=String(code||'').replace(/^KOB\|/,''); let id=billFind(s);
+    if(!id&&window.klPull){ T('बिल ढूँढ रहे हैं…'); try{ await klPull(); }catch(e){} id=billFind(s); }
+    if(!id){ T('ये बिल इस फ़ोन में नहीं मिला — इंटरनेट चालू करके दोबारा स्कैन करें'); return; }
+    await openD(); const b=KL.byId(id); if(b.status==='cancel'){ klBill(id); T('ये बिल रद्द हो चुका है'); return; } klRet(id); };
+
+  /* ---------- 4) अनजान बारकोड को सामान से जोड़ना ---------- */
+  const BM=()=>LSG('ko_barmap',{});
+  try{ const _pv=window.posVcode; window.posVcode=function(p,sz){ try{ const m=BM(); for(const c in m){ const o=m[c]; if(o&&o.n===p[1]&&(o.sz||'')===(sz||'')) return c; } }catch(e){} return _pv.apply(this,arguments); };
+    const _pcm=window.posCodeMap; window.posCodeMap=function(){ const m=_pcm.apply(this,arguments); try{ posP().forEach(p=>{ const S=posSizes(p); (S.length?S.map(o=>o.l):['']).forEach(l=>{ const g=_pv(p,l); if(!m[g]) m[g]={p,sz:l||null}; }); }); }catch(e){} return m; }; }catch(e){}
+  let NB={c:'',q:''};
+  window.koNewBar=async function(code,q){ if(code!==undefined&&code!==null) NB.c=String(code); if(q!==undefined) NB.q=q; await openD();
+    const qq=NB.q.trim().toLowerCase(); let P=[]; try{ P=posP(); }catch(e){}
+    const rows=P.filter(p=>!qq||String(p[1]).toLowerCase().includes(qq)).slice(0,60).map(p=>{ const S=posSizes(p); const nm=E(String(p[1]).split(' – ')[0]); const n=String(p[1]).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      return S.length?S.map(o=>`<div class="bm">${nm} · <b>${E(o.l)}</b><button onclick="koNBset('${n}','${String(o.l).replace(/'/g,"\\'")}')">जोड़ें</button></div>`).join(''):`<div class="bm">${nm}<button onclick="koNBset('${n}','')">जोड़ें</button></div>`; }).join('');
+    sdShell('🏷️ बारकोड जोड़ें',`<div class="kl"><div class="note">बारकोड <b>${E(NB.c)}</b> किस सामान का है? चुनें — अगली बार स्कैन करते ही वही सामान जुड़ेगा।</div><div class="srch">🔍<input id="koNBq" placeholder="सामान का नाम…" value="${E(NB.q)}" oninput="koNBs(this.value)"></div>${rows||'<div class="note">कोई सामान नहीं मिला</div>'}</div>`); };
+  let nbT; window.koNBs=v=>{ NB.q=v; clearTimeout(nbT); nbT=setTimeout(()=>{ koNewBar(null,v).then(()=>{ const i=$('koNBq'); if(i){ i.focus(); i.setSelectionRange(v.length,v.length); } }); },250); };
+  window.koNBset=function(n,sz){ const m=BM(); Object.keys(m).forEach(c=>{ const o=m[c]; if(o&&o.n===n&&(o.sz||'')===(sz||'')) delete m[c]; }); m[NB.c]={n,sz}; LSS('ko_barmap',m);
+    T('✓ बारकोड '+NB.c+' → '+String(n).split(' – ')[0]+(sz?' · '+sz:'')+' से जुड़ गया'); try{ sdShClose(); }catch(e){} };
+
+  /* ---------- 5) एक बिल में हर सामान का अपना GST (रेट = -1) ---------- */
+  try{ const _pc=window.posCalc; window.posCalc=function(){ const C=_pc.apply(this,arguments); try{ if(+C.r!==-1) return C; const A=C.A, incl=A.gm==='incl';
+      const base=C.sub-C.pd, f=base>0?C.tx/base:0; const byR={}; let gst=0;
+      C.lines.forEach(L=>{ const r=+((L.p&&L.p[6]||{}).gr)||0; if(!r) return; const lb=L.am*f, g=incl?lb*r/(100+r):lb*r/100; byR[r]=(byR[r]||0)+g; gst+=g; });
+      const oldNet=(incl?C.tx-C.gst:C.tx)+C.ex, cost=oldNet-C.profit;
+      const pre=C.tx+(incl?0:gst)+C.ex, grand=Math.round(pre), net=(incl?C.tx-gst:C.tx)+C.ex;
+      Object.assign(C,{gst,grand,ro:grand-pre,profit:Math.round(net-cost),byR}); window.KO_BYR=byR; }catch(e){} return C; }; }catch(e){}
+  window.KO_TR=function(D,base){ const k=D.k||{}; if(!k.byR&&window.KO_BYR) k.byR=Object.assign({},window.KO_BYR);
+    const rows=base(Object.assign({},D,{k:Object.assign({},k,{r:0})})); const g=[], s=k.gm==='incl'?' (शामिल)':'';
+    Object.keys(k.byR||{}).sort((a,b)=>a-b).forEach(r=>{ const v=+k.byR[r]; if(!v) return; if(k.inter) g.push([`IGST ${r}%${s}`,R(v)]); else g.push([`CGST ${r/2}%${s}`,R(v/2)],[`SGST ${r/2}%${s}`,R(v/2)]); });
+    rows.splice(1+(k.pd>0?1:0)+(k.bd>0?1:0),0,...g); return rows; };
+  try{ const _pf=window.posFinalize; window.posFinalize=function(){ window.KO_BYR=null; let C=null; try{ C=posCalc(); }catch(e){} const n0=sdBills.length, top=sdBills[0]; const r=_pf.apply(this,arguments);
+      try{ if(C&&C.byR&&sdBills.length>n0&&sdBills[0]!==top){ const k=sdBills[0][9]=sdBills[0][9]||{}; k.byR=C.byR; const e=window.KL&&KL.byId(sdBills[0][0]); if(e){ e.byR=C.byR; e.gr=-1; e.gst=C.gst; KL.save(e); } } }catch(e){}
+      window.KO_BYR=null; return r; }; }catch(e){}
+
+  /* ---------- 6) बिल पर वापसी-QR + हिंदी ---------- */
+  window.KO_PAPER=function(h,D,f){ try{
+      h=h.replace(/Scan karke (.*?) pay karein/g,'स्कैन करके $1 दें').replace('Dhanyavaad! Phir aaiye','धन्यवाद! फिर आइए');
+      const rd=koRD(); if(rd>0&&window.QRG&&D&&D.id){ const e=window.KL&&KL.byId(D.id); const ts=e?e.ts:Date.now(); const last=ts+rd*864e5;
+        const box=`<div class="kor"><div class="q">${QRG.svg('KOB|'+D.id,{quiet:1})}</div><div><b>↩️ वापसी / बदलने के लिए</b><small>दुकान पर ये QR दिखाएँ — पूरा बिल खुल जाएगा</small><em>आख़िरी तारीख़: ${fD(last)} (${rd} दिन)</em></div></div>`;
+        h=f==='a4'?h.replace('<div class="ft">',box+'<div class="ft">'):h.replace('<div class="c ft">',box+'<div class="c ft">'); } }catch(e){} return h; };
+
+  /* ---------- 7) बटन: स्कैन से वापसी, स्टॉक इन/आउट, स्टिकर ---------- */
+  function qa2(){ const a=$('klQa'); if(!a||$('klQa2')) return;
+    a.insertAdjacentHTML('afterend',`<div class="kl-qa kl-qa2" id="klQa2"><button onclick="${VEND()?"koNScan('in')":"BF.mode='ret';klBills('all','ret')"}"><i>📷</i>स्कैन से वापसी</button><button onclick="${VEND()?"koNScan('in')":'koStkLog()'}"><i>📥</i>माल आया</button><button onclick="${VEND()?"koNScan('out')":'koStkLog()'}"><i>📤</i>माल गया</button><button onclick="${VEND()?"post_stk()":'koStkLog()'}"><i>🏷️</i>स्टिकर</button></div>`); }
+  window.post_stk=()=>post({t:'nstk'});
+  setTimeout(qa2,1800); setInterval(qa2,5000);
+  try{ const _m=window.k9Menu; window.k9Menu=function(){ const r=_m.apply(this,arguments); try{ const mn=document.querySelector('.k9mn'); if(mn&&!mn.querySelector('.ksmi')) mn.insertAdjacentHTML('afterbegin',[['📷','स्कैन से स्टॉक इन / आउट','माल आया · वापसी · सप्लायर को',VEND()?"koNScan('in')":'koStkLog()'],['📋','स्टॉक रिकॉर्ड','कब क्या आया, क्या गया','koStkLog()'],...(VEND()?[['🏷️','बारकोड स्टिकर छापें','साइज़ और दाम के साथ','post_stk()']]:[])].map(x=>`<div class="it ksmi" onclick="o2X();setTimeout(()=>${x[3]},150)"><em>${x[0]}</em><div><b>${x[1]}</b><small>${x[2]}</small></div><i>›</i></div>`).join('')); }catch(e){} return r; }; }catch(e){}
 })();
 </script>

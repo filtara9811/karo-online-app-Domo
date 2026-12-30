@@ -1262,6 +1262,8 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
           }),
           _menuRow('📦 My Orders (पूरा)', tap: () => _paneSet('orders')),
           if (me == null) _menuRow('👥 स्टाफ और रोल', tap: () => _paneSet('staff')),
+          if (me == null) _menuRow('📷 स्कैन से स्टॉक इन / आउट', tap: () => _openApp('nscan:in')),
+          if (me == null) _menuRow('🏷️ बारकोड स्टिकर छापें', tap: () => _openApp('nstk:')),
           _menuRow('📱 ऐप खोलें', tap: () => _openApp(tab == 0 ? 'l:' : 'om:')),
         ]),
       );

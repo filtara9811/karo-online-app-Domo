@@ -14,6 +14,8 @@ import '../ring.dart';
 import '../api.dart';
 import '../bubble.dart';
 import 'setup.dart';
+import '../scanner.dart';
+import '../sticker.dart';
 
 /// Dukaan Panel — wahi poora vendor panel (POS, bill, Scan & Go, Orders, Leads, backup)
 /// jo web par hai, ditto UI. Native kaam Flutter karta hai: ghanti, background service,
@@ -181,12 +183,77 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
     if (k == null) return;
     Ring.i.openedJs.value = null;
     final parts = k.split(':');
+    if (parts.first == 'nscan') {
+      _nativeScan(parts.length > 1 && parts[1].isNotEmpty ? parts[1] : 'sale', fromPopup: true);
+      return;
+    }
+    if (parts.first == 'nstk') {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StickerScreen()));
+      return;
+    }
     final js = "window.koBizOpen&&koBizOpen(${jsonEncode(parts.first)},${jsonEncode(parts.length > 1 ? parts[1] : '')})";
     if (_loading) {
       _pendingJs = js;
     } else {
       run(js);
     }
+  }
+
+  bool _scanOpen = false;
+
+  Future<void> _runReady(String js) async {
+    for (var i = 0; i < 40 && _loading; i++) {
+      await Future.delayed(const Duration(milliseconds: 250));
+    }
+    await run(js);
+  }
+
+  /// फ़ोन का अपना स्कैनर खोलें; नतीजा popup या ऐप (web) में भेजें
+  Future<void> _nativeScan(String mode, {bool fromPopup = false}) async {
+    if (_scanOpen || !mounted) return;
+    _scanOpen = true;
+    final ok = (await Permission.camera.request()).isGranted;
+    if (!ok) {
+      _scanOpen = false;
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('स्कैन के लिए कैमरा की अनुमति दें')));
+      return;
+    }
+    if (!mounted) return;
+    final r = await Navigator.of(context).push<Map<String, dynamic>>(MaterialPageRoute(builder: (_) => ScanScreen(mode: mode)));
+    _scanOpen = false;
+    final p = await SharedPreferences.getInstance();
+    Future<void> back() async {
+      await p.setBool('ovBillOn', true);
+      try {
+        if (await Bubble.ok()) await Bubble.show();
+      } catch (_) {}
+      SystemNavigator.pop();
+    }
+
+    if (r == null) {
+      if (fromPopup) await back();
+      return;
+    }
+    if (r['bill'] != null) {
+      _runReady("window.koBillRet&&koBillRet(${jsonEncode(r['bill'])})");
+      return;
+    }
+    if (r['newbar'] != null) {
+      _runReady("window.koNewBar&&koNewBar(${jsonEncode(r['newbar'])})");
+      return;
+    }
+    if (r['mode'] == 'sale') {
+      final codes = (r['codes'] as List).map((e) => '$e').toList();
+      if (fromPopup) {
+        final l = (p.getStringList('ovScan') ?? []).toList()..addAll(codes);
+        await p.setStringList('ovScan', l);
+        await back();
+      } else {
+        _runReady("window.koScanSale&&koScanSale(${jsonEncode(codes)})");
+      }
+      return;
+    }
+    _runReady("window.koStockMove&&koStockMove(${jsonEncode(r)})");
   }
 
   Future<void> run(String js) async {
@@ -264,6 +331,10 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
             await Api.rpc('ko_staff_cat_push', {'p_phone': p.getString('shopPhone') ?? '', 'p_pin': p.getString('shopPin') ?? '', 'p_data': j});
           } catch (_) {}
         }
+      } else if (j['t'] == 'nscan') {
+        _nativeScan('${j['m'] ?? 'sale'}');
+      } else if (j['t'] == 'nstk') {
+        if (mounted) Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StickerScreen()));
       } else if (j['t'] == 'scan') {
         final l = (p.getStringList('ovScan') ?? []).toList()..add('${j['c'] ?? ''}');
         await p.setStringList('ovScan', l);
