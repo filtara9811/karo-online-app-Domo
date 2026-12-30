@@ -26641,7 +26641,7 @@ new MutationObserver(()=>{ try{ tick(); }catch(e){} }).observe(document.getEleme
 #koUpd button{border:0;border-radius:99px;background:#F47B20;color:#fff;font:inherit;font-weight:900;padding:7px 14px;cursor:pointer}
 </style>
 <script id="v257-js">
-window.KO_V=355;
+window.KO_V=356;
 (function(){
   /* ---- My Orders in shop menu ---- */
   const BAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
@@ -36346,5 +36346,41 @@ body.k9q #ivShO{display:none!important}
     let upi=''; try{ upi=shopInfo().upi||''; }catch(e){} let st=[]; try{ st=(JSON.parse(localStorage.getItem('ko_staff')||'null')||[{n:'Ashu'},{n:'Rahul'},{n:'Sana'},{n:'Imran'}]).map(x=>x.n).filter(Boolean); }catch(e){} return {cu:C,td,upi,st}; }
   let lastX=''; setInterval(()=>{ if(!window.KoBiz) return; const x=extra(), h=JSON.stringify(x); if(h===lastX) return; lastX=h; post(Object.assign({t:'cx'},x)); },15000);
   setTimeout(()=>{ if(window.KoBiz){ const x=extra(); lastX=JSON.stringify(x); post(Object.assign({t:'cx'},x)); } },7000);
+})();
+</script>
+<style id="v356-css">
+/* ===== v356: popup ke andar ऐप wali screen (mini) + dono jagah data ek ===== */
+html.ko-mini body{zoom:.92}
+html.ko-mini .ko-update,html.ko-mini #koUpd,html.ko-mini .upd-pill{display:none!important}
+</style>
+<script id="v356">
+(function(){
+  const MINI=/[?&]mini=1/.test(location.search); window.KO_MINI_MODE=MINI;
+  /* ---------- 1) popup (mini) aur ऐप — ek hi data; peeche khula purana page naya data mitaye nahi ---------- */
+  const PID=(MINI?'m':'a')+Math.random().toString(36).slice(2,8); let mine=Date.now();
+  const ls=window.localStorage, _set=ls.setItem.bind(ls), _rm=ls.removeItem.bind(ls), _get=ls.getItem.bind(ls);
+  const other=()=>{ const r=_get('ko_rev')||''; const i=r.indexOf('|'); const pid=r.slice(0,i), ts=+r.slice(i+1)||0; return !!pid&&pid!==PID&&ts>mine; };
+  const busy=()=>!!document.querySelector('#sdSh.on,#ivxOv.on,.o2-ov.on,#k9Ap.on,#k9Cam.on');
+  // ऐप peeche (hidden) ho aur popup ne naya likha ho → ऐप purana data na likhe
+  let dying=false; const fresh=()=>{ dying=true; location.reload(); };
+  const block=()=>dying||(!MINI&&document.visibilityState!=='visible'&&other());
+  function bump(){ mine=Date.now(); _set('ko_rev',PID+'|'+mine); }
+  try{ const S=Storage.prototype, oS=S.setItem, oR=S.removeItem;
+    S.setItem=function(k,v){ if(this!==ls) return oS.call(this,k,v); if(k==='ko_rev') return _set(k,v); if(block()) return; _set(k,v); bump(); };
+    S.removeItem=function(k){ if(this!==ls) return oR.call(this,k); if(block()) return; _rm(k); bump(); }; }catch(e){}
+  window.koMiniChk=function(){ if(other()){ fresh(); return 'reload'; } return 'ok'; };
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&other()&&!MINI) fresh(); });
+  if(MINI) setInterval(()=>{ if(other()&&!busy()) fresh(); },5000);
+  /* ---------- 2) mini: seedha bill / POS ---------- */
+  if(!MINI) return;
+  document.documentElement.classList.add('ko-mini','in-app');
+  // popup me camera aksar nahi chalta — scanner band se shuru (icon se khul jata hai)
+  try{ const _pc=posCart; posCart=function(){ const r=_pc.apply(this,arguments); setTimeout(()=>{ try{ if(!window.__miniSc) o5Sc(false); }catch(e){} },60); return r; }; window.posCart=posCart; }catch(e){}
+  const T0=Date.now(); try{ const _os=sdOrdersSheet; sdOrdersSheet=function(){ if(Date.now()-T0<12000&&!window.__miniOrd) return; return _os.apply(this,arguments); }; window.sdOrdersSheet=sdOrdersSheet; }catch(e){}
+  const open=()=>{ try{ const ov=document.getElementById('sdOv'); if(!ov||!ov.classList.contains('on')) openSellerDash(1); }catch(e){}
+    setTimeout(()=>{ try{ sdTab(1); }catch(e){}
+      try{ if(POSCTX!=='cart') sdShClose(); }catch(e){}
+      setTimeout(()=>{ try{ if(POSCTX!=='cart'&&document.querySelector('#sdShOv.on')) sdShClose(); if(Object.keys(sdCart).length) posCart(); else { const g=document.getElementById('sdPos'), b=document.getElementById('sdBody'); if(g&&b) b.scrollTop=Math.max(0,g.getBoundingClientRect().top-b.getBoundingClientRect().top+b.scrollTop-110); } }catch(e){} },900); },400); };
+  if(document.readyState==='complete') setTimeout(open,1200); else window.addEventListener('load',()=>setTimeout(open,1200));
 })();
 </script>

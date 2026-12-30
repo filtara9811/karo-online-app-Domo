@@ -171,6 +171,7 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
     if (s == AppLifecycleState.resumed) {
       SharedPreferences.getInstance().then((p) => p.setBool('appFg', true));
       Bubble.hide();
+      run("window.koMiniChk&&koMiniChk()");
       run("window.sgRefresh&&sgRefresh()");
       _fromPatti();
     } else if (s == AppLifecycleState.paused) {

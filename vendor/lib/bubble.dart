@@ -8,6 +8,7 @@ import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
 import 'quickbill.dart';
+import 'miniweb.dart';
 import 'ring.dart';
 
 /// Floating patti (flutter_overlay_window 0.4.5 ke hisaab se):
@@ -177,12 +178,13 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
   String? rejecting;
   final Set<String> busy = {};
   bool qb = false; // popup me Quick bill
+  bool mw = true; // Quick bill = ऐप wali screen (WebView); false = chhota native bill
   String? leadAsk, note;
   Map<String, dynamic>? sum;
   double? hQb, hReq;
   String pbNm = '';
-  int get _hNow => (qb ? (hQb ?? 500) : (hReq ?? _hOpen)).round();
-  int get _wNow => qb ? 350 : _wOpen;
+  int get _hNow => (qb ? (hQb ?? (mw ? 580 : 500)) : (hReq ?? _hOpen)).round();
+  int get _wNow => qb ? (mw ? 360 : 350) : _wOpen;
   double pbTot = 0;
   int pbN = 0;
   double? _kbY;
@@ -280,6 +282,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
         pbN = (pb['n'] as num?)?.toInt() ?? 0;
         pbNm = '${pb['nm'] ?? ''}';
         hQb ??= p.getDouble('ovHqb');
+        mw = p.getBool('ovMw') ?? true;
         hReq ??= p.getDouble('ovHreq');
       } catch (_) {}
       final P = _maps(w['p']);
@@ -1107,7 +1110,18 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
           if (mute) _menuRow('📳 Vibrate karein', val: vib, on: _setVib),
           _menuRow(online ? '🟢 Online (order lein)' : '⏸ Offline', val: online, on: _setOnline),
           _menuRow('🙈 Patti 1 ghanta chhupayein', tap: _hideHour),
-          _menuRow('🧾 Quick bill (yahin)', tap: () => _qbSet(true)),
+          _menuRow('🧾 Bill — ऐप jaisa (yahin)', tap: () async {
+            final p = await SharedPreferences.getInstance();
+            await p.setBool('ovMw', true);
+            mw = true;
+            await _qbSet(true);
+          }),
+          _menuRow('⚡ Chhota bill (bina internet)', tap: () async {
+            final p = await SharedPreferences.getInstance();
+            await p.setBool('ovMw', false);
+            mw = false;
+            await _qbSet(true);
+          }),
           _menuRow('📊 Aaj ka hisaab', tap: () async {
             final p = await SharedPreferences.getInstance();
             await p.reload();
@@ -1151,10 +1165,21 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
               _grab(),
               Expanded(
                 child: qb
-                ? QuickBill(onClose: () => _qbSet(false), onApp: _openApp, queue: _q, onKb: _kb, onMin: () async => _close(), onOrders: () {
+                ? (mw
+                    ? MiniWeb(
+                        onClose: () => _qbSet(false),
+                        onMin: () async => _close(),
+                        onKb: _kb,
+                        onOldBill: () async {
+                          final p = await SharedPreferences.getInstance();
+                          await p.setBool('ovMw', false);
+                          setState(() => mw = false);
+                          await _size(_M.open);
+                        })
+                    : QuickBill(onClose: () => _qbSet(false), onApp: _openApp, queue: _q, onKb: _kb, onMin: () async => _close(), onOrders: () {
                     setState(() => tab = 1);
                     _qbSet(false);
-                  })
+                  }))
                 : Stack(children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
