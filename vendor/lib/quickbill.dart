@@ -27,7 +27,10 @@ class QuickBill extends StatefulWidget {
   final void Function(bool on)? onKb;
   final VoidCallback? onOrders;
   final Future<void> Function()? onMin;
-  const QuickBill({super.key, required this.onClose, required this.onApp, required this.queue, this.onKb, this.onOrders, this.onMin});
+  /// स्टाफ के फ़ोन पर: अनुमति (null = दुकानदार, सब चालू)
+  final Map<String, dynamic>? perms;
+  final String staffName;
+  const QuickBill({super.key, required this.onClose, required this.onApp, required this.queue, this.onKb, this.onOrders, this.onMin, this.perms, this.staffName = ''});
   @override
   State<QuickBill> createState() => _QBState();
 }
@@ -114,6 +117,10 @@ class _QBState extends State<QuickBill> {
   Timer? t;
   bool focus = false;
   String? flash;
+
+  bool get isStaff => widget.perms != null;
+  bool can(String k) => !isStaff || widget.perms![k] == true;
+  static const _no = 'इसकी अनुमति नहीं है — दुकानदार से पूछें';
 
   FocusNode _fnode() {
     final f = FocusNode();
@@ -208,6 +215,10 @@ class _QBState extends State<QuickBill> {
     } catch (_) {}
     if (staff.isEmpty) staff = ['Ashu', 'Rahul', 'Sana', 'Imran'];
     lastStaff = p.getString('ovStaff') ?? staff.first;
+    if (isStaff) {
+      lastStaff = widget.staffName;
+      staff = [widget.staffName];
+    }
     try {
       final b = jsonDecode(p.getString('ovBills') ?? '{}') as Map;
       final l = (b['b'] as List?) ?? [];
@@ -339,7 +350,7 @@ class _QBState extends State<QuickBill> {
       io.remove(key);
     } else {
       if (nq > _stock(key)) {
-        _flash('Stock sirf ${_stock(key)} hai');
+        _flash('स्टॉक सिर्फ़ ${_stock(key)} है');
         return;
       }
       cart[key] = nq;
@@ -373,7 +384,7 @@ class _QBState extends State<QuickBill> {
         return true;
       }
     }
-    if (!quiet) _flash('Ye barcode kisi product par nahi');
+    if (!quiet) _flash('ये बारकोड किसी सामान पर नहीं');
     return false;
   }
 
@@ -391,7 +402,7 @@ class _QBState extends State<QuickBill> {
     if ('${b['cn']}'.isNotEmpty) return '${b['cn']}';
     final m = '${b['cm']}';
     if (m.length == 10) return '••${m.substring(6)}';
-    return 'Customer ${i + 1}';
+    return 'ग्राहक ${i + 1}';
   }
 
   double get _cashPart {
@@ -404,7 +415,7 @@ class _QBState extends State<QuickBill> {
     return pay == 'UPI' ? g : (pay == 'Split' ? g - _cashPart : 0);
   }
 
-  String _payLab(String p) => p == 'UPI' ? 'Online' : (p == 'Split' ? 'Aadha-Aadha' : p);
+  String _payLab(String p) => p == 'UPI' ? 'ऑनलाइन' : (p == 'Split' ? 'आधा-आधा' : (p == 'Udhaar' ? 'उधार' : (p == 'Cash' ? 'कैश' : p)));
 
   // ---------- bill banana ----------
   Future<void> _bill() async {
@@ -423,10 +434,22 @@ class _QBState extends State<QuickBill> {
       nc.text = cn;
       mc.text = cm;
       setState(() => custSheet = true);
-      _flash('Udhaar ke liye grahak ka mobile likhein');
+      _flash('उधार के लिए ग्राहक का मोबाइल लिखें');
       return;
     }
     final tt = tot;
+    if (isStaff) {
+      final mx = ((widget.perms!['dm'] as num?) ?? 0).toDouble();
+      final dis = tt.disc + tt.cp;
+      if (dis > 0 && (!can('dc') || (tt.sub > 0 && dis * 100 / tt.sub > mx + .5))) {
+        _flash('डिस्काउंट ${mx.round()}% से ज़्यादा नहीं दे सकते');
+        return;
+      }
+      if (io.isNotEmpty && !can('pr')) {
+        _flash(_no);
+        return;
+      }
+    }
     final stf = st.isNotEmpty ? st : lastStaff;
     final cashP = _cashPart, upiP = _upiPart;
     billNo = billNo + 1;
@@ -523,7 +546,7 @@ class _QBState extends State<QuickBill> {
         if ((d['gst'] as num) > 0) ['GST ${d['gr']}%', (d['gst'] as num).round()],
         if ((d['del'] as num) > 0) ['Delivery', (d['del'] as num).round()],
         if ((d['pk'] as num) > 0) ['Packing', (d['pk'] as num).round()],
-        if ((d['cp'] as num) > 0) ['Coupon ${d['cpc']}', -(d['cp'] as num).round()],
+        if ((d['cp'] as num) > 0) ['कूपन ${d['cpc']}', -(d['cp'] as num).round()],
       ],
       't': (d['t'] as num).round(),
       'y': d['pay'],
@@ -542,7 +565,7 @@ class _QBState extends State<QuickBill> {
   Future<void> _wa() async {
     final num = wc.text.replaceAll(RegExp(r'\D'), '');
     if (num.isNotEmpty && num.length != 10) {
-      _flash('Mobile 10 ank ka likhein');
+      _flash('मोबाइल 10 अंक का लिखें');
       return;
     }
     _unfocus();
@@ -556,13 +579,13 @@ class _QBState extends State<QuickBill> {
         return;
       } catch (_) {}
     }
-    _flash('WhatsApp nahi khula');
+    _flash('WhatsApp नहीं खुला');
   }
 
   String _cap() {
     final d = done!;
     final nm = wn.text.trim();
-    return '${nm.isNotEmpty ? 'Namaste $nm ji 🙏\n' : ''}🧾 *${si['nm'] ?? 'Bill'}* · Bill ${d['no']}\nTotal *${_r(d['t'] as num)}* · ${_payLab('${d['pay']}')}\nDhanyavaad, phir aaiye 🙏';
+    return '${nm.isNotEmpty ? 'नमस्ते $nm जी 🙏\n' : ''}🧾 *${si['nm'] ?? 'Bill'}* · बिल ${d['no']}\nकुल *${_r(d['t'] as num)}* · ${_payLab('${d['pay']}')}\nधन्यवाद, फिर आइए 🙏';
   }
 
   Future<File?> _png() async {
@@ -585,13 +608,13 @@ class _QBState extends State<QuickBill> {
   Future<void> _waPhoto() async {
     final num = wc.text.replaceAll(RegExp(r'\D'), '');
     if (num.isNotEmpty && num.length != 10) {
-      _flash('Mobile 10 ank ka likhein');
+      _flash('मोबाइल 10 अंक का लिखें');
       return;
     }
     _unfocus();
     final f = await _png();
     if (f == null) {
-      _flash('Photo nahi bani — dobara dabayein');
+      _flash('फ़ोटो नहीं बनी — दोबारा दबाएँ');
       return;
     }
     await widget.onMin?.call();
@@ -606,14 +629,14 @@ class _QBState extends State<QuickBill> {
 
   Future<void> _savePhoto() async {
     final f = await _png();
-    if (f == null) return _flash('Photo nahi bani');
+    if (f == null) return _flash('फ़ोटो नहीं बनी');
     final ok = await KoShare.saveImage(f.path, 'Bill-${'${done!['no']}'.replaceAll(RegExp(r'[^\w-]'), '')}-${DateTime.now().millisecondsSinceEpoch ~/ 1000}.png');
-    _flash(ok ? '✓ Gallery me save (Karo Business)' : 'Save nahi hua');
+    _flash(ok ? '✓ गैलरी में सेव (Karo Business)' : 'सेव नहीं हुआ');
   }
 
   Future<void> _pdf() async {
     final f = await _png();
-    if (f == null) return _flash('PDF nahi bani');
+    if (f == null) return _flash('PDF नहीं बनी');
     try {
       final bytes = await f.readAsBytes();
       final im = await decodeImageFromList(bytes);
@@ -628,7 +651,7 @@ class _QBState extends State<QuickBill> {
       final ok = await KoShare.share(out.path, 'application/pdf', text: _cap());
       if (!ok) await Share.shareXFiles([XFile(out.path, mimeType: 'application/pdf')]);
     } catch (_) {
-      _flash('PDF nahi bani');
+      _flash('PDF नहीं बनी');
     }
   }
 
@@ -728,7 +751,7 @@ class _QBState extends State<QuickBill> {
               _tap(const Padding(padding: EdgeInsets.only(right: 6), child: Icon(Icons.arrow_back_rounded, size: 20, color: _ink)), widget.onClose),
               Expanded(
                   child: Row(children: [
-                Flexible(child: Text('POS · Naya bill', maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(15, FontWeight.w800, _ink))),
+                Flexible(child: Text('नया बिल', maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(15, FontWeight.w800, _ink))),
                 if (pend > 0) ...[
                   const SizedBox(width: 6),
                   _tap(
@@ -749,9 +772,9 @@ class _QBState extends State<QuickBill> {
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         const Icon(Icons.inventory_2_outlined, size: 14, color: Color(0xFFF5D58A)),
                         const SizedBox(width: 4),
-                        Text('Orders', style: _ts(11, FontWeight.w800, const Color(0xFFF5D58A))),
+                        Text('ऑर्डर', style: _ts(11, FontWeight.w800, const Color(0xFFF5D58A))),
                       ])),
-                  () => widget.onApp('om:')),
+                  () => (isStaff && !can('ov')) ? _flash(_no) : (widget.onOrders != null ? widget.onOrders!() : widget.onApp('om:'))),
               const SizedBox(width: 6),
               _tap(
                   Container(
@@ -760,13 +783,13 @@ class _QBState extends State<QuickBill> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99), border: Border.all(color: _line)),
                       child: Text('ऐप ›', style: _ts(11, FontWeight.w800, _ink))),
-                  () => widget.onApp('bill:')),
+                  () => isStaff ? _flash('ये दुकानदार के फ़ोन पर खुलता है') : widget.onApp('bill:')),
             ]),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
-            child: _field(tc, fs, 'Product ka naam ya barcode…', ic: Icons.search_rounded, h: 38,
-                tail: _tap(Container(width: 28, height: 28, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.qr_code_scanner_rounded, size: 16, color: Colors.white)), () => widget.onApp('scan:')),
+            child: _field(tc, fs, 'सामान का नाम या बारकोड…', ic: Icons.search_rounded, h: 38,
+                tail: _tap(Container(width: 28, height: 28, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.qr_code_scanner_rounded, size: 16, color: Colors.white)), () => isStaff ? _flash('बारकोड नंबर लिखें — कैमरा जल्द') : widget.onApp('scan:')),
                 onCh: (v) => setState(() => q = v), onSub: (v) {
               if (_code(v)) {
                 tc.clear();
@@ -818,7 +841,7 @@ class _QBState extends State<QuickBill> {
           const SizedBox(height: 6),
           Expanded(
             child: cat.isEmpty
-                ? Center(child: Padding(padding: const EdgeInsets.all(20), child: Text('Products abhi nahi aaye — Karo Business ek baar kholein', textAlign: TextAlign.center, style: _ts(12.5, FontWeight.w700, _mut))))
+                ? Center(child: Padding(padding: const EdgeInsets.all(20), child: Text('सामान अभी नहीं आया — Karo Business एक बार खोलें', textAlign: TextAlign.center, style: _ts(12.5, FontWeight.w700, _mut))))
                 : GridView.builder(
                     padding: const EdgeInsets.fromLTRB(8, 0, 8, 84),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 7, crossAxisSpacing: 6, childAspectRatio: .62),
@@ -855,7 +878,7 @@ class _QBState extends State<QuickBill> {
 
   void _tapProduct(_P p) {
     if (p.st <= 0) {
-      _flash('Stock khatam');
+      _flash('स्टॉक ख़त्म');
       return;
     }
     if (p.sz.isNotEmpty) {
@@ -888,14 +911,14 @@ class _QBState extends State<QuickBill> {
                         color: inC > 0 ? _grn : null,
                         borderRadius: BorderRadius.circular(99),
                         boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 4, offset: Offset(0, 2))]),
-                    child: Text(inC > 0 ? '✓ ${_qs(inC)}' : '+ Add', style: _ts(10, FontWeight.w900, inC > 0 ? Colors.white : const Color(0xFF3B2A00))),
+                    child: Text(inC > 0 ? '✓ ${_qs(inC)}' : '+ जोड़ें', style: _ts(10, FontWeight.w900, inC > 0 ? Colors.white : const Color(0xFF3B2A00))),
                   ),
                 ),
               ]),
             ),
             const SizedBox(height: 4),
             Text(_short(p.n), maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(11, FontWeight.w800, _ink)),
-            Text(out ? 'khatam' : '${_r(p.p)} · ${p.st} ${p.un == 'pc' ? 'pcs' : p.un}', maxLines: 1, style: _ts(10, FontWeight.w700, p.st <= 3 ? const Color(0xFFDC2626) : _gold)),
+            Text(out ? 'ख़त्म' : '${_r(p.p)} · ${p.st} ${p.un == 'pc' ? 'पीस' : p.un}', maxLines: 1, style: _ts(10, FontWeight.w700, p.st <= 3 ? const Color(0xFFDC2626) : _gold)),
           ]),
         ),
       ),
@@ -917,7 +940,7 @@ class _QBState extends State<QuickBill> {
               decoration: BoxDecoration(color: const Color(0xFF2A2620), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF22C55E), width: 1.5)),
               child: const Icon(Icons.qr_code_scanner_rounded, size: 21, color: Color(0xFF4ADE80)),
             ),
-            () => widget.onApp('scan:')),
+            () => isStaff ? _flash('बारकोड नंबर लिखें — कैमरा जल्द') : widget.onApp('scan:')),
         const SizedBox(width: 8),
         Expanded(
           child: ListView(
@@ -938,7 +961,7 @@ class _QBState extends State<QuickBill> {
 
   void _newBill() {
     if (bl.length >= 6) {
-      _flash('Ek saath 6 bill tak');
+      _flash('एक साथ 6 बिल तक');
       return;
     }
     setState(() {
@@ -946,7 +969,7 @@ class _QBState extends State<QuickBill> {
       cur = bl.length - 1;
     });
     _save();
-    _flash('Customer ${bl.length} ka naya bill shuru');
+    _flash('ग्राहक ${bl.length} का नया बिल शुरू');
     Future.delayed(const Duration(milliseconds: 60), () {
       if (barSc.hasClients) barSc.animateTo(barSc.position.maxScrollExtent, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
     });
@@ -965,7 +988,7 @@ class _QBState extends State<QuickBill> {
       chk = false;
     });
     _save();
-    _flash('Bill hata diya');
+    _flash('बिल हटा दिया');
   }
 
   Widget _chip(int i) {
@@ -989,7 +1012,7 @@ class _QBState extends State<QuickBill> {
             const SizedBox(width: 7),
             Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(_r(t.grand), style: _ts(14, FontWeight.w900, Colors.white)),
-              Text(c.isEmpty ? 'khali · ${_who(i)}' : '${_qs(t.q)} pcs · ${_who(i)}', style: _ts(9, FontWeight.w600, Colors.white60)),
+              Text(c.isEmpty ? 'खाली · ${_who(i)}' : '${_qs(t.q)} पीस · ${_who(i)}', style: _ts(9, FontWeight.w600, Colors.white60)),
             ]),
           ]),
         ),
@@ -998,7 +1021,7 @@ class _QBState extends State<QuickBill> {
             if (c.isNotEmpty) {
               setState(() => sheet = true);
             } else {
-              _flash('Pehle product jodein');
+              _flash('पहले सामान जोड़ें');
             }
           } else {
             setState(() => cur = i);
@@ -1060,7 +1083,7 @@ class _QBState extends State<QuickBill> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(
             child: ListView(padding: const EdgeInsets.fromLTRB(12, 6, 12, 12), children: [
-              _hd('${_who(cur)} · ${cart.length} item', () {
+              _hd('${_who(cur)} · ${cart.length} सामान', () {
                 _unfocus();
                 setState(() {
                   sheet = false;
@@ -1077,7 +1100,7 @@ class _QBState extends State<QuickBill> {
                     child: Row(children: [
                       const Icon(Icons.person_outline_rounded, size: 17, color: _mut),
                       const SizedBox(width: 6),
-                      Expanded(child: Text(cn.isEmpty && _phone.isEmpty ? 'Choose customer' : (cn.isNotEmpty ? '$cn${_phone.isNotEmpty ? ' · $_phone' : ''}' : _phone), maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(12, FontWeight.w700, cn.isEmpty && _phone.isEmpty ? _mut : _ink))),
+                      Expanded(child: Text(cn.isEmpty && _phone.isEmpty ? 'ग्राहक चुनें' : (cn.isNotEmpty ? '$cn${_phone.isNotEmpty ? ' · $_phone' : ''}' : _phone), maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(12, FontWeight.w700, cn.isEmpty && _phone.isEmpty ? _mut : _ink))),
                     ]),
                   ), () {
                 nc.text = cn;
@@ -1087,8 +1110,8 @@ class _QBState extends State<QuickBill> {
               const SizedBox(height: 7),
               Row(children: [
                 Expanded(
-                  child: _field(bc, fb, 'Enter barcode number', kb: TextInputType.number, h: 38,
-                      tail: _tap(Container(width: 28, height: 28, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.qr_code_scanner_rounded, size: 16, color: Colors.white)), () => widget.onApp('scan:')),
+                  child: _field(bc, fb, 'बारकोड नंबर लिखें', kb: TextInputType.number, h: 38,
+                      tail: _tap(Container(width: 28, height: 28, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.qr_code_scanner_rounded, size: 16, color: Colors.white)), () => isStaff ? _flash('बारकोड नंबर लिखें — कैमरा जल्द') : widget.onApp('scan:')),
                       onSub: (v) {
                     if (_code(v)) bc.clear();
                   }),
@@ -1100,7 +1123,7 @@ class _QBState extends State<QuickBill> {
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       decoration: BoxDecoration(color: ws ? const Color(0xFFF0FDF4) : Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: ws ? const Color(0xFF86EFAC) : const Color(0xFFE8DCC5), width: 1.4)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text('Wholesale', style: _ts(10.5, FontWeight.w800, ws ? const Color(0xFF15803D) : const Color(0xFF5A4A2E))),
+                        Text('होलसेल', style: _ts(10.5, FontWeight.w800, ws ? const Color(0xFF15803D) : const Color(0xFF5A4A2E))),
                         const SizedBox(width: 5),
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 160),
@@ -1115,7 +1138,7 @@ class _QBState extends State<QuickBill> {
                     ), () {
                   setState(() => B['ws'] = !ws);
                   _save();
-                  _flash(ws ? 'Wholesale daam lag gaye' : 'Retail daam');
+                  _flash(ws ? 'होलसेल दाम लग गए' : 'रिटेल दाम');
                 }),
               ]),
               const SizedBox(height: 8),
@@ -1174,6 +1197,10 @@ class _QBState extends State<QuickBill> {
                             decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFF4A261), width: 1, style: BorderStyle.solid))),
                             child: Text(_r(u), style: _ts(12.5, FontWeight.w800, const Color(0xFFC2410C))),
                           ), () {
+                          if (!can('pr')) {
+                            _flash(_no);
+                            return;
+                          }
                           pc.text = u % 1 == 0 ? '${u.toInt()}' : u.toStringAsFixed(2);
                           setState(() => editK = k);
                         }),
@@ -1184,7 +1211,7 @@ class _QBState extends State<QuickBill> {
                         Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                             decoration: BoxDecoration(color: const Color(0xFFF2EBDD), borderRadius: BorderRadius.circular(7)),
-                            child: Text(u < a - .001 ? '$sz ▾' : 'Size $sz ▾', style: _ts(9.5, FontWeight.w800, const Color(0xFF5A4A2E)))),
+                            child: Text(u < a - .001 ? '$sz ▾' : 'साइज़ $sz ▾', style: _ts(9.5, FontWeight.w800, const Color(0xFF5A4A2E)))),
                         p == null ? null : () => setState(() => pick = p)),
                   ],
                 ])),
@@ -1226,7 +1253,7 @@ class _QBState extends State<QuickBill> {
     _unfocus();
     if (x <= 0) return;
     if (p != null && p.b > 0 && x < p.b) {
-      _flash('Kharid daam ${_r(p.b)} se kam nahi kar sakte');
+      _flash('खरीद दाम ${_r(p.b)} से कम नहीं कर सकते');
       return;
     }
     if (x > a) {
@@ -1288,19 +1315,19 @@ class _QBState extends State<QuickBill> {
           height: 26,
           child: ListView(scrollDirection: Axis.horizontal, children: [
             chip('gst', gr > 0 ? 'GST $gr% ✓' : 'GST ▾', gr > 0),
-            chip('disc', tt.disc > 0 ? 'Discount −${_r(tt.disc)} ✓' : 'Discount ▾', tt.disc > 0),
-            chip('cp', tt.cp > 0 ? 'Coupon −${_r(tt.cp)} ✓' : 'Coupon', tt.cp > 0),
-            chip('del', _n('del') > 0 ? 'Delivery +${_r(_n('del'))} ✓' : 'Delivery fee', _n('del') > 0),
-            chip('pk', _n('pk') > 0 ? 'Packing +${_r(_n('pk'))} ✓' : 'Packing', _n('pk') > 0),
+            if (can('dc')) chip('disc', tt.disc > 0 ? 'डिस्काउंट −${_r(tt.disc)} ✓' : 'डिस्काउंट ▾', tt.disc > 0),
+            if (can('dc')) chip('cp', tt.cp > 0 ? 'कूपन −${_r(tt.cp)} ✓' : 'कूपन', tt.cp > 0),
+            chip('del', _n('del') > 0 ? 'डिलीवरी +${_r(_n('del'))} ✓' : 'डिलीवरी', _n('del') > 0),
+            chip('pk', _n('pk') > 0 ? 'पैकिंग +${_r(_n('pk'))} ✓' : 'पैकिंग', _n('pk') > 0),
           ]),
         ),
         if (tray.isNotEmpty) _trayBox(gr),
         const SizedBox(height: 8),
-        line('Total', _r(tt.sub), big: true),
+        line('जोड़', _r(tt.sub), big: true),
         line('GST${gr > 0 ? ' $gr%' : ''}', tt.gst > 0 ? '+${_r(tt.gst)}' : '₹0', z: tt.gst <= 0),
         line('Discount', tt.disc > 0 ? '−${_r(tt.disc)}' : '₹0', z: tt.disc <= 0, c: _grn),
-        line('Delivery / Packing', tt.ex > 0 ? '+${_r(tt.ex)}' : '₹0', z: tt.ex <= 0),
-        line('Coupon${'${B['cpc']}'.isNotEmpty ? ' (${B['cpc']})' : ''}', tt.cp > 0 ? '−${_r(tt.cp)}' : '₹0', z: tt.cp <= 0, c: _grn),
+        line('डिलीवरी / पैकिंग', tt.ex > 0 ? '+${_r(tt.ex)}' : '₹0', z: tt.ex <= 0),
+        line('कूपन${'${B['cpc']}'.isNotEmpty ? ' (${B['cpc']})' : ''}', tt.cp > 0 ? '−${_r(tt.cp)}' : '₹0', z: tt.cp <= 0, c: _grn),
       ]),
     );
   }
@@ -1347,14 +1374,14 @@ class _QBState extends State<QuickBill> {
     }
 
     Widget ok(String k) => _tap(
-        Container(height: 36, padding: const EdgeInsets.symmetric(horizontal: 14), alignment: Alignment.center, decoration: BoxDecoration(color: _grn, borderRadius: BorderRadius.circular(10)), child: Text('Lagayein', style: _ts(12, FontWeight.w800, Colors.white))),
+        Container(height: 36, padding: const EdgeInsets.symmetric(horizontal: 14), alignment: Alignment.center, decoration: BoxDecoration(color: _grn, borderRadius: BorderRadius.circular(10)), child: Text('लगाएँ', style: _ts(12, FontWeight.w800, Colors.white))),
         () => apply(k));
     Widget body;
     if (tray == 'gst') {
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('GST lagayein (bill ke upar)', style: _ts(11, FontWeight.w700, _mut)),
+        Text('GST लगाएँ (बिल के ऊपर)', style: _ts(11, FontWeight.w700, _mut)),
         const SizedBox(height: 6),
-        seg([[0, 'Nahi'], [5, '5%'], [12, '12%'], [18, '18%']], gr, (v) {
+        seg([[0, 'नहीं'], [5, '5%'], [12, '12%'], [18, '18%']], gr, (v) {
           setState(() {
             B['gr'] = v;
             tray = '';
@@ -1364,7 +1391,7 @@ class _QBState extends State<QuickBill> {
       ]);
     } else if (tray == 'disc') {
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Poore bill par discount', style: _ts(11, FontWeight.w700, _mut)),
+        Text('पूरे बिल पर डिस्काउंट', style: _ts(11, FontWeight.w700, _mut)),
         const SizedBox(height: 6),
         Row(children: [
           seg([['amt', '₹'], ['pct', '%']], B['dt'], (v) {
@@ -1372,7 +1399,7 @@ class _QBState extends State<QuickBill> {
             _save();
           }),
           const SizedBox(width: 6),
-          Expanded(child: _field(xc, fx, B['dt'] == 'pct' ? '% kitna' : '₹ kitna', kb: const TextInputType.numberWithOptions(decimal: true), h: 36, onSub: (_) => apply('dv'))),
+          Expanded(child: _field(xc, fx, B['dt'] == 'pct' ? '% कितना' : '₹ कितना', kb: const TextInputType.numberWithOptions(decimal: true), h: 36, onSub: (_) => apply('dv'))),
           const SizedBox(width: 6),
           ok('dv'),
         ]),
@@ -1380,7 +1407,7 @@ class _QBState extends State<QuickBill> {
     } else if (tray == 'cp') {
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (coupons.isNotEmpty) ...[
-          Text('Saved coupon — tap karke lagayein (daba ke rakhein = hatayein)', style: _ts(10.5, FontWeight.w700, _mut)),
+          Text('सेव कूपन — दबाएँ = लगाएँ, दबाकर रखें = हटाएँ', style: _ts(10.5, FontWeight.w700, _mut)),
           const SizedBox(height: 6),
           Wrap(
             spacing: 6,
@@ -1397,12 +1424,12 @@ class _QBState extends State<QuickBill> {
                     tray = '';
                   });
                   _save();
-                  _flash('✓ Coupon ${c['c']} laga');
+                  _flash('✓ कूपन ${c['c']} laga');
                 },
                 onLongPress: () {
                   setState(() => coupons.removeWhere((x) => x['c'] == c['c']));
                   SharedPreferences.getInstance().then((p) => p.setString('ovCoupons', jsonEncode(coupons)));
-                  _flash('Coupon ${c['c']} hataya');
+                  _flash('कूपन ${c['c']} hataya');
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
@@ -1414,10 +1441,10 @@ class _QBState extends State<QuickBill> {
           ),
           const SizedBox(height: 8),
         ],
-        Text('Naya coupon', style: _ts(11, FontWeight.w700, _mut)),
+        Text('नया कूपन', style: _ts(11, FontWeight.w700, _mut)),
         const SizedBox(height: 6),
         Row(children: [
-          Expanded(flex: 5, child: _field(cc, fc, 'Code (DIWALI)', h: 36)),
+          Expanded(flex: 5, child: _field(cc, fc, 'कोड (जैसे DIWALI)', h: 36)),
           const SizedBox(width: 5),
           seg([[false, '₹'], [true, '%']], cpPct, (v) => setState(() => cpPct = v == true)),
           const SizedBox(width: 5),
@@ -1429,7 +1456,7 @@ class _QBState extends State<QuickBill> {
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(cpSave ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, size: 19, color: cpSave ? _grn : _mut),
                 const SizedBox(width: 4),
-                Text('Aage ke liye save karein', style: _ts(11, FontWeight.w700, _ink)),
+                Text('आगे के लिए सेव करें', style: _ts(11, FontWeight.w700, _ink)),
               ]),
               () => setState(() => cpSave = !cpSave)),
           const Spacer(),
@@ -1439,10 +1466,10 @@ class _QBState extends State<QuickBill> {
     } else {
       final k = tray == 'del' ? 'del' : 'pk';
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(k == 'del' ? 'Delivery charge' : 'Packing charge', style: _ts(11, FontWeight.w700, _mut)),
+        Text(k == 'del' ? 'डिलीवरी चार्ज' : 'पैकिंग चार्ज', style: _ts(11, FontWeight.w700, _mut)),
         const SizedBox(height: 6),
         Row(children: [
-          Expanded(child: _field(xc, fx, '₹ kitna', kb: TextInputType.number, h: 36, onSub: (_) => apply(k))),
+          Expanded(child: _field(xc, fx, '₹ कितना', kb: TextInputType.number, h: 36, onSub: (_) => apply(k))),
           const SizedBox(width: 6),
           ok(k),
         ]),
@@ -1466,7 +1493,7 @@ class _QBState extends State<QuickBill> {
       });
     if (l.isEmpty) return [];
     return [
-      Text('Recommended', style: _ts(13, FontWeight.w800, _ink)),
+      Text('ये भी देखें', style: _ts(13, FontWeight.w800, _ink)),
       const SizedBox(height: 6),
       SizedBox(
         height: 150,
@@ -1488,7 +1515,7 @@ class _QBState extends State<QuickBill> {
                           child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                               decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFF5B83D)]), borderRadius: BorderRadius.circular(99)),
-                              child: Text('+ Add', style: _ts(9.5, FontWeight.w900, const Color(0xFF3B2A00))))),
+                              child: Text('+ जोड़ें', style: _ts(9.5, FontWeight.w900, const Color(0xFF3B2A00))))),
                     ])),
                     const SizedBox(height: 3),
                     Text(_short(p.n), maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(10.5, FontWeight.w800, _ink)),
@@ -1524,7 +1551,9 @@ class _QBState extends State<QuickBill> {
                 const SizedBox(width: 6),
                 Text('$stf ▾', style: _ts(11.5, FontWeight.w800, const Color(0xFFF5D58A))),
               ]),
-              () => setState(() => staffSheet = true)),
+              () {
+                if (!isStaff) setState(() => staffSheet = true);
+              }),
           const Spacer(),
           _tap(
               Container(
@@ -1533,10 +1562,16 @@ class _QBState extends State<QuickBill> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.event_rounded, size: 14, color: Color(0xFFF5D58A)),
                   const SizedBox(width: 4),
-                  Text(dd == 0 ? 'Aaj' : _dlab(dd).split(' · ').first, style: _ts(11, FontWeight.w800, dd == 0 ? const Color(0xFFF5D58A) : const Color(0xFFFB923C))),
+                  Text(dd == 0 ? 'आज' : _dlab(dd).split(' · ').first, style: _ts(11, FontWeight.w800, dd == 0 ? const Color(0xFFF5D58A) : const Color(0xFFFB923C))),
                 ]),
               ),
-              () => setState(() => calSheet = true)),
+              () {
+                if (can('bd')) {
+                  setState(() => calSheet = true);
+                } else {
+                  _flash(_no);
+                }
+              }),
         ]),
         const SizedBox(height: 8),
         Row(children: [
@@ -1544,11 +1579,11 @@ class _QBState extends State<QuickBill> {
           const SizedBox(width: 8),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(_r(tt.grand), style: _ts(18, FontWeight.w900, Colors.white)),
-            Text('${cart.length} item · ${_qs(tt.q)} qty', style: _ts(10, FontWeight.w600, Colors.white60)),
+            Text('${cart.length} सामान · ${_qs(tt.q)} पीस', style: _ts(10, FontWeight.w600, Colors.white60)),
           ]),
           const SizedBox(width: 10),
           Expanded(
-              child: _btn('Bill Now', _grn, Colors.white, () {
+              child: _btn('बिल बनाएँ', _grn, Colors.white, () {
             _unfocus();
             setState(() {
               tray = '';
@@ -1566,14 +1601,14 @@ class _QBState extends State<QuickBill> {
   Widget _paySheet() => _sheetWrap(
         onClose: () => setState(() => paySheet = false),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _hd('Payment kaise?', () => setState(() => paySheet = false)),
+          _hd('पैसे कैसे?', () => setState(() => paySheet = false)),
           const SizedBox(height: 8),
           for (final m in [
-            ['Cash', '💵 Cash', 'Haath me paisa'],
-            ['UPI', '📲 Online / UPI', 'QR bill par aa jayega'],
-            ['Split', '½ Aadha-Aadha', 'Thoda cash, baaki online'],
-            ['Udhaar', '📒 Udhaar', 'Khate me likhein (mobile zaroori)'],
-          ])
+            ['Cash', '💵 कैश', 'हाथ में पैसा'],
+            ['UPI', '📲 ऑनलाइन / UPI', 'QR बिल पर आ जाएगा'],
+            ['Split', '½ आधा-आधा', 'थोड़ा कैश, बाकी ऑनलाइन'],
+            ['Udhaar', '📒 उधार', 'खाते में लिखें (मोबाइल ज़रूरी)'],
+          ].where((m) => m[0] != 'Udhaar' || can('ud')))
             _tap(
                 Container(
                   margin: const EdgeInsets.only(bottom: 6),
@@ -1601,7 +1636,7 @@ class _QBState extends State<QuickBill> {
   Widget _staffSheet() => _sheetWrap(
         onClose: () => setState(() => staffSheet = false),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _hd('Bill kaun bana raha hai?', () => setState(() => staffSheet = false)),
+          _hd('बिल कौन बना रहा है?', () => setState(() => staffSheet = false)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -1641,7 +1676,7 @@ class _QBState extends State<QuickBill> {
   String _dlab(int d) {
     final t = DateTime.now().subtract(Duration(days: d));
     const mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return '${t.day} ${mo[t.month - 1]}${d == 0 ? ' · Aaj' : d == 1 ? ' · Kal' : ' · $d din pehle'}';
+    return '${t.day} ${mo[t.month - 1]}${d == 0 ? ' · आज' : d == 1 ? ' · कल' : ' · $d दिन पहले'}';
   }
 
   Widget _qrBox(double amt, String note, {bool small = false}) {
@@ -1650,9 +1685,10 @@ class _QBState extends State<QuickBill> {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: const Color(0xFFFFF7ED), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFFED7AA))),
-          child: Text('⚠️ UPI ID nahi mili — yahan tap karke likhein ›', textAlign: TextAlign.center, style: _ts(11, FontWeight.w800, const Color(0xFFC2410C))),
+          child: Text('⚠️ UPI ID नहीं मिली — यहाँ दबाकर लिखें ›', textAlign: TextAlign.center, style: _ts(11, FontWeight.w800, const Color(0xFFC2410C))),
         ),
         () {
+          if (isStaff) return _flash('UPI दुकानदार डालेंगे');
           uc.text = '';
           setState(() => upiAsk = true);
         },
@@ -1668,7 +1704,7 @@ class _QBState extends State<QuickBill> {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Scan karke ${_r(amt)} pay karein', style: _ts(12.5, FontWeight.w800, _ink)),
+                  Text('स्कैन करके ${_r(amt)} दें', style: _ts(12.5, FontWeight.w800, _ink)),
                   const SizedBox(height: 2),
                   Text('UPI: $upi', maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(10, FontWeight.w600, _mut)),
                   Text('PhonePe · GPay · Paytm · BHIM', style: _ts(9.5, FontWeight.w600, _mut)),
@@ -1678,7 +1714,7 @@ class _QBState extends State<QuickBill> {
           : Column(children: [
               QrImageView(data: data, size: 170, backgroundColor: Colors.white, padding: EdgeInsets.zero),
               const SizedBox(height: 6),
-              Text('Scan karke ${_r(amt)} pay karein', style: _ts(13, FontWeight.w800, Colors.black)),
+              Text('स्कैन करके ${_r(amt)} दें', style: _ts(13, FontWeight.w800, Colors.black)),
               Text('UPI: $upi', style: _ts(10, FontWeight.w600, const Color(0xFF444444))),
               Text('PhonePe · GPay · Paytm · BHIM', style: _ts(9.5, FontWeight.w600, const Color(0xFF666666))),
             ]),
@@ -1694,7 +1730,7 @@ class _QBState extends State<QuickBill> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(
             child: ListView(padding: const EdgeInsets.fromLTRB(12, 6, 12, 12), children: [
-              _hd('Bill check', () => setState(() => chk = false), sub: '${_who(cur)} · ${cart.length} item · ${_qs(tt.q)} qty'),
+              _hd('बिल जाँचें', () => setState(() => chk = false), sub: '${_who(cur)} · ${cart.length} सामान · ${_qs(tt.q)} पीस'),
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(10),
@@ -1714,8 +1750,8 @@ class _QBState extends State<QuickBill> {
                   if (tt.gst > 0) _kv2('GST ${B['gr']}%', '+${_r(tt.gst)}'),
                   if (_n('del') > 0) _kv2('Delivery', '+${_r(_n('del'))}'),
                   if (_n('pk') > 0) _kv2('Packing', '+${_r(_n('pk'))}'),
-                  if (tt.cp > 0) _kv2('Coupon ${B['cpc']}', '−${_r(tt.cp)}', c: _grn),
-                  Row(children: [Text('Kul', style: _ts(14, FontWeight.w800, _ink)), const Spacer(), Text(_r(tt.grand), style: _ts(18, FontWeight.w900, _ink))]),
+                  if (tt.cp > 0) _kv2('कूपन ${B['cpc']}', '−${_r(tt.cp)}', c: _grn),
+                  Row(children: [Text('कुल', style: _ts(14, FontWeight.w800, _ink)), const Spacer(), Text(_r(tt.grand), style: _ts(18, FontWeight.w900, _ink))]),
                 ]),
               ),
               const SizedBox(height: 8),
@@ -1726,7 +1762,7 @@ class _QBState extends State<QuickBill> {
                     child: Row(children: [
                       const Icon(Icons.person_outline_rounded, size: 18, color: _mut),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(cn.isEmpty && _phone.isEmpty ? 'Grahak jodein (naam / mobile)' : '${cn.isEmpty ? 'Grahak' : cn} · ${_phone.isEmpty ? 'mobile nahi' : _phone}', style: _ts(12, FontWeight.w700, cn.isEmpty && _phone.isEmpty ? _mut : _ink))),
+                      Expanded(child: Text(cn.isEmpty && _phone.isEmpty ? 'ग्राहक जोड़ें (नाम / मोबाइल)' : '${cn.isEmpty ? 'Grahak' : cn} · ${_phone.isEmpty ? 'मोबाइल नहीं' : _phone}', style: _ts(12, FontWeight.w700, cn.isEmpty && _phone.isEmpty ? _mut : _ink))),
                       Text('›', style: _ts(15, FontWeight.w800, _org)),
                     ]),
                   ), () {
@@ -1742,17 +1778,23 @@ class _QBState extends State<QuickBill> {
                     child: Row(children: [
                       const Icon(Icons.event_rounded, size: 18, color: _mut),
                       const SizedBox(width: 8),
-                      Expanded(child: Text('Date: ${_dlab(dd)}', style: _ts(12, FontWeight.w800, dd > 0 ? const Color(0xFFC2410C) : _ink))),
-                      Text('Badlein ›', style: _ts(11, FontWeight.w800, _org)),
+                      Expanded(child: Text('तारीख: ${_dlab(dd)}', style: _ts(12, FontWeight.w800, dd > 0 ? const Color(0xFFC2410C) : _ink))),
+                      Text('बदलें ›', style: _ts(11, FontWeight.w800, _org)),
                     ]),
                   ),
-                  () => setState(() => calSheet = true)),
+                  () {
+                if (can('bd')) {
+                  setState(() => calSheet = true);
+                } else {
+                  _flash(_no);
+                }
+              }),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(color: const Color(0xFFEFE7D6), borderRadius: BorderRadius.circular(12)),
                 child: Row(
-                    children: [['Cash', '💵 Cash'], ['UPI', '📲 Online'], ['Split', '½ Aadha'], ['Udhaar', '📒 Udhaar']].map((m) {
+                    children: [['Cash', '💵 कैश'], ['UPI', '📲 ऑनलाइन'], ['Split', '½ आधा'], ['Udhaar', '📒 उधार']].where((m) => m[0] != 'Udhaar' || can('ud')).map((m) {
                   final on = pay == m[0];
                   return Expanded(
                     child: _tap(
@@ -1774,7 +1816,7 @@ class _QBState extends State<QuickBill> {
                 const SizedBox(height: 6),
                 Row(children: [
                   Expanded(
-                    child: _field(sxc, fsx, 'Cash kitna', ic: Icons.payments_outlined, kb: TextInputType.number, onCh: (v) {
+                    child: _field(sxc, fsx, 'कैश कितना', ic: Icons.payments_outlined, kb: TextInputType.number, onCh: (v) {
                       setState(() => sx = (double.tryParse(v) ?? 0).clamp(0, tt.grand).toDouble());
                       _save();
                     }),
@@ -1798,7 +1840,7 @@ class _QBState extends State<QuickBill> {
           Container(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
             color: Colors.white,
-            child: _btn('✓ Bill pakka karein · ${_r(tt.grand)}', _grn, Colors.white, _bill, h: 48, fs: 14.5),
+            child: _btn('✓ बिल बनाएँ · ${_r(tt.grand)}', _grn, Colors.white, _bill, h: 48, fs: 14.5),
           ),
         ]),
       ),
@@ -1811,17 +1853,17 @@ class _QBState extends State<QuickBill> {
           setState(() => upiAsk = false);
         },
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _hd('Dukaan ki UPI ID', () {
+          _hd('दुकान की UPI ID', () {
             _unfocus();
             setState(() => upiAsk = false);
-          }, sub: 'Isi par grahak ka paisa aayega — QR isi se banega'),
+          }, sub: 'इसी पर ग्राहक का पैसा आएगा — QR इसी से बनेगा'),
           const SizedBox(height: 10),
-          _field(uc, fu, 'jaise 98110xxxxx@ybl', ic: Icons.account_balance_wallet_outlined, kb: TextInputType.emailAddress),
+          _field(uc, fu, 'जैसे 98110xxxxx@ybl', ic: Icons.account_balance_wallet_outlined, kb: TextInputType.emailAddress),
           const SizedBox(height: 10),
-          _btn('✓ Save karein', _ink, const Color(0xFFF5D58A), () async {
+          _btn('✓ सेव करें', _ink, const Color(0xFFF5D58A), () async {
             final v = uc.text.trim().replaceAll(' ', '');
             if (!RegExp(r'^[\w.\-]{2,}@[a-zA-Z]{2,}$').hasMatch(v)) {
-              _flash('Sahi UPI ID likhein (naam@bank)');
+              _flash('सही UPI ID लिखें (नाम@बैंक)');
               return;
             }
             final p = await SharedPreferences.getInstance();
@@ -1832,7 +1874,7 @@ class _QBState extends State<QuickBill> {
               upi = v;
               upiAsk = false;
             });
-            _flash('✓ UPI save — ऐप me bhi lag jayegi');
+            _flash('✓ UPI सेव — ऐप में भी लग जाएगी');
           }),
         ]),
       );
@@ -1848,7 +1890,7 @@ class _QBState extends State<QuickBill> {
     return _sheetWrap(
       onClose: () => setState(() => calSheet = false),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _hd('Bill ki date chunein', () => setState(() => calSheet = false)),
+        _hd('बिल की तारीख चुनें', () => setState(() => calSheet = false)),
         SizedBox(
           height: 290,
           child: Theme(
@@ -1869,7 +1911,7 @@ class _QBState extends State<QuickBill> {
         ),
         Row(children: [
           Expanded(
-              child: _btn('Aaj', const Color(0xFFF2EEE5), _ink, () {
+              child: _btn('आज', const Color(0xFFF2EEE5), _ink, () {
             setState(() {
               dd = 0;
               calSheet = false;
@@ -1878,7 +1920,7 @@ class _QBState extends State<QuickBill> {
           }, h: 38)),
           const SizedBox(width: 6),
           Expanded(
-              child: _btn('Kal', const Color(0xFFF2EEE5), _ink, () {
+              child: _btn('कल', const Color(0xFFF2EEE5), _ink, () {
             setState(() {
               dd = 1;
               calSheet = false;
@@ -1896,11 +1938,11 @@ class _QBState extends State<QuickBill> {
           _hd('Grahak', () {
             _unfocus();
             setState(() => custSheet = false);
-          }, sub: 'Mobile likhne se bill seedha usi ke WhatsApp par jayega'),
+          }, sub: 'मोबाइल लिखने से बिल सीधा उसी के WhatsApp पर जाएगा'),
           const SizedBox(height: 10),
-          _field(nc, fn, 'Naam (optional)', ic: Icons.person_outline_rounded, onCh: (_) => setState(() {})),
+          _field(nc, fn, 'नाम (ज़रूरी नहीं)', ic: Icons.person_outline_rounded, onCh: (_) => setState(() {})),
           const SizedBox(height: 6),
-          _field(mc, fm, 'Mobile — 10 ank', ic: Icons.phone_iphone_rounded, kb: TextInputType.phone, onCh: (v) {
+          _field(mc, fm, 'मोबाइल — 10 अंक', ic: Icons.phone_iphone_rounded, kb: TextInputType.phone, onCh: (v) {
             final m = v.replaceAll(RegExp(r'\D'), '');
             if (m.length == 10) {
               final c = _custBy(m);
@@ -1910,10 +1952,10 @@ class _QBState extends State<QuickBill> {
           }),
           ..._custHints(),
           const SizedBox(height: 10),
-          _btn('✓ Jodein', _ink, const Color(0xFFF5D58A), () {
+          _btn('✓ जोड़ें', _ink, const Color(0xFFF5D58A), () {
             final m = mc.text.replaceAll(RegExp(r'\D'), '');
             if (m.isNotEmpty && m.length != 10) {
-              _flash('Mobile 10 ank ka likhein');
+              _flash('मोबाइल 10 अंक का लिखें');
               return;
             }
             cn = nc.text.trim();
@@ -1944,8 +1986,8 @@ class _QBState extends State<QuickBill> {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: due > 0 ? const Color(0xFFFEF2F2) : const Color(0xFFF0FDF4), borderRadius: BorderRadius.circular(12), border: Border.all(color: due > 0 ? const Color(0xFFFECACA) : const Color(0xFFBBF7D0))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('✓ Purane grahak · ${exact['n']}', style: _ts(12.5, FontWeight.w800, _ink)),
-            if (due > 0) Text('⚠️ Pichhla baaki: ${_r(due)}', style: _ts(12, FontWeight.w800, const Color(0xFFDC2626))),
+            Text('✓ पुराने ग्राहक · ${exact['n']}', style: _ts(12.5, FontWeight.w800, _ink)),
+            if (due > 0) Text('⚠️ पिछला बाकी: ${_r(due)}', style: _ts(12, FontWeight.w800, const Color(0xFFDC2626))),
             if ('${exact['last'] ?? ''}'.isNotEmpty) Text('Pichhli baar: ${exact['last']}${(exact['la'] as num? ?? 0) > 0 ? ' · ${_r(exact['la'] as num)}' : ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: _ts(10.5, FontWeight.w600, _mut)),
           ]),
         ),
@@ -1961,7 +2003,7 @@ class _QBState extends State<QuickBill> {
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: _line)),
                 child: Row(children: [
                   Expanded(child: Text('${c['n']} · ${c['m']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _ts(11.5, FontWeight.w700, _ink))),
-                  if ((c['due'] as num? ?? 0) > 0) Text('Baaki ${_r(c['due'] as num)}', style: _ts(10.5, FontWeight.w800, const Color(0xFFDC2626))),
+                  if ((c['due'] as num? ?? 0) > 0) Text('बाकी ${_r(c['due'] as num)}', style: _ts(10.5, FontWeight.w800, const Color(0xFFDC2626))),
                 ]),
               ),
               () {
@@ -1997,7 +2039,7 @@ class _QBState extends State<QuickBill> {
               decoration: BoxDecoration(color: on ? const Color(0xFFFFF7ED) : Colors.white, borderRadius: BorderRadius.circular(11), border: Border.all(color: on ? _org : _line, width: 1.5)),
               child: Row(children: [
                 SizedBox(width: 44, child: Text('${s['l']}', style: _ts(14, FontWeight.w800, _ink))),
-                Expanded(child: Text(stq > 0 ? '$stq stock${(s['p'] as num? ?? 0) > 0 ? ' · ${_r(s['p'] as num)}' : ''}' : 'khatam', style: _ts(10.5, FontWeight.w600, stq > 0 ? _mut : const Color(0xFFDC2626)))),
+                Expanded(child: Text(stq > 0 ? '$stq stock${(s['p'] as num? ?? 0) > 0 ? ' · ${_r(s['p'] as num)}' : ''}' : 'ख़त्म', style: _ts(10.5, FontWeight.w600, stq > 0 ? _mut : const Color(0xFFDC2626)))),
                 if (stq > 0)
                   on
                       ? _step(key, big: true)
@@ -2005,13 +2047,13 @@ class _QBState extends State<QuickBill> {
                           Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                               decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFF5B83D)]), borderRadius: BorderRadius.circular(99)),
-                              child: Text('+ Add', style: _ts(11, FontWeight.w900, const Color(0xFF3B2A00)))),
+                              child: Text('+ जोड़ें', style: _ts(11, FontWeight.w900, const Color(0xFF3B2A00)))),
                           () => _add(key, 1)),
               ]),
             );
           }),
           const SizedBox(height: 4),
-          _btn('✓ Ho gaya', _ink, const Color(0xFFF5D58A), () => setState(() => pick = null), h: 40),
+          _btn('✓ हो गया', _ink, const Color(0xFFF5D58A), () => setState(() => pick = null), h: 40),
         ]),
       );
 
@@ -2048,11 +2090,11 @@ class _QBState extends State<QuickBill> {
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 24, offset: Offset(0, 8))]),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              it(Icons.send_rounded, 'WhatsApp (photo)', 'Seedha number ki chat me', _waPhoto, hi: true),
-              it(Icons.print_rounded, 'Print (3 inch / 4 inch)', 'ऐप me printer se', () => widget.onApp('bills:')),
-              it(Icons.picture_as_pdf_outlined, 'PDF banayein', 'Bhejein ya save karein', _pdf),
-              it(Icons.photo_outlined, 'Photo save', 'Gallery › Karo Business', _savePhoto),
-              it(Icons.add_rounded, 'Naya bill', 'Agla grahak', () {
+              it(Icons.send_rounded, 'WhatsApp (photo)', 'सीधा नंबर की चैट में', _waPhoto, hi: true),
+              it(Icons.print_rounded, 'प्रिंट (3 इंच / 4 इंच)', 'ऐप में प्रिंटर से', () => isStaff ? _flash('प्रिंट दुकानदार के फ़ोन से') : widget.onApp('bills:')),
+              it(Icons.picture_as_pdf_outlined, 'PDF बनाएँ', 'भेजें या सेव करें', _pdf),
+              it(Icons.photo_outlined, 'फ़ोटो सेव', 'गैलरी › Karo Business', _savePhoto),
+              it(Icons.add_rounded, 'नया बिल', 'अगला ग्राहक', () {
                 setState(() {
                   done = null;
                   paid = false;
@@ -2104,8 +2146,8 @@ class _QBState extends State<QuickBill> {
             const SizedBox(width: 8),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Bill ban gaya! · ${_r(d['t'] as num)}', style: _ts(14.5, FontWeight.w800, _ink)),
-                Text('${d['no']} · ${_payLab('${d['pay']}')} · ${(d['cn'] as String).isNotEmpty ? d['cn'] : 'Walk-in'}', style: _ts(10.5, FontWeight.w600, const Color(0xFFB45309))),
+                Text('बिल बन गया! · ${_r(d['t'] as num)}', style: _ts(14.5, FontWeight.w800, _ink)),
+                Text('${d['no']} · ${_payLab('${d['pay']}')} · ${(d['cn'] as String).isNotEmpty ? d['cn'] : 'ग्राहक'}', style: _ts(10.5, FontWeight.w600, const Color(0xFFB45309))),
               ]),
             ),
             _round(Icons.close_rounded, () => setState(() => done = null), s: 32),
@@ -2132,15 +2174,15 @@ class _QBState extends State<QuickBill> {
                         padding: const EdgeInsets.symmetric(vertical: 5),
                         child: Text('${'${si['gst'] ?? ''}'.isNotEmpty ? 'TAX ' : ''}INVOICE', textAlign: TextAlign.center, style: _ts(10.5, FontWeight.w800, Colors.white).copyWith(letterSpacing: 2))),
                     const SizedBox(height: 6),
-                    _kv('Bill no.', '${d['no']}', b: true),
-                    _kv('Date', '${d['dt']}'),
-                    _kv('Payment', d['pay'] == 'Split' ? 'Aadha Cash · Aadha Online' : _payLab('${d['pay']}')),
+                    _kv('बिल नंबर', '${d['no']}', b: true),
+                    _kv('तारीख', '${d['dt']}'),
+                    _kv('Payment', d['pay'] == 'Split' ? 'आधा कैश · आधा ऑनलाइन' : _payLab('${d['pay']}')),
                     _dash(),
-                    Text('BILL TO', style: _ts(9, FontWeight.w800, const Color(0xFF888888)).copyWith(letterSpacing: 1)),
-                    Text((d['cn'] as String).isNotEmpty ? '${d['cn']}' : ((d['cm'] as String).isNotEmpty ? 'Grahak' : 'Walk-in customer'), style: _ts(12.5, FontWeight.w800, Colors.black)),
+                    Text('ग्राहक', style: _ts(9, FontWeight.w800, const Color(0xFF888888)).copyWith(letterSpacing: 1)),
+                    Text((d['cn'] as String).isNotEmpty ? '${d['cn']}' : ((d['cm'] as String).isNotEmpty ? 'Grahak' : 'ग्राहक'), style: _ts(12.5, FontWeight.w800, Colors.black)),
                     if ((d['cm'] as String).isNotEmpty) Text('📱 +91 ${d['cm']}', style: _ts(10, FontWeight.w500, const Color(0xFF444444))),
                     _dash(),
-                    Row(children: [Text('Item · Qty × Rate', style: _ts(9, FontWeight.w800, const Color(0xFF888888))), const Spacer(), Text('Amount', style: _ts(9, FontWeight.w800, const Color(0xFF888888)))]),
+                    Row(children: [Text('सामान · मात्रा × दाम', style: _ts(9, FontWeight.w800, const Color(0xFF888888))), const Spacer(), Text('रकम', style: _ts(9, FontWeight.w800, const Color(0xFF888888)))]),
                     const SizedBox(height: 4),
                     ...it.map((e) {
                       final k = '${e['k']}';
@@ -2155,7 +2197,7 @@ class _QBState extends State<QuickBill> {
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(_base(k), style: _ts(11, FontWeight.w800, Colors.black)),
-                              if (sz.isNotEmpty) Text('Size: $sz', style: _ts(9.5, FontWeight.w500, const Color(0xFF666666))),
+                              if (sz.isNotEmpty) Text('साइज़: $sz', style: _ts(9.5, FontWeight.w500, const Color(0xFF666666))),
                               Text('${_qs(qq)} × ${_r(u)}', style: _ts(10, FontWeight.w800, Colors.black)),
                             ]),
                           ),
@@ -2164,28 +2206,28 @@ class _QBState extends State<QuickBill> {
                       );
                     }),
                     _dash(),
-                    _kv('Subtotal (${_qs(z('q').toDouble())} pcs)', _r(z('sub'))),
+                    _kv('जोड़ (${_qs(z('q').toDouble())} pcs)', _r(z('sub'))),
                     if (z('disc') > 0) _kv('Discount', '−${_r(z('disc'))}'),
                     if (z('gst') > 0) _kv('GST ${d['gr']}%', '+${_r(z('gst'))}'),
                     if (z('del') > 0) _kv('Delivery', '+${_r(z('del'))}'),
                     if (z('pk') > 0) _kv('Packing', '+${_r(z('pk'))}'),
-                    if (z('cp') > 0) _kv('Coupon ${d['cpc']}', '−${_r(z('cp'))}'),
+                    if (z('cp') > 0) _kv('कूपन ${d['cpc']}', '−${_r(z('cp'))}'),
                     const SizedBox(height: 6),
                     Container(
                       color: Colors.black,
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                      child: Row(children: [Text('TOTAL', style: _ts(12, FontWeight.w800, Colors.white)), const Spacer(), Text(_r(d['t'] as num), style: _ts(14, FontWeight.w900, Colors.white))]),
+                      child: Row(children: [Text('कुल', style: _ts(12, FontWeight.w800, Colors.white)), const Spacer(), Text(_r(d['t'] as num), style: _ts(14, FontWeight.w900, Colors.white))]),
                     ),
                     const SizedBox(height: 8),
-                    if (d['pay'] == 'Split') _kv('Cash · Online', '${_r(z('cashP'))} · ${_r(z('upiP'))}'),
+                    if (d['pay'] == 'Split') _kv('कैश · ऑनलाइन', '${_r(z('cashP'))} · ${_r(z('upiP'))}'),
                     if ('${d['st'] ?? ''}'.isNotEmpty) _kv('Becha', '${d['st']}'),
                     ...[
                       _dash(),
                       _qrBox((z('upiP') > 0 ? z('upiP') : z('t')).toDouble(), 'Bill ${d['no']}'),
-                      if (paid) Padding(padding: const EdgeInsets.only(top: 4), child: Text('✅ Paisa mil gaya', textAlign: TextAlign.center, style: _ts(11, FontWeight.w800, _grn))),
+                      if (paid) Padding(padding: const EdgeInsets.only(top: 4), child: Text('✅ पैसा मिल गया', textAlign: TextAlign.center, style: _ts(11, FontWeight.w800, _grn))),
                     ],
                     const SizedBox(height: 8),
-                    Text('Dhanyavaad 🙏 Phir aaiye', textAlign: TextAlign.center, style: _ts(10, FontWeight.w700, const Color(0xFF666666))),
+                    Text('धन्यवाद 🙏 फिर आइए', textAlign: TextAlign.center, style: _ts(10, FontWeight.w700, const Color(0xFF666666))),
                   ]),
                 )),
           ),
@@ -2195,17 +2237,17 @@ class _QBState extends State<QuickBill> {
           padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
           child: Column(children: [
             Row(children: [
-              Expanded(flex: 4, child: _field(wn, fwn, 'Naam', ic: Icons.person_outline_rounded, h: 38)),
+              Expanded(flex: 4, child: _field(wn, fwn, 'नाम', ic: Icons.person_outline_rounded, h: 38)),
               const SizedBox(width: 6),
-              Expanded(flex: 5, child: _field(wc, fw, 'Mobile (WhatsApp)', ic: Icons.phone_iphone_rounded, kb: TextInputType.phone, h: 38)),
+              Expanded(flex: 5, child: _field(wc, fw, 'मोबाइल (WhatsApp)', ic: Icons.phone_iphone_rounded, kb: TextInputType.phone, h: 38)),
             ]),
             const SizedBox(height: 8),
             if (upi.isNotEmpty && !paid && d['pay'] != 'Cash') ...[
-              _btn('✓ Paisa mil gaya', const Color(0xFFECFDF3), const Color(0xFF15803D), () => setState(() => paid = true), h: 34),
+              _btn('✓ पैसा मिल गया', const Color(0xFFECFDF3), const Color(0xFF15803D), () => setState(() => paid = true), h: 34),
               const SizedBox(height: 6),
             ],
             Row(children: [
-              Expanded(child: _btn('WhatsApp par bhejein', _grn, Colors.white, _waPhoto, h: 46, ic: Icons.send_rounded, fs: 14.5)),
+              Expanded(child: _btn('WhatsApp पर भेजें', _grn, Colors.white, _waPhoto, h: 46, ic: Icons.send_rounded, fs: 14.5)),
               const SizedBox(width: 6),
               _tap(
                   Container(width: 46, height: 46, decoration: BoxDecoration(color: const Color(0xFFF2EEE5), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.more_vert_rounded, size: 24, color: _ink)),

@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../ring.dart';
+import '../api.dart';
 import '../bubble.dart';
 import 'setup.dart';
 
@@ -139,6 +140,24 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
     try {
       final p = await SharedPreferences.getInstance();
       await p.reload();
+      // स्टाफ के बिल सर्वर से — दुकान के हिसाब में जोड़ो
+      if (p.getBool('hasStaff') ?? false) {
+        try {
+          final r = await Api.rpc('ko_staff_bills_pull', {'p_phone': p.getString('shopPhone') ?? '', 'p_pin': p.getString('shopPin') ?? ''});
+          final l = ((r as List?) ?? []).map((b) => 'qb|${jsonEncode(b)}').toList();
+          if (l.isNotEmpty) await p.setStringList('ovQ', [...(p.getStringList('ovQ') ?? []), ...l]);
+        } catch (_) {}
+      }
+      // पहली बार स्टाफ बना हो तो सामान तुरंत भेजो
+      if (p.getBool('stCatPush') ?? false) {
+        try {
+          final c = p.getString('ovCat');
+          if (c != null) {
+            await Api.rpc('ko_staff_cat_push', {'p_phone': p.getString('shopPhone') ?? '', 'p_pin': p.getString('shopPin') ?? '', 'p_data': jsonDecode(c)});
+            await p.remove('stCatPush');
+          }
+        } catch (_) {}
+      }
       final q = p.getStringList('ovQ') ?? [];
       if (q.isNotEmpty) {
         await p.remove('ovQ');
@@ -239,6 +258,12 @@ class DukaanPanelState extends State<DukaanPanel> with WidgetsBindingObserver {
         if (u.contains('@')) await p.setString('ovUpi', u);
       } else if (j['t'] == 'cat') {
         await p.setString('ovCat', raw);
+        // स्टाफ के फ़ोन के लिए सामान (खरीद दाम सर्वर पर हट जाता है)
+        if (p.getBool('hasStaff') ?? false) {
+          try {
+            await Api.rpc('ko_staff_cat_push', {'p_phone': p.getString('shopPhone') ?? '', 'p_pin': p.getString('shopPin') ?? '', 'p_data': j});
+          } catch (_) {}
+        }
       } else if (j['t'] == 'scan') {
         final l = (p.getStringList('ovScan') ?? []).toList()..add('${j['c'] ?? ''}');
         await p.setStringList('ovScan', l);

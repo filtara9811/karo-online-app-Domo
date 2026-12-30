@@ -9,6 +9,7 @@ import 'screens/panel.dart';
 import 'bubble.dart';
 import 'screens/setup.dart';
 import 'screens/intro.dart';
+import 'screens/staff_login.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final navKey = GlobalKey<NavigatorState>();
@@ -26,6 +27,7 @@ Future<void> main() async {
   final p = await SharedPreferences.getInstance();
   KaroBusiness.setupDone = p.getBool('setupDone') ?? false;
   KaroBusiness.introDone = p.getBool('introDone') ?? false;
+  KaroBusiness.staffMode = p.getBool('staffMode') ?? false;
   runApp(const KaroBusiness());
 }
 
@@ -33,6 +35,7 @@ class KaroBusiness extends StatefulWidget {
   const KaroBusiness({super.key});
   static bool setupDone = false;
   static bool introDone = false;
+  static bool staffMode = false;
   @override
   State<KaroBusiness> createState() => _KaroBusinessState();
 }
@@ -65,7 +68,9 @@ class _KaroBusinessState extends State<KaroBusiness> {
       theme: appTheme(),
       // v1.2: poora dukaan panel (web jaisa ditto) + native ghanti. Purane native screens
       // (LoginScreen / JoinScreen / HomeScreen) code me hain, ab panel ke andar wahi sab milta hai.
-      home: !KaroBusiness.introDone
+      home: KaroBusiness.staffMode
+          ? const StaffAppHome()
+          : !KaroBusiness.introDone
           ? IntroScreen(onDone: () async {
               final p = await SharedPreferences.getInstance();
               await p.setBool('introDone', true);

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../ring.dart';
 import '../bubble.dart';
 import '../theme.dart';
+import 'staff_login.dart';
 
 /// Zaroori permissions — ek tap me sab ("Sab Allow karein"), ya ek-ek karke.
 /// Notification ke bina ghanti nahi bajti, isliye uske bina ye screen agli baar phir aati hai.
@@ -156,6 +157,15 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
             ),
             if (widget.again) IconButton(onPressed: widget.onDone, icon: const Icon(Icons.close_rounded)),
           ]),
+          if (!widget.again) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StaffLoginScreen())),
+              icon: const Icon(Icons.badge_outlined),
+              label: const Text('मैं स्टाफ हूँ — लॉगिन करें', style: TextStyle(fontWeight: FontWeight.w800)),
+            ),
+          ],
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(14),
