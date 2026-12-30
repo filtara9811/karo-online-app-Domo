@@ -68,6 +68,7 @@ class _QBState extends State<QuickBill> {
   List<_P> cat = [];
   List<Map<String, dynamic>> bl = [_nb()];
   int cur = 0;
+  static String defGm = 'incl'; // आख़िरी बार जो चुना
   static Map<String, dynamic> _nb() => {
         'c': <String, double>{},
         'pay': 'Cash',
@@ -86,7 +87,7 @@ class _QBState extends State<QuickBill> {
         'cpc': '',
         'cpa': 0.0,
         'cpp': 0.0,
-        'gm': 'extra', // extra = ऊपर से, incl = दाम में शामिल
+        'gm': defGm, // incl = दाम में शामिल (बिल उतना ही), extra = ऊपर से जुड़े
         'gi': '', // ग्राहक GSTIN
         'ca': '', // ग्राहक पता
         'cs': '', // ग्राहक राज्य कोड
@@ -240,6 +241,10 @@ class _QBState extends State<QuickBill> {
     try {
       siEd = Map<String, dynamic>.from(jsonDecode(p.getString('ovSiEdit') ?? '{}') as Map);
     } catch (_) {}
+    defGm = p.getString('ovGm') ?? 'incl';
+    for (final b in bl) {
+      if ((b['c'] as Map).isEmpty && (((b['gr'] as num?) ?? 0) == 0)) b['gm'] = defGm;
+    }
     final u0 = p.getString('ovUpi') ?? '';
     if (u0.contains('@')) upi = u0;
     pend = (p.getStringList('ovQ') ?? []).where((x) => x.startsWith('qb|')).length;
@@ -1532,9 +1537,9 @@ class _QBState extends State<QuickBill> {
         const SizedBox(height: 8),
         line('जोड़', _r(tt.sub), big: true),
         if (tt.gst <= 0) line('GST', '₹0', z: true),
-        if (tt.gst > 0 && tt.ig > 0) line('IGST $gr%${tt.incl ? ' (शामिल)' : ''}', '${tt.incl ? '' : '+'}${_r(tt.ig)}'),
-        if (tt.gst > 0 && tt.ig <= 0) line('CGST ${_pc(gr / 2)}%${tt.incl ? ' (शामिल)' : ''}', '${tt.incl ? '' : '+'}${_r(tt.cg)}'),
-        if (tt.gst > 0 && tt.ig <= 0) line('SGST ${_pc(gr / 2)}%${tt.incl ? ' (शामिल)' : ''}', '${tt.incl ? '' : '+'}${_r(tt.sg)}'),
+        if (tt.gst > 0 && tt.ig > 0) line('IGST $gr%${tt.incl ? ' (अंदर शामिल)' : ''}', '${tt.incl ? '' : '+'}${_r(tt.ig)}'),
+        if (tt.gst > 0 && tt.ig <= 0) line('CGST ${_pc(gr / 2)}%${tt.incl ? ' (अंदर शामिल)' : ''}', '${tt.incl ? '' : '+'}${_r(tt.cg)}'),
+        if (tt.gst > 0 && tt.ig <= 0) line('SGST ${_pc(gr / 2)}%${tt.incl ? ' (अंदर शामिल)' : ''}', '${tt.incl ? '' : '+'}${_r(tt.sg)}'),
         line('डिस्काउंट', tt.disc > 0 ? '−${_r(tt.disc)}' : '₹0', z: tt.disc <= 0, c: _grn),
         line('डिलीवरी / पैकिंग', tt.ex > 0 ? '+${_r(tt.ex)}' : '₹0', z: tt.ex <= 0),
         line('कूपन${'${B['cpc']}'.isNotEmpty ? ' (${B['cpc']})' : ''}', tt.cp > 0 ? '−${_r(tt.cp)}' : '₹0', z: tt.cp <= 0, c: _grn),
@@ -1588,29 +1593,77 @@ class _QBState extends State<QuickBill> {
         () => apply(k));
     Widget body;
     if (tray == 'gst') {
+      final r0 = gr == 0 ? 5 : gr;
+      double prev(String gm) {
+        final c = Map<String, dynamic>.from(B);
+        c['gm'] = gm;
+        c['gr'] = r0;
+        return _calc(c).grand;
+      }
+
+      final gmNow = '${B['gm'] ?? 'incl'}';
+      Widget card(String gm, String t, String sub) {
+        final on = gmNow == gm;
+        return Expanded(
+          child: _tap(
+              Container(
+                padding: const EdgeInsets.fromLTRB(10, 9, 8, 9),
+                decoration: BoxDecoration(
+                    color: on ? const Color(0xFF1D1A14) : Colors.white, borderRadius: BorderRadius.circular(13), border: Border.all(color: on ? _ink : const Color(0xFFE6DAC2), width: 1.4)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded, size: 16, color: on ? const Color(0xFFF5D58A) : _mut),
+                    const SizedBox(width: 5),
+                    Flexible(child: Text(t, style: _ts(12, FontWeight.w900, on ? const Color(0xFFF5D58A) : _ink))),
+                  ]),
+                  const SizedBox(height: 3),
+                  Text(sub, style: _ts(10, FontWeight.w600, on ? Colors.white70 : _mut)),
+                  const SizedBox(height: 2),
+                  Text('बिल ${_r(prev(gm))}', style: _ts(13, FontWeight.w900, on ? Colors.white : _ink)),
+                ]),
+              ), () async {
+            setState(() {
+              B['gm'] = gm;
+              if (gr == 0) B['gr'] = r0;
+            });
+            defGm = gm;
+            _save();
+            final p = await SharedPreferences.getInstance();
+            await p.setString('ovGm', gm);
+          }),
+        );
+      }
+
+      final t2 = tot;
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('GST कैसे?', style: _ts(11, FontWeight.w700, _mut)),
-        const SizedBox(height: 6),
-        seg([['extra', '+ GST (ऊपर से)'], ['incl', 'GST शामिल']], B['gm'] ?? 'extra', (v) {
-          setState(() => B['gm'] = v);
-          _save();
-        }),
+        Row(children: [
+          card('incl', 'GST शामिल', 'दाम में GST अंदर'),
+          const SizedBox(width: 6),
+          card('extra', '+ GST ऊपर से', 'दाम के ऊपर जुड़ेगा'),
+        ]),
         const SizedBox(height: 8),
         Text('रेट', style: _ts(11, FontWeight.w700, _mut)),
         const SizedBox(height: 6),
         seg([[0, 'नहीं'], [5, '5%'], [12, '12%'], [18, '18%']], gr, (v) {
-          setState(() {
-            B['gr'] = v;
-            tray = '';
-          });
+          setState(() => B['gr'] = v);
           _save();
         }),
-        const SizedBox(height: 6),
-        Text(
-            gr == 0
-                ? (B['gm'] == 'incl' ? 'GST शामिल: दाम वही रहेगा, बिल में GST अलग दिखेगा' : '+ GST: दाम के ऊपर GST जुड़ेगा')
-                : (_inter(B) ? 'दूसरा राज्य → IGST $gr%' : 'अपना राज्य → CGST ${_pc(gr / 2)}% + SGST ${_pc(gr / 2)}%'),
-            style: _ts(10.5, FontWeight.w600, _mut)),
+        if (gr > 0) ...[
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(color: const Color(0xFFF0FDF4), borderRadius: BorderRadius.circular(11)),
+            child: Text(
+                '${t2.incl ? 'बिल ${_r(t2.sub - t2.disc)} ही रहेगा — इसके अंदर' : 'बिल ${_r(t2.sub - t2.disc)} + GST'}: '
+                '${t2.ig > 0 ? 'IGST $gr% ${_r(t2.ig)}' : 'CGST ${_pc(gr / 2)}% ${_r(t2.cg)} + SGST ${_pc(gr / 2)}% ${_r(t2.sg)}'}'
+                '${t2.incl ? '\nटैक्स से पहले: ${_r(t2.taxable)}' : ''}',
+                style: _ts(11, FontWeight.w700, const Color(0xFF14532D))),
+          ),
+        ],
+        const SizedBox(height: 8),
+        _tap(
+            Container(height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: _grn, borderRadius: BorderRadius.circular(10)), child: Text('✓ ठीक है', style: _ts(12.5, FontWeight.w800, Colors.white))),
+            () => setState(() => tray = '')),
       ]);
     } else if (tray == 'disc') {
       body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2428,7 +2481,7 @@ class _QBState extends State<QuickBill> {
             Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(p.n, maxLines: 2, overflow: TextOverflow.ellipsis, style: _ts(13, FontWeight.w800, _ink)),
-              Text('${_r(p.p)} · size chunein', style: _ts(10.5, FontWeight.w600, _mut)),
+              Text('${_r(p.p)} · साइज़ चुनें', style: _ts(10.5, FontWeight.w600, _mut)),
             ])),
             _round(Icons.close_rounded, () => setState(() => pick = null), s: 30),
           ]),
@@ -2443,7 +2496,7 @@ class _QBState extends State<QuickBill> {
               decoration: BoxDecoration(color: on ? const Color(0xFFFFF7ED) : Colors.white, borderRadius: BorderRadius.circular(11), border: Border.all(color: on ? _org : _line, width: 1.5)),
               child: Row(children: [
                 SizedBox(width: 44, child: Text('${s['l']}', style: _ts(14, FontWeight.w800, _ink))),
-                Expanded(child: Text(stq > 0 ? '$stq stock${(s['p'] as num? ?? 0) > 0 ? ' · ${_r(s['p'] as num)}' : ''}' : 'ख़त्म', style: _ts(10.5, FontWeight.w600, stq > 0 ? _mut : const Color(0xFFDC2626)))),
+                Expanded(child: Text(stq > 0 ? '$stq बचे${(s['p'] as num? ?? 0) > 0 ? ' · ${_r(s['p'] as num)}' : ''}' : 'ख़त्म', style: _ts(10.5, FontWeight.w600, stq > 0 ? _mut : const Color(0xFFDC2626)))),
                 if (stq > 0)
                   on
                       ? _step(key, big: true)

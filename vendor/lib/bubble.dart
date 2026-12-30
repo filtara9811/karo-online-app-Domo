@@ -859,7 +859,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
                 ? Column(mainAxisSize: MainAxisSize.min, children: [
                     Text('🧾 बिल', style: _ts(7 * s, FontWeight.w900, const Color(0xFFFFD58A)).copyWith(height: 1.0)),
                     Text(pbTot >= 1000 ? '₹${(pbTot / 1000).toStringAsFixed(1)}k' : '₹${pbTot.round()}', style: _ts(9 * s, FontWeight.w900, Colors.white).copyWith(height: 1.15)),
-                    Text(pbN > 1 ? '$pbN bill' : (pbNm.isNotEmpty ? pbNm : 'chalu'), maxLines: 1, overflow: TextOverflow.clip, style: _ts(6.5 * s, FontWeight.w700, const Color(0xFFFFE7C2)).copyWith(height: 1.1)),
+                    Text(pbN > 1 ? '$pbN बिल' : (pbNm.isNotEmpty ? pbNm : 'चालू'), maxLines: 1, overflow: TextOverflow.clip, style: _ts(6.5 * s, FontWeight.w700, const Color(0xFFFFE7C2)).copyWith(height: 1.1)),
                   ])
                 : Column(mainAxisSize: MainAxisSize.min, children: [
               Text('${now.day}', style: _ts(11.5 * s, FontWeight.w800, Colors.white).copyWith(height: 1.0)),
@@ -1320,7 +1320,7 @@ class _PattiState extends State<_Patti> with TickerProviderStateMixin {
                         Row(children: [
                           Container(width: 7, height: 7, decoration: BoxDecoration(color: online ? const Color(0xFF22C55E) : const Color(0xFFA8A29E), shape: BoxShape.circle)),
                           const SizedBox(width: 4),
-                          Text('${online ? 'Online' : 'Offline'} · ${mute ? (vib ? 'Sirf vibrate' : 'Awaaz band') : 'Awaaz chalu'}', style: _ts(10, FontWeight.w700, _mut)),
+                          Text('${online ? 'ऑनलाइन' : 'ऑफ़लाइन'} · ${mute ? (vib ? 'सिर्फ़ वाइब्रेट' : 'आवाज़ बंद') : 'आवाज़ चालू'}', style: _ts(10, FontWeight.w700, _mut)),
                         ]),
                       ]),
                     ),
